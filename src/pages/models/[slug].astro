@@ -1,0 +1,49 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ModelLab from '../../components/ModelLab.astro';
+import { getCollection, render } from 'astro:content';
+import { models } from '../../models/registry';
+import { fmtDate } from '../../lib/format';
+import { u } from '../../lib/paths';
+import { site } from '../../site';
+
+export async function getStaticPaths() {
+  return (await getCollection('models')).map((m) => ({ params: { slug: m.id }, props: { m } }));
+}
+const { m } = Astro.props;
+const { Content } = await render(m);
+const people = await getCollection('people');
+const names = (ids: string[]) => ids.map((id) => people.find((p) => p.id === id)?.data.name ?? id).join(', ');
+const def = models[m.data.engine];
+---
+<Base title={`${m.data.title}: ${m.data.disease} model`} description={m.data.summary}>
+  <PageHero eyebrow={`Model Lab · ${m.data.disease}`} title={m.data.title} lede={m.data.question} crumbs={[{ href: '/models/', label: 'Model Lab' }, { href: `/models/${m.id}/`, label: m.data.title }]}>
+    <div class="tags mt1"><span class="tag warn">{m.data.status}</span><span class="tag">Version {m.data.version}</span><span class="tag">Updated {fmtDate(m.data.updated)}</span>{m.data.authors.length > 0 && <span class="tag">By {names(m.data.authors)}</span>}</div>
+  </PageHero>
+  <section class="section tight">
+    <div class="wrap"><ModelLab engine={m.data.engine} /></div>
+  </section>
+  <section class="section">
+    <div class="wrap split wide-left">
+      <div class="prose">
+        <h2 class="mt0">About this model</h2>
+        <Content />
+        <h3>Equations</h3>
+        <pre class="eq">{def.equations}</pre>
+        <p class="small muted">The code is one function in <a href={`${site.repo}/blob/main/src/models/registry.ts`}>src/models/registry.ts</a>. Corrections and extensions are welcome.</p>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <span class="kicker">Assumptions</span>
+          <ul class="checks">{m.data.assumptions.map((a) => <li>{a}</li>)}</ul>
+        </div>
+        <div class="card">
+          <span class="kicker">What it leaves out</span>
+          <ul class="checks">{m.data.limitations.map((a) => <li>{a}</li>)}</ul>
+        </div>
+        <a class="btn ghost" href={u('/models/')}>← All models</a>
+      </div>
+    </div>
+  </section>
+</Base>

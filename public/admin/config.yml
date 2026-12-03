@@ -1,0 +1,179 @@
+# Editor configuration for the Africa Public Health Task Force site.
+# Members sign in with GitHub and edit the Markdown files in this repository.
+# Every save is a commit, so all changes are attributed and reversible.
+backend:
+  name: github
+  repo: moseschisunka/Africa-Public-Health-Task-Force
+  branch: main
+  commit_messages:
+    create: "content: add {{collection}} “{{slug}}”"
+    update: "content: update {{collection}} “{{slug}}”"
+    delete: "content: remove {{collection}} “{{slug}}”"
+    uploadMedia: "media: upload {{path}}"
+    deleteMedia: "media: remove {{path}}"
+
+# Uploaded images, PDFs, datasets and short clips are stored here.
+media_folder: public/uploads
+public_folder: /uploads
+
+groups: &groups
+  - { label: Surveillance and Epidemic Intelligence, value: surveillance }
+  - { label: Modelling and Biostatistics, value: modelling }
+  - { label: Clinical and Case Management, value: clinical }
+  - { label: "Environment, Climate and One Health", value: environment }
+  - { label: Digital Health Engineering, value: engineering }
+  - { label: Policy and Advisory, value: policy }
+
+people_relation: &people
+  widget: relation
+  collection: people
+  value_field: "{{slug}}"
+  display_fields: [name]
+  search_fields: [name]
+  multiple: true
+  required: false
+
+collections:
+  - name: briefings
+    label: Briefings
+    label_singular: Briefing
+    description: Blog posts and publications. Tick "Draft" to save without publishing.
+    folder: src/content/briefings
+    create: true
+    slug: "{{slug}}"
+    extension: md
+    format: frontmatter
+    summary: "{{title}} ({{type}})"
+    sortable_fields: [date, title]
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: summary, label: Summary, widget: text, hint: "One or two sentences. Shown on cards, in search results and when shared." }
+      - { name: type, label: Type, widget: select, options: [Situation analysis, Methods note, Policy brief, Field note, Announcement] }
+      - { name: date, label: Publication date, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false }
+      - { name: updated, label: Last updated, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false, required: false, default: "" }
+      - { name: authors, label: Authors, <<: *people }
+      - { name: reviewers, label: Reviewers, hint: Members who reviewed this before publication., <<: *people }
+      - { name: tags, label: Tags, widget: list, required: false }
+      - { name: cover, label: Cover image, widget: image, required: false }
+      - { name: coverAlt, label: Cover image description, widget: string, required: false, hint: For readers who cannot see the image. }
+      - { name: video, label: Video link, widget: string, required: false, hint: "A YouTube or Vimeo link, or the address of an uploaded .mp4 file." }
+      - name: attachments
+        label: Files to download
+        widget: list
+        required: false
+        fields:
+          - { name: label, label: Label, widget: string }
+          - { name: file, label: File, widget: file }
+      - { name: featured, label: Feature on the home page, widget: boolean, default: false, required: false }
+      - { name: draft, label: Draft (do not publish yet), widget: boolean, default: false, required: false }
+      - { name: body, label: Text, widget: markdown }
+
+  - name: library
+    label: Library (files and media)
+    label_singular: Library item
+    description: Reports, datasets, slides, images and videos. Upload a file, or link to a video hosted elsewhere.
+    folder: src/content/library
+    create: true
+    slug: "{{slug}}"
+    extension: md
+    format: frontmatter
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: description, label: Description, widget: text }
+      - { name: kind, label: Kind, widget: select, options: [Report, Dataset, Slides, Video, Image, Template, Code] }
+      - { name: date, label: Date, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false }
+      - { name: file, label: File, widget: file, required: false, hint: "Up to about 25 MB. Host long videos on YouTube or Vimeo and paste the link below." }
+      - { name: url, label: Link, widget: string, required: false, hint: "For videos or material hosted elsewhere." }
+      - { name: authors, label: Authors, <<: *people }
+      - { name: licence, label: Licence, widget: string, default: CC BY 4.0 }
+      - { name: body, label: Notes, widget: markdown, required: false }
+
+  - name: people
+    label: Members
+    label_singular: Member
+    folder: src/content/people
+    create: true
+    slug: "{{fields.name}}"
+    identifier_field: name
+    extension: md
+    format: frontmatter
+    fields:
+      - { name: name, label: Full name, widget: string }
+      - { name: role, label: Role in the task force, widget: string }
+      - { name: discipline, label: Discipline, widget: string, hint: "For example Infectious disease physician, Biostatistics, Environmental health." }
+      - { name: group, label: Working group, widget: select, options: *groups }
+      - { name: country, label: Country, widget: string, required: false }
+      - { name: credentials, label: Qualifications, widget: string, required: false }
+      - { name: photo, label: Photo, widget: image, required: false }
+      - name: links
+        label: Links
+        widget: list
+        required: false
+        fields:
+          - { name: label, label: Label, widget: string }
+          - { name: url, label: Address, widget: string }
+      - { name: founder, label: Founding member, widget: boolean, default: false, required: false }
+      - { name: order, label: Order on the page, widget: number, value_type: int, default: 100 }
+      - { name: body, label: Biography, widget: markdown }
+
+  - name: seats
+    label: Open seats
+    label_singular: Open seat
+    folder: src/content/seats
+    create: true
+    slug: "{{fields.title}}"
+    identifier_field: title
+    extension: md
+    format: frontmatter
+    fields:
+      - { name: title, label: Seat, widget: string }
+      - { name: group, label: Working group, widget: select, options: *groups }
+      - { name: commitment, label: Commitment, widget: string, default: "Volunteer, a few hours a week" }
+      - { name: open, label: Still open, widget: boolean, default: true }
+      - { name: order, label: Order on the page, widget: number, value_type: int, default: 100 }
+      - { name: body, label: Description, widget: text }
+
+  - name: software
+    label: Software
+    label_singular: Product
+    folder: src/content/software
+    create: true
+    slug: "{{fields.name}}"
+    identifier_field: name
+    extension: md
+    format: frontmatter
+    fields:
+      - { name: name, label: Name, widget: string }
+      - { name: summary, label: Summary, widget: text }
+      - { name: category, label: Category, widget: select, options: [Disease surveillance, Disease management, Hospital records, Analytics] }
+      - { name: stage, label: Stage, widget: select, options: [Concept, Prototype, Pilot, In use] }
+      - { name: users, label: Built for, widget: string }
+      - { name: features, label: What it does, widget: list }
+      - { name: stack, label: Technology, widget: list, required: false }
+      - { name: repo, label: Code repository, widget: string, required: false }
+      - { name: demo, label: Demo link, widget: string, required: false }
+      - { name: order, label: Order on the page, widget: number, value_type: int, default: 100 }
+      - { name: body, label: Description, widget: markdown }
+
+  - name: models
+    label: Model Lab pages
+    label_singular: Model page
+    description: The text around each model. The simulation itself lives in src/models/registry.ts.
+    folder: src/content/models
+    create: false
+    extension: md
+    format: frontmatter
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: summary, label: Summary, widget: text }
+      - { name: engine, label: Simulation key, widget: string, hint: Must match a model in src/models/registry.ts. }
+      - { name: disease, label: Disease, widget: string }
+      - { name: status, label: Status, widget: select, options: [Experimental, Under review, Reviewed] }
+      - { name: version, label: Version, widget: string }
+      - { name: updated, label: Updated, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false }
+      - { name: authors, label: Authors, <<: *people }
+      - { name: question, label: The question it answers, widget: string }
+      - { name: assumptions, label: Assumptions, widget: list }
+      - { name: limitations, label: Limitations, widget: list }
+      - { name: order, label: Order on the page, widget: number, value_type: int, default: 100 }
+      - { name: body, label: Explanation, widget: markdown }

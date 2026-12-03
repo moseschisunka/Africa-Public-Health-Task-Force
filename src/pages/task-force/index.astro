@@ -1,0 +1,88 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { getCollection, render } from 'astro:content';
+import { groups, site } from '../../site';
+import { u } from '../../lib/paths';
+const people = await Promise.all((await getCollection('people')).sort((a, b) => a.data.order - b.data.order).map(async (p) => ({ p, Content: (await render(p)).Content })));
+const seats = (await getCollection('seats', (s) => s.data.open)).sort((a, b) => a.data.order - b.data.order);
+const initials = (n: string) => n.split(' ').map((w) => w[0]).slice(0, 2).join('');
+---
+<Base title="The task force" description="Who we are: an independent, multidisciplinary African public health task force, its working groups, its people and its open seats.">
+  <PageHero eyebrow="Task force" title="One team for the whole chain, from signal to response" lede="Epidemiologists, biostatisticians, clinicians, laboratory and environmental health specialists and engineers, organised into six working groups that publish, model, advise and build together." crumbs={[{ href: '/task-force/', label: 'Task Force' }]} />
+
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Mission</p>
+        <h2>{site.tagline}</h2>
+        <p class="muted">We exist to give African health systems a standing bench of practitioners who can detect a threat early, explain what it is likely to do, advise on what will stop it, and build the tools to carry that out.</p>
+        <p class="muted">We work first in Zambia and southern Africa, and for the whole continent.</p>
+      </div>
+      <div class="grid g2">
+        <div class="card"><span class="kicker">Independent</span><p>We answer to the evidence. Our advice is not for sale, and our funding will always be declared.</p></div>
+        <div class="card"><span class="kicker">Open</span><p>Methods, data sources and code are public. Corrections are made where everyone can see them.</p></div>
+        <div class="card"><span class="kicker">Multidisciplinary</span><p>No analysis is published until someone from a different discipline has tried to break it.</p></div>
+        <div class="card"><span class="kicker">Practical</span><p>We measure ourselves by whether a health worker or decision-maker could act on what we produced.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">Working groups</p><h2>Six groups, one pipeline</h2></div></div>
+      <div class="grid g3">
+        {groups.map((g, i) => {
+          const n = people.filter(({ p }) => p.data.group === g.id).length;
+          const open = seats.filter((s) => s.data.group === g.id).length;
+          return (
+            <div class="card">
+              <span class="kicker">Group {String(i + 1).padStart(2, '0')}</span>
+              <h3>{g.name}</h3>
+              <p>{g.blurb}</p>
+              <div class="foot"><span>{n} {n === 1 ? 'member' : 'members'}</span><span>{open} open {open === 1 ? 'seat' : 'seats'}</span></div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="people">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">People</p><h2>Members</h2><p>The task force is at its founding stage. This list will grow as seats are filled.</p></div></div>
+      <div class="grid g2">
+        {people.map(({ p, Content }) => (
+          <article class="card" id={p.id}>
+            <div class="person">
+              {p.data.photo ? <img class="avatar" src={u(p.data.photo)} alt={`Portrait of ${p.data.name}`} loading="lazy" /> : <div class="avatar" aria-hidden="true">{initials(p.data.name)}</div>}
+              <div>
+                <h3>{p.data.name}</h3>
+                <p class="role">{p.data.role} · {p.data.discipline}{p.data.country && ` · ${p.data.country}`}</p>
+              </div>
+            </div>
+            {p.data.credentials && <p class="small">{p.data.credentials}</p>}
+            <div class="small muted stack"><Content /></div>
+            <div class="foot"><span class="tags"><span class="tag">{groups.find((g) => g.id === p.data.group)?.short}</span>{p.data.founder && <span class="tag brand">Founder</span>}</span><span>{p.data.links.map((l) => <a href={l.url} rel="noopener">{l.label}</a>)}</span></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="open-seats">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow"><span class="dot alert"></span>Recruiting</p><h2>Open seats</h2><p>The founding team is being assembled now. If one of these is you, we would like to hear from you.</p></div><a class="btn" href={u('/join/')}>How to join</a></div>
+      <div class="grid g3">
+        {seats.map((s) => (
+          <a class="card dashed" href={u(`/join/?seat=${encodeURIComponent(s.data.title)}`)}>
+            <span class="kicker">{groups.find((g) => g.id === s.data.group)?.short}</span>
+            <h3>{s.data.title}</h3>
+            <p>{s.body}</p>
+            <div class="foot"><span>{s.data.commitment}</span><span>Apply →</span></div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

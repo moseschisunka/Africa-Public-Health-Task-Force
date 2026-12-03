@@ -1,0 +1,80 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { indicators, ihr, signals, rainfall } from '../../lib/data';
+import { fmtDate } from '../../lib/format';
+import { site } from '../../site';
+import { u } from '../../lib/paths';
+import status from '../../data/generated/status.json';
+const sources = [
+  { name: 'WHO Disease Outbreak News', used: 'Outbreak signals', cadence: 'Daily', at: signals.fetchedAt, url: signals.sourceUrl, ok: (status as any).signals?.ok },
+  { name: 'WHO Global Health Observatory', used: `${Object.keys(indicators).length} indicators: malaria, measles, tuberculosis, health system`, cadence: 'Daily check; WHO updates annually', at: (status as any).indicators?.lastSuccess, url: 'https://www.who.int/data/gho', ok: (status as any).indicators?.ok },
+  { name: 'WHO e-SPAR (IHR self-assessment)', used: 'Readiness scores', cadence: 'Daily check; WHO updates annually', at: ihr.fetchedAt, url: ihr.sourceUrl, ok: (status as any).ihr?.ok },
+  { name: 'Open-Meteo', used: 'Rainfall, recorded and forecast', cadence: 'Daily', at: rainfall.fetchedAt, url: rainfall.sourceUrl, ok: (status as any).rainfall?.ok },
+];
+---
+<Base title="Standards and methods" description="How the Africa Public Health Task Force sources data, reviews its work, labels models, corrects errors and protects privacy.">
+  <PageHero eyebrow="Trust" title="Standards and methods" lede="Public health advice is only as good as the trust people place in it. This page sets out how we work, so you can hold us to it." crumbs={[{ href: '/standards/', label: 'Standards' }]} />
+  <section class="section">
+    <div class="wrap split">
+      <div><h2>Editorial standards</h2><p class="muted">For every briefing, dashboard and model.</p></div>
+      <ol class="steps">
+        <li><div><strong>Named authors</strong><span>Everything is signed. Authors declare relevant funding and interests.</span></div></li>
+        <li><div><strong>Cross-discipline review</strong><span>Before publication, a member from a different discipline reviews the piece. Reviewers are named.</span></div></li>
+        <li><div><strong>Sources and dates on every number</strong><span>Each chart shows where its data came from and when it was retrieved, with a download link.</span></div></li>
+        <li><div><strong>Estimates are labelled as estimates</strong><span>We distinguish modelled estimates from reported counts, and say when a figure is self-assessed.</span></div></li>
+        <li><div><strong>Corrections in public</strong><span>Errors are fixed with a dated note. The full history of every page is in our public repository.</span></div></li>
+        <li><div><strong>No clinical advice</strong><span>We write for health professionals and decision-makers. Nothing here replaces national guidelines or a clinician.</span></div></li>
+      </ol>
+    </div>
+  </section>
+  <section class="section" id="data">
+    <div class="wrap">
+      <div class="section-head"><div><h2>Data sources and freshness</h2><p>An automated job checks each source every day. If a source is unavailable, the last good snapshot stays in place and its date is shown.</p></div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Source</th><th>Used for</th><th>Refresh</th><th>Last retrieved</th><th>Status</th></tr></thead>
+          <tbody>{sources.map((s) => <tr><td><a href={s.url} rel="noopener"><strong>{s.name}</strong></a></td><td>{s.used}</td><td>{s.cadence}</td><td>{s.at ? fmtDate(s.at) : 'n/a'}</td><td>{s.ok ? <span class="tag brand">OK</span> : <span class="tag alert">Using last snapshot</span>}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="small muted mt1">WHO data are reproduced under the terms of WHO's open data licence (CC BY-NC-SA 3.0 IGO); WHO does not endorse this site. Weather data by Open-Meteo.com (CC BY 4.0). Country boundaries from Natural Earth; boundaries shown do not imply any opinion on the legal status of any territory. The pipeline is <a href={`${site.repo}/blob/main/scripts/fetch-data.mjs`}>one open script</a>.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap grid g2">
+      <div>
+        <h2>Model standards</h2>
+        <ul class="checks">
+          <li>Every model carries a status: <strong>Experimental</strong>, <strong>Under review</strong> or <strong>Reviewed</strong>.</li>
+          <li>Assumptions and limitations are listed beside the model, not in a footnote.</li>
+          <li>Equations and code are public and versioned.</li>
+          <li>Illustrative parameters are labelled as illustrative. Fitted models report their data and uncertainty.</li>
+          <li>No model output on this site is a forecast unless it says so and names who is accountable for it.</li>
+        </ul>
+        <p class="mt2"><a class="btn ghost" href={u('/models/')}>Open the Model Lab</a></p>
+      </div>
+      <div>
+        <h2>Data ethics and privacy</h2>
+        <ul class="checks">
+          <li>This site publishes aggregate, already-public data only. It holds no patient-level data.</li>
+          <li>Partner data shared for advisory work stays under the partner's control and national law, and is never published without written agreement.</li>
+          <li>We do not name individuals, health facilities or small communities in connection with an outbreak without consent.</li>
+          <li>The site sets no tracking cookies and loads no advertising or third-party analytics.</li>
+          <li>We consider who could be harmed by a publication, including by stigma, before we publish.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap grid g2">
+      <div>
+        <h2>Built for low bandwidth</h2>
+        <p class="muted">Many of the people we write for read on a phone with expensive data. Pages here are pre-built, charts are drawn before they reach you, fonts are served from this site, and everything important works without JavaScript.</p>
+      </div>
+      <div>
+        <h2>Licence</h2>
+        <p class="muted">Our text, charts and templates are published under Creative Commons Attribution 4.0: reuse them freely with credit. Our code is open source under the MIT licence. Third-party data keep their own licences, shown above.</p>
+      </div>
+    </div>
+  </section>
+</Base>

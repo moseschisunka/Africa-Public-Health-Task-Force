@@ -1,0 +1,32 @@
+---
+title: "How our outbreak signals board works, and what it cannot see"
+summary: "The board on our home page updates itself from WHO Disease Outbreak News. Here is exactly how, and why you should never mistake it for a complete picture."
+date: 2026-12-03
+type: Methods note
+authors: [moses-chisunka]
+tags: [surveillance, methods, data sources]
+---
+The [signals board](/watch/signals/) is the most visible live element on this site, so it deserves the most careful explanation.
+
+## What it does
+
+Once a day, an automated job asks the World Health Organization's Disease Outbreak News (DON) service for its most recent notices. Our pipeline keeps the ones from the last two years whose headline names an African country or the African region, groups consecutive notices about the same disease into a single event, and publishes the result. No person edits the feed. Each entry links back to the original WHO notice, which is always the authority.
+
+## What it cannot see
+
+A Disease Outbreak News notice is published when WHO judges that an event meets specific criteria, such as unusual severity, international spread or the need for international attention. That makes the feed reliable, and it also makes it narrow.
+
+- **It is not a count of outbreaks.** Many outbreaks, including large cholera and measles outbreaks, are handled nationally and never appear in it.
+- **It lags.** A notice follows verification, so an event is usually days or weeks old when it is published.
+- **Silence is not safety.** A country with no notice may simply have weaker detection or reporting.
+- **Our grouping is mechanical.** We group by disease name and time. Two unrelated outbreaks of the same disease in the same months will appear as one event.
+
+## Why we publish it anyway
+
+Because a narrow, trustworthy signal that is always current is a better starting point than a broad one that is out of date. The board answers one question well: *what has WHO formally told the world about Africa lately?*
+
+The fuller picture needs sources that are not yet open or machine-readable: national situation reports, weekly IDSR bulletins and regional epidemic intelligence reports. Bringing those in, with the permission and partnership of the institutions that produce them, is on our [roadmap](/roadmap/).
+
+## Check our work
+
+The pipeline is a single open script in our [repository](https://github.com/moseschisunka/Africa-Public-Health-Task-Force/blob/main/scripts/fetch-data.mjs). If you find a notice we have missed or grouped wrongly, tell us.

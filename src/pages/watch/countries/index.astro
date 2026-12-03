@@ -1,0 +1,36 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import { countries, regions, ihrLatest, outbreakEvents, latest } from '../../../lib/data';
+import { fmtNum } from '../../../lib/format';
+import { u } from '../../../lib/paths';
+const ihr = ihrLatest();
+const events = outbreakEvents();
+const label: Record<string, string> = { North: 'North Africa', West: 'West Africa', Central: 'Central Africa', East: 'East Africa', Southern: 'Southern Africa' };
+---
+<Base title="Country profiles" description="A public health profile for each of 54 African countries: outbreak notices, disease trends, health system capacity and readiness.">
+  <PageHero eyebrow="Watch · 54 profiles" title="Country profiles" lede="One page per country, built from the same open data as the dashboards and refreshed with them." crumbs={[{ href: '/watch/', label: 'Watch' }, { href: '/watch/countries/', label: 'Countries' }]} />
+  {regions.map((r) => (
+    <section class="section tight">
+      <div class="wrap">
+        <div class="section-head"><h2>{label[r]}</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Country</th><th class="num">IHR readiness</th><th class="num">UHC index</th><th class="num">Doctors per 10,000</th><th class="num">Outbreak events on record</th></tr></thead>
+            <tbody>
+              {countries.filter((c) => c.region === r).map((c) => (
+                <tr>
+                  <td><a href={u(`/watch/countries/${c.slug}/`)}><strong>{c.name}</strong></a></td>
+                  <td class="num">{ihr[c.iso3] ? fmtNum(ihr[c.iso3].value) : 'n/a'}</td>
+                  <td class="num">{fmtNum(latest('uhc_index', c.iso3)?.value)}</td>
+                  <td class="num">{fmtNum(latest('doctors', c.iso3)?.value, 1)}</td>
+                  <td class="num">{events.filter((e) => e.countries.includes(c.iso3)).length}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  ))}
+</Base>

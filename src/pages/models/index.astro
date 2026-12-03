@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { getCollection } from 'astro:content';
+import { fmtDate } from '../../lib/format';
+import { u } from '../../lib/paths';
+const list = (await getCollection('models')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Model Lab" description="Open, interactive, experimental mathematical models for disease containment. Change the assumptions and watch the outbreak change.">
+  <PageHero eyebrow="Model Lab" title="Experimental models you can open, question and run" lede="Each model answers one practical question about containing a disease. Move the sliders, break the assumptions, share the scenario. Every model states what it leaves out." crumbs={[{ href: '/models/', label: 'Model Lab' }]} />
+  <section class="section tight">
+    <div class="wrap">
+      <div class="grid g2">
+        {list.map((m) => (
+          <article class="card link">
+            <div class="tags"><span class="tag warn">{m.data.status}</span><span class="tag">{m.data.disease}</span></div>
+            <h3><a href={u(`/models/${m.id}/`)}>{m.data.title}</a></h3>
+            <p><strong>{m.data.question}</strong></p>
+            <p>{m.data.summary}</p>
+            <div class="foot"><span>v{m.data.version} · {fmtDate(m.data.updated)}</span><span>Open model →</span></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">How the lab works</p>
+        <h2>A model is an argument. We show ours.</h2>
+        <p class="muted">Models earn trust by being inspected. Ours run in your browser, with the equations, assumptions and code on the page.</p>
+      </div>
+      <ol class="steps">
+        <li><div><strong>Experimental</strong><span>Published by a member, with assumptions and limits stated. Good for teaching and for thinking. Not for decisions.</span></div></li>
+        <li><div><strong>Under review</strong><span>Two task force members from different disciplines are checking the structure, the code and the claims.</span></div></li>
+        <li><div><strong>Reviewed</strong><span>Reviewers are named on the page. Still a simplification, and now one that others have tried to break.</span></div></li>
+        <li><div><strong>Calibrated on request</strong><span>For a partner with data and a real question, we fit a model to their setting and report uncertainty. That work happens under an <a href={u('/advisory/')}>advisory engagement</a>.</span></div></li>
+      </ol>
+    </div>
+  </section>
+</Base>

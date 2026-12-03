@@ -1,0 +1,148 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import LineChart from '../../../components/LineChart.astro';
+import Bars from '../../../components/Bars.astro';
+import Stamp from '../../../components/Stamp.astro';
+import { countries, indicators, indicatorsFetchedAt, latest, latestMap, seriesOf, continental, ihr, ihrLatest, outbreakEvents, rainSummary, rainfall, median, signals } from '../../../lib/data';
+import { fmtNum, fmtDate } from '../../../lib/format';
+import { u } from '../../../lib/paths';
+import type { ChartSpec } from '../../../lib/linechart';
+
+export function getStaticPaths() {
+  return countries.map((c) => ({ params: { slug: c.slug }, props: { c } }));
+}
+const { c } = Astro.props;
+const events = outbreakEvents().filter((e) => e.countries.includes(c.iso3));
+const myIhr = ihr.countries[c.iso3];
+const ihrAll = ihrLatest();
+const ihrMed = median(Object.values(ihrAll).map((v) => v.value));
+const rain = rainSummary().find((r) => r.iso3 === c.iso3);
+const rainScale = rain ? Math.max(rain.wettest, 10) : 1;
+
+const chart = (key: string, how: 'median' | 'sum' = 'median'): ChartSpec | null => {
+  const s = seriesOf(key, c.iso3);
+  if (s.length < 2) return null;
+  const ind = indicators[key];
+  const years = [...new Set(s.map(([y]) => y))];
+  const lo = years[0];
+  const hi = years.at(-1)!;
+  const x = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+  const mine = new Map(s);
+  const series: ChartSpec['series'] = [{ name: c.name, values: x.map((y) => mine.get(y) ?? null), slot: 1 }];
+  if (how === 'median') {
+    const cont = new Map(continental(key, 'median'));
+    series.push({ name: 'African median', values: x.map((y) => cont.get(y) ?? null), slot: 'muted', dashed: true });
+  }
+  return { x, xFmt: 'year', yLabel: ind.unit, decimals: ind.decimals, series, height: 230 };
+};
+const panels = [
+  { key: 'malaria_incidence', how: 'median' as const },
+  { key: 'tb_incidence', how: 'median' as const },
+  { key: 'measles_cases', how: 'sum' as const },
+  { key: 'mcv1', how: 'median' as const },
+].map((p) => ({ ...p, ind: indicators[p.key], spec: chart(p.key, p.how), last: latest(p.key, c.iso3) }));
+
+const system = ['uhc_index', 'doctors', 'water_basic', 'sanitation_basic', 'mcv1'].map((key) => {
+  const ind = indicators[key];
+  const mine = latest(key, c.iso3);
+  const med = median(Object.values(latestMap(key).values).map((v) => v.value));
+  return { ind, mine, med };
+});
+const caps = myIhr ? Object.entries(ihr.capacities).map(([id, name]) => ({ name, value: myIhr.caps[id] })).filter((r) => r.value != null).sort((a, b) => a.value - b.value) : [];
+const idx = countries.findIndex((x) => x.iso3 === c.iso3);
+const prev = countries[(idx - 1 + countries.length) % countries.length];
+const next = countries[(idx + 1) % countries.length];
+---
+<Base title={`${c.name}: public health profile`} description={`Outbreak notices, disease trends, health system capacity and emergency readiness for ${c.name}.`}>
+  <PageHero eyebrow={`Country profile · ${c.region === 'Southern' ? 'Southern' : c.region} Africa`} title={c.name} crumbs={[{ href: '/watch/', label: 'Watch' }, { href: '/watch/countries/', label: 'Countries' }, { href: `/watch/countries/${c.slug}/`, label: c.name }]}>
+    <div class="stats mt2">
+      <div class="stat"><div class="label">IHR readiness score</div><div class="value">{myIhr ? fmtNum(myIhr.total.at(-1)![1]) : 'n/a'}</div><div class="note">{myIhr ? `${myIhr.total.at(-1)![0]} · African median ${fmtNum(ihrMed)}` : 'No recent self-assessment'}</div></div>
+      <div class="stat"><div class="label">Outbreak events on record</div><div class="value">{events.length}</div><div class="note">WHO notices since {fmtDate(signals.items.at(-1)!.date)}</div></div>
+      {system.slice(0, 2).map(({ ind, mine, med }) => (
+        <div class="stat"><div class="label">{ind.label}</div><div class="value">{fmtNum(mine?.value, ind.decimals)}</div><div class="note">{mine ? `${mine.year} · African median ${fmtNum(med, ind.decimals)}` : 'No data'}</div></div>
+      ))}
+    </div>
+  </PageHero>
+
+  <section class="section tight">
+    <div class="wrap grid g2">
+      <div>
+        <h2>Outbreak notices</h2>
+        {events.length === 0 ? (
+          <p class="callout">No WHO Disease Outbreak News notice has named {c.name} since {fmtDate(signals.items.at(-1)!.date)}. That is not the same as no outbreaks: most are managed nationally and never appear in this feed.</p>
+        ) : (
+          <div class="board mt1">
+            {events.slice(0, 8).map((e) => (
+              <a class="board-row" href={e.latest.url} rel="noopener">
+                <time datetime={e.latest.date}>{fmtDate(e.latest.date)}</time>
+                <div><strong>{e.disease}</strong><span class="where">{e.notices.length} {e.notices.length === 1 ? 'notice' : `notices since ${fmtDate(e.first)}`}</span></div>
+              </a>
+            ))}
+            <div class="board-foot">Source: WHO Disease Outbreak News, retrieved {fmtDate(signals.fetchedAt)}.</div>
+          </div>
+        )}
+      </div>
+      <div>
+        <h2>Health system</h2>
+        <div class="table-wrap mt1">
+          <table>
+            <thead><tr><th>Indicator</th><th class="num">{c.name}</th><th class="num">African median</th><th class="num">Year</th></tr></thead>
+            <tbody>
+              {system.map(({ ind, mine, med }) => (
+                <tr><td>{ind.label}<br /><small class="muted">{ind.unit}</small></td><td class="num"><strong>{fmtNum(mine?.value, ind.decimals)}</strong></td><td class="num">{fmtNum(med, ind.decimals)}</td><td class="num">{mine?.year ?? ''}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap">
+      <div class="section-head"><h2>Disease trends</h2></div>
+      <div class="grid g2">
+        {panels.map((p) => (
+          <div class="figure">
+            <h3>{p.ind.label}</h3>
+            <p class="sub">{p.ind.unit}{p.last && ` · ${fmtNum(p.last.value, p.ind.decimals)} in ${p.last.year}`}</p>
+            {p.spec ? <LineChart spec={p.spec} /> : <p class="callout">No WHO series for {c.name}. For malaria this usually means no ongoing transmission.</p>}
+          </div>
+        ))}
+      </div>
+      <Stamp source="WHO Global Health Observatory" sourceUrl="https://www.who.int/data/gho" fetchedAt={indicatorsFetchedAt} note="Malaria, tuberculosis and coverage are modelled estimates; measles cases are country reports" />
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap grid g2">
+      {myIhr && (
+        <div class="figure">
+          <h3>Emergency readiness by capacity, {myIhr.capYear}</h3>
+          <p class="sub">IHR self-assessment scores, 0 to 100, weakest first</p>
+          <Bars rows={caps} ramp="cover" max={100} />
+          <Stamp source={ihr.source} sourceUrl={ihr.sourceUrl} fetchedAt={ihr.fetchedAt} note="Self-assessed, not externally verified" />
+        </div>
+      )}
+      {rain && (
+        <div class="figure">
+          <h3>Rainfall in {rain.city}</h3>
+          <p class="sub">{fmtNum(rain.past30, 0)} mm in the last 30 days · {fmtNum(rain.next7, 0)} mm forecast in the next 7</p>
+          <div class="rain" style="height:120px" role="img" aria-label={`Daily rainfall in ${rain.city}`}>
+            {rain.days.map(([d, v]) => <i class={d >= rainfall.today ? 'fc' : ''} style={`height:${Math.max(1, (v / rainScale) * 100).toFixed(0)}%`} data-tip={`${fmtDate(d)}|${fmtNum(v, 1)} mm${d >= rainfall.today ? '|forecast' : ''}`}></i>)}
+          </div>
+          <Stamp source={rainfall.source} sourceUrl={rainfall.sourceUrl} fetchedAt={rainfall.fetchedAt} note="Pale bars recorded, solid bars forecast" />
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap btn-row" style="justify-content:space-between">
+      <a class="btn ghost" href={u(`/watch/countries/${prev.slug}/`)}>← {prev.name}</a>
+      <a class="btn ghost" href={u('/watch/countries/')}>All countries</a>
+      <a class="btn ghost" href={u(`/watch/countries/${next.slug}/`)}>{next.name} →</a>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,69 @@
+name: Refresh data and deploy
+
+# Runs when content changes, once a day on a schedule (so dashboards stay
+# current without anyone touching the site), and on demand.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 4 * * *' # 04:17 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # A failed fetch keeps the previous snapshot, so the build below still succeeds.
+      - name: Refresh open data snapshots
+        run: npm run data
+        continue-on-error: true
+
+      - name: Save refreshed snapshots to the repository
+        if: github.ref == 'refs/heads/main'
+        run: |
+          if [ -n "$(git status --porcelain src/data/generated)" ]; then
+            git config user.name "aphtf-data-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/data/generated
+            git commit -m "data: refresh snapshots $(date -u +%F)"
+            git push || echo "Could not push snapshots (someone else pushed first); the next run will retry."
+          fi
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build site
+        run: npm run build
+        env:
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          SITE_BASE: ${{ steps.pages.outputs.base_path }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

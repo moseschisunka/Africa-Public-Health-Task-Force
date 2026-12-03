@@ -1,0 +1,84 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import AfricaMap from '../../components/AfricaMap.astro';
+import Stamp from '../../components/Stamp.astro';
+import { signals, outbreakEvents, recentEvents, recentCountries, byIso } from '../../lib/data';
+import { fmtDate } from '../../lib/format';
+import { u } from '../../lib/paths';
+
+const events = outbreakEvents();
+const recent = recentEvents(120);
+const recentKeys = new Set(recent.map((e) => e.key));
+const affected = recentCountries(120);
+const where = (cs: string[], regional: boolean) => (cs.length ? cs.map((c) => byIso.get(c)?.name).join(', ') : regional ? 'WHO African Region' : '');
+
+const countryCount = new Map<string, number>();
+for (const e of events) for (const c of e.countries) countryCount.set(c, (countryCount.get(c) ?? 0) + 1);
+const topCountries = [...countryCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+---
+<Base title="Outbreak signals in Africa" description="WHO Disease Outbreak News notices about African countries, grouped into events and refreshed daily.">
+  <PageHero eyebrow="Watch · Updated daily" title="Outbreak signals" lede="Every WHO Disease Outbreak News notice that names an African country, read automatically and grouped into events." crumbs={[{ href: '/watch/', label: 'Watch' }, { href: '/watch/signals/', label: 'Signals' }]} />
+
+  <section class="section tight">
+    <div class="wrap grid g2">
+      <div>
+        <h2>Recent events</h2>
+        <p class="muted">Events with a notice in the 120 days before {fmtDate(signals.fetchedAt)}.</p>
+        <div class="stack mt2">
+          {recent.length === 0 && <p class="callout">No WHO notices about Africa in the last 120 days. That is not the same as no outbreaks.</p>}
+          {recent.map((e) => (
+            <article class="card">
+              <div class="tags"><span class="tag alert">Recent</span>{e.notices.length > 1 && <span class="tag">{e.notices.length} notices</span>}</div>
+              <h3>{e.disease}</h3>
+              <p><strong>{where(e.countries, e.regional)}</strong></p>
+              <p>{e.latest.summary}</p>
+              <div class="foot">
+                <span>First notice {fmtDate(e.first)} · latest {fmtDate(e.latest.date)}</span>
+                <a href={e.latest.url} rel="noopener">Read on who.int →</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+      <div class="stack">
+        <div class="figure">
+          <h3>Countries named in recent notices</h3>
+          <p class="sub">Last 120 days</p>
+          <AfricaMap highlight={affected} highlightLabel="Named in a recent notice" label="Map of African countries named in recent WHO outbreak notices" />
+        </div>
+        <div class="figure">
+          <h3>Countries with the most events in the last two years</h3>
+          <p class="sub">Since {fmtDate(signals.items.at(-1)!.date)}</p>
+          <table>
+            <tbody>{topCountries.map(([iso, n]) => <tr><td><a href={u(`/watch/countries/${byIso.get(iso)!.slug}/`)}>{byIso.get(iso)!.name}</a></td><td class="num">{n}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><div><h2>All events</h2><p>{events.length} events from {signals.items.length} notices, newest first.</p></div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Latest notice</th><th>Event</th><th>Where</th><th class="num">Notices</th><th>First notice</th></tr></thead>
+          <tbody>
+            {events.map((e) => (
+              <tr>
+                <td class="num" style="text-align:left;white-space:nowrap">{fmtDate(e.latest.date)}</td>
+                <td><a href={e.latest.url} rel="noopener">{e.disease}</a>{recentKeys.has(e.key) && <> <span class="tag alert">Recent</span></>}</td>
+                <td>{where(e.countries, e.regional)}</td>
+                <td class="num">{e.notices.length}</td>
+                <td style="white-space:nowrap">{fmtDate(e.first)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <Stamp source={signals.source} sourceUrl={signals.sourceUrl} fetchedAt={signals.fetchedAt} note="Grouping by disease and date is automatic" download="/data/outbreak_signals.csv" />
+      <p class="callout info mt2"><strong>Limits.</strong> This is a narrow, formal signal: it is not a count of outbreaks, it lags events by days or weeks, and silence is not safety. <a href={u('/briefings/how-the-signals-board-works/')}>Read the methods note</a>.</p>
+    </div>
+  </section>
+</Base>

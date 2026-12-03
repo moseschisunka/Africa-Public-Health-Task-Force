@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+import { fmtDate } from '../../lib/format';
+import { u } from '../../lib/paths';
+import { site } from '../../site';
+
+export async function getStaticPaths() {
+  return (await getCollection('briefings', (p) => !p.data.draft)).map((p) => ({ params: { slug: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+const { Content } = await render(p);
+const people = await getCollection('people');
+const who = (ids: string[]) => ids.map((id) => people.find((x) => x.id === id)?.data ?? { name: id, role: '' });
+const words = (p.body ?? '').split(/\s+/).length;
+/** Turn a YouTube or Vimeo page link into its embeddable player address. */
+const embed = (url?: string) => {
+  if (!url) return null;
+  const yt = /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{6,})/.exec(url);
+  if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}`;
+  const vm = /vimeo\.com\/(\d+)/.exec(url);
+  if (vm) return `https://player.vimeo.com/video/${vm[1]}`;
+  return null;
+};
+const player = embed(p.data.video);
+const isFile = p.data.video && !player;
+---
+<Base title={p.data.title} description={p.data.summary} image={p.data.cover}>
+  <article>
+    <section class="page-hero">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href={u('/')}>Home</a><span>/</span><a href={u('/briefings/')}>Briefings</a></nav>
+        <p class="eyebrow"><span class="dot"></span>{p.data.type} · {fmtDate(p.data.date)} · {Math.max(1, Math.round(words / 220))} min read</p>
+        <h1 style="max-width:24ch">{p.data.title}</h1>
+        <p class="lede">{p.data.summary}</p>
+        <p class="small muted mt2">
+          By {who(p.data.authors).map((a) => a.name).join(', ')}
+          {p.data.reviewers.length > 0 && <> · Reviewed by {who(p.data.reviewers).map((a) => a.name).join(', ')}</>}
+          {p.data.updated && <> · Updated {fmtDate(p.data.updated)}</>}
+        </p>
+      </div>
+    </section>
+    <section class="section tight">
+      <div class="wrap">
+        <div class="prose" style="margin-inline:auto">
+          {p.data.cover && <img src={u(p.data.cover)} alt={p.data.coverAlt ?? ''} />}
+          {player && <iframe class="video" src={player} title={`Video: ${p.data.title}`} loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>}
+          {isFile && <video class="video" src={p.data.video} controls preload="metadata"></video>}
+          <Content />
+          {p.data.attachments.length > 0 && (
+            <div class="card">
+              <span class="kicker">Files</span>
+              <ul class="checks">{p.data.attachments.map((a) => <li><a href={u(a.file)}>{a.label}</a></li>)}</ul>
+            </div>
+          )}
+          <hr />
+          <div class="tags">{p.data.tags.map((t) => <span class="tag">{t}</span>)}</div>
+          <p class="small muted">Published under CC BY 4.0. Found an error? <a href={`${site.repo}/issues/new?title=${encodeURIComponent(`Correction: ${p.data.title}`)}`}>Tell us</a> and we will correct it in public. Cite as: {who(p.data.authors).map((a) => a.name).join(', ')} ({p.data.date.getUTCFullYear()}). {p.data.title}. {site.name}.</p>
+          <p><a class="btn ghost" href={u('/briefings/')}>← All briefings</a></p>
+        </div>
+      </div>
+    </section>
+  </article>
+</Base>

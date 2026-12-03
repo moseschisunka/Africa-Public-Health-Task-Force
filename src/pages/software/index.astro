@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { getCollection, render } from 'astro:content';
+import { u } from '../../lib/paths';
+const items = await Promise.all((await getCollection('software')).sort((a, b) => a.data.order - b.data.order).map(async (s) => ({ s, Content: (await render(s)).Content })));
+const stageTag: Record<string, string> = { Concept: 'tag', Prototype: 'tag warn', Pilot: 'tag brand', 'In use': 'tag solid' };
+---
+<Base title="Software" description="Disease surveillance, outbreak management and facility records software built by the Africa Public Health Task Force for low-bandwidth, real-world health systems.">
+  <PageHero eyebrow="Software" title="Tools that make good public health the easy path" lede="We build software for surveillance, outbreak response and facility records. It is designed with the people who will use it, for the connectivity and power they really have." crumbs={[{ href: '/software/', label: 'Software' }]} />
+  <section class="section tight">
+    <div class="wrap stack">
+      {items.map(({ s, Content }) => (
+        <article class="card" id={s.id}>
+          <div class="split wide-left">
+            <div class="stack">
+              <div class="tags"><span class={stageTag[s.data.stage]}>{s.data.stage}</span><span class="tag">{s.data.category}</span></div>
+              <h2 class="mb0">{s.data.name}</h2>
+              <p class="lede" style="font-size:1.1rem">{s.data.summary}</p>
+              <div class="prose" style="font-size:1rem"><Content /></div>
+              <div class="btn-row">
+                {s.data.repo && <a class="btn sm" href={s.data.repo} rel="noopener">View the code</a>}
+                {s.data.demo && <a class="btn ghost sm" href={s.data.demo} rel="noopener">Open the demo</a>}
+                {s.data.stage === 'Concept' && <a class="btn ghost sm" href={u('/join/')}>Help design it</a>}
+                {s.data.stage === 'Prototype' && <a class="btn ghost sm" href={u('/advisory/')}>Pilot it with us</a>}
+              </div>
+            </div>
+            <div class="stack">
+              <div><span class="kicker">Built for</span><p class="mb0">{s.data.users}</p></div>
+              <div><span class="kicker">What it does</span><ul class="checks mt1">{s.data.features.map((f) => <li>{f}</li>)}</ul></div>
+              {s.data.stack.length > 0 && <div class="tags">{s.data.stack.map((t) => <span class="tag">{t}</span>)}</div>}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+  <section class="section band">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">How we build</p>
+        <h2>Five rules for health software that survives contact with a clinic</h2>
+      </div>
+      <ol class="steps">
+        <li><div><strong>Offline first</strong><span>Every core task works with no connection and syncs later. Power cuts and dead zones are the normal case.</span></div></li>
+        <li><div><strong>Fit the existing form</strong><span>We start from the registers and reporting forms staff already use, including national IDSR formats.</span></div></li>
+        <li><div><strong>Interoperate</strong><span>Data goes out in open standards so it can reach national systems such as DHIS2 without retyping.</span></div></li>
+        <li><div><strong>Privacy by design</strong><span>The least data needed, role-based access, audit trails, and no patient data in demos or dashboards.</span></div></li>
+        <li><div><strong>Open by default</strong><span>Code and documentation are public, so a ministry can inspect, host and adapt what it depends on.</span></div></li>
+      </ol>
+    </div>
+  </section>
+</Base>

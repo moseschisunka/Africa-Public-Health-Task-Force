@@ -1,0 +1,49 @@
+---
+/**
+ * Enquiry form with no server of its own.
+ *  - site.formEndpoint set  → posts to that form service.
+ *  - site.contactEmail set  → opens the visitor's email app with the answers filled in.
+ *  - neither                → explains that the mailbox is being set up and points to GitHub.
+ */
+import { site } from '../site';
+interface Field { name: string; label: string; type?: 'text' | 'email' | 'textarea' | 'select'; options?: string[]; hint?: string; required?: boolean; half?: boolean; }
+interface Props { subject: string; fields: Field[]; submit: string; }
+const { subject, fields, submit } = Astro.props;
+const ready = Boolean(site.formEndpoint || site.contactEmail);
+---
+{ready ? (
+  <form class="form contact-form" method="post" action={site.formEndpoint || undefined} data-mailto={site.formEndpoint ? undefined : site.contactEmail} data-subject={subject}>
+    <input type="hidden" name="_subject" value={subject} />
+    <div class="two">
+      {fields.filter((f) => f.half).map((f) => (
+        <label>{f.label}{f.hint && <small>{f.hint}</small>}
+          {f.type === 'select' ? <select name={f.name} required={f.required}>{f.options!.map((o) => <option>{o}</option>)}</select> : <input type={f.type ?? 'text'} name={f.name} required={f.required} />}
+        </label>
+      ))}
+    </div>
+    {fields.filter((f) => !f.half).map((f) => (
+      <label>{f.label}{f.hint && <small>{f.hint}</small>}
+        {f.type === 'textarea' ? <textarea name={f.name} required={f.required}></textarea> : f.type === 'select' ? <select name={f.name} required={f.required}>{f.options!.map((o) => <option>{o}</option>)}</select> : <input type={f.type ?? 'text'} name={f.name} required={f.required} />}
+      </label>
+    ))}
+    <div><button class="btn" type="submit">{submit}</button></div>
+    <p class="small muted mb0">We use what you send only to reply to you. Please do not include patient-identifiable information.</p>
+  </form>
+) : (
+  <div class="callout info">
+    <strong>Our mailbox is being set up.</strong> Until it is live, the quickest way to reach the task force is to <a href={`${site.repo}/issues/new?title=${encodeURIComponent(subject)}`}>open an issue on GitHub</a>. Issues are public, so share only what you are happy for anyone to read.
+  </div>
+)}
+<script>
+  // With no form service configured, compose an email in the visitor's own mail app.
+  document.querySelectorAll<HTMLFormElement>('.contact-form[data-mailto]').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const lines: string[] = [];
+      new FormData(form).forEach((v, k) => {
+        if (!k.startsWith('_')) lines.push(`${form.querySelector(`[name="${k}"]`)?.closest('label')?.firstChild?.textContent?.trim() ?? k}:\n${v}\n`);
+      });
+      location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent(form.dataset.subject!)}&body=${encodeURIComponent(lines.join('\n'))}`;
+    });
+  });
+</script>

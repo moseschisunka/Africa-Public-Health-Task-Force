@@ -1,0 +1,24 @@
+import type { APIRoute, GetStaticPaths } from 'astro';
+import { indicators, ihr, byIso, signals } from '../../lib/data';
+
+/** Open data: every dashboard table is downloadable as CSV. */
+export const getStaticPaths: GetStaticPaths = () => [...Object.keys(indicators), 'ihr_spar', 'outbreak_signals'].map((key) => ({ params: { key } }));
+
+const q = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+export const GET: APIRoute = ({ params }) => {
+  const key = params.key!;
+  const lines: string[] = [];
+  if (key === 'outbreak_signals') {
+    lines.push('date,disease,countries_iso3,title,url');
+    for (const s of signals.items) lines.push([s.date, q(s.disease), q(s.countries.join(' ')), q(s.title), s.url].join(','));
+  } else if (key === 'ihr_spar') {
+    lines.push('iso3,country,year,ihr_spar_average_score');
+    for (const [iso, c] of Object.entries(ihr.countries)) for (const [y, v] of c.total) lines.push([iso, q(byIso.get(iso)?.name), y, v].join(','));
+  } else {
+    const ind = indicators[key];
+    lines.push(`iso3,country,year,value,indicator,unit,who_gho_code`);
+    for (const [iso, s] of Object.entries(ind.series)) for (const [y, v] of s) lines.push([iso, q(byIso.get(iso)?.name), y, v, q(ind.label), q(ind.unit), ind.code].join(','));
+  }
+  return new Response(lines.join('\n') + '\n', { headers: { 'content-type': 'text/csv; charset=utf-8' } });
+};

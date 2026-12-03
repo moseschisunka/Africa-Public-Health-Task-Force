@@ -1,0 +1,24 @@
+---
+import { u } from '../lib/paths';
+import { fmtNum } from '../lib/format';
+interface Props {
+  rows: { name: string; value: number; href?: string; note?: string }[];
+  ramp?: 'burden' | 'cover';
+  decimals?: number;
+  max?: number;
+}
+const { rows, ramp = 'burden', decimals = 0 } = Astro.props;
+const max = Astro.props.max ?? Math.max(...rows.map((r) => r.value), 1);
+---
+<div class="bars">
+  {rows.map((r) => {
+    const Tag = r.href ? 'a' : 'div';
+    return (
+      <Tag class="bar-row" href={r.href ? u(r.href) : undefined} data-tip={`${r.name}|${fmtNum(r.value, decimals)}${r.note ? `|${r.note}` : ''}`}>
+        <span class="name">{r.name}</span>
+        <span class="bar-track"><span class={`bar-fill ${ramp === 'cover' ? 'cover' : ''}`} style={`width:${Math.max(0.5, (r.value / max) * 100).toFixed(1)}%`}></span></span>
+        <span class="val">{fmtNum(r.value, decimals)}</span>
+      </Tag>
+    );
+  })}
+</div>

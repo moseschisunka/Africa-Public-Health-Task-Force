@@ -1,0 +1,22 @@
+{
+  "indicators": {
+    "lastSuccess": "2026-12-03T08:33:18.610Z",
+    "lastAttempt": "2026-12-03T08:33:18.610Z",
+    "ok": true
+  },
+  "ihr": {
+    "lastSuccess": "2026-12-03T08:33:21.951Z",
+    "lastAttempt": "2026-12-03T08:33:21.951Z",
+    "ok": true
+  },
+  "signals": {
+    "lastSuccess": "2026-12-03T08:55:01.265Z",
+    "lastAttempt": "2026-12-03T08:55:01.265Z",
+    "ok": true
+  },
+  "rainfall": {
+    "lastSuccess": "2026-12-03T08:33:35.282Z",
+    "lastAttempt": "2026-12-03T08:33:35.282Z",
+    "ok": true
+  }
+}

@@ -1,0 +1,26 @@
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "2026-11-20" or Date → "20 Nov 2026" (no locale surprises between build machines). */
+export function fmtDate(d: string | Date): string {
+  const dt = typeof d === 'string' ? new Date(d.length === 10 ? `${d}T00:00:00Z` : d) : d;
+  return `${dt.getUTCDate()} ${MONTHS[dt.getUTCMonth()]} ${dt.getUTCFullYear()}`;
+}
+
+export function fmtNum(v: number | null | undefined, decimals = 0): string {
+  if (v == null || Number.isNaN(v)) return 'n/a';
+  return v.toLocaleString('en-GB', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}
+
+/** Compact for tight spaces: 12,345 → 12.3K. */
+export function fmtCompact(v: number | null | undefined): string {
+  if (v == null || Number.isNaN(v)) return 'n/a';
+  const a = Math.abs(v);
+  if (a >= 1e6) return `${(v / 1e6).toFixed(a >= 1e7 ? 0 : 1)}M`;
+  if (a >= 1e4) return `${(v / 1e3).toFixed(a >= 1e5 ? 0 : 1)}K`;
+  if (a >= 100) return Math.round(v).toLocaleString('en-GB');
+  return String(Math.round(v * 10) / 10);
+}
+
+export function daysBetween(a: string | Date, b: string | Date): number {
+  return Math.round((new Date(b).getTime() - new Date(a).getTime()) / 86_400_000);
+}

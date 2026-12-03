@@ -1,0 +1,175 @@
+/**
+ * A small dependency-free chart renderer. It returns an SVG string, so the same
+ * code draws charts at build time (no JavaScript needed to see them) and in the
+ * browser (for hover read-outs and the interactive Model Lab).
+ * Colours come from CSS variables, so light and dark themes share one renderer.
+ */
+export interface Series {
+  name: string;
+  values: (number | null)[];
+  /** Colour slot 1 to 4 (fixed order, never cycled), or 'alert' / 'muted'. */
+  slot?: 1 | 2 | 3 | 4 | 'alert' | 'muted';
+  kind?: 'line' | 'bar';
+  dashed?: boolean;
+  /** Indices to ring as flagged points (for example weeks above threshold). */
+  flags?: number[];
+}
+
+export interface ChartSpec {
+  x: number[];
+  series: Series[];
+  xLabel?: string;
+  yLabel?: string;
+  /** How to print x values: calendar year, plain number, or "day n". */
+  xFmt?: 'year' | 'num' | 'day' | 'week';
+  decimals?: number;
+  height?: number;
+  yMax?: number;
+  /** Vertical reference lines, for example the day an intervention starts. */
+  marks?: { x: number; label: string }[];
+  area?: boolean;
+}
+
+export function niceTicks(min: number, max: number, count = 5): number[] {
+  if (max <= min) max = min + 1;
+  const raw = (max - min) / count;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const norm = raw / mag;
+  const step = (norm > 7 ? 10 : norm > 3 ? 5 : norm > 1.5 ? 2 : 1) * mag;
+  const start = Math.ceil(min / step) * step;
+  const ticks: number[] = [];
+  for (let v = start; v <= max + step * 1e-6; v += step) ticks.push(Math.round(v / step) * step);
+  return ticks;
+}
+
+export function compact(v: number, decimals = 0): string {
+  const a = Math.abs(v);
+  if (a >= 1e6) return `${+(v / 1e6).toFixed(1)}M`;
+  if (a >= 1e4) return `${+(v / 1e3).toFixed(a >= 1e5 ? 0 : 1)}K`;
+  if (a >= 100 || decimals === 0) return Math.round(v).toLocaleString('en-GB');
+  return (+v.toFixed(decimals)).toLocaleString('en-GB');
+}
+
+export function fmtX(v: number, f: ChartSpec['xFmt']): string {
+  if (f === 'day') return `Day ${v}`;
+  if (f === 'week') return `Week ${v}`;
+  return String(v);
+}
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+export interface Layout {
+  w: number;
+  h: number;
+  l: number;
+  r: number;
+  t: number;
+  b: number;
+  x0: number;
+  x1: number;
+  yTop: number;
+}
+
+export function layout(spec: ChartSpec, width: number): Layout {
+  const h = spec.height ?? (width < 480 ? 240 : 300);
+  const all = spec.series.flatMap((s) => s.values).filter((v): v is number => v != null);
+  const dataMax = all.length ? Math.max(...all) : 1;
+  const ticks = niceTicks(0, spec.yMax ?? dataMax, 4);
+  // Leave headroom: the axis ends on the first tick at or above the largest value.
+  const step = ticks.length > 1 ? ticks[1] - ticks[0] : 1;
+  const yTop = Math.ceil(((spec.yMax ?? dataMax) || 1) / step - 1e-9) * step || 1;
+  const widest = Math.max(...ticks.map((t) => compact(t, spec.decimals).length));
+  return { w: width, h, l: 14 + widest * 7, r: 14, t: spec.marks?.length ? 26 : 12, b: spec.xLabel ? 46 : 28, x0: spec.x[0], x1: spec.x.at(-1) ?? spec.x[0] + 1, yTop };
+}
+
+export function renderLineChart(spec: ChartSpec, width = 720): string {
+  const L = layout(spec, width);
+  const pw = L.w - L.l - L.r;
+  const ph = L.h - L.t - L.b;
+  const sx = (v: number) => L.l + (L.x1 === L.x0 ? pw / 2 : ((v - L.x0) / (L.x1 - L.x0)) * pw);
+  const sy = (v: number) => L.t + ph - (v / L.yTop) * ph;
+  const f = (n: number) => n.toFixed(1);
+  const out: string[] = [];
+  const label = `${spec.yLabel ?? 'Value'} by ${spec.xLabel ?? 'time'}: ${spec.series.map((s) => s.name).join(', ')}`;
+  out.push(`<svg viewBox="0 0 ${L.w} ${L.h}" width="${L.w}" height="${L.h}" role="img" aria-label="${esc(label)}">`);
+
+  // Grid and y ticks.
+  for (const t of niceTicks(0, L.yTop, 4)) {
+    const y = sy(t);
+    out.push(`<line class="lc-grid" x1="${L.l}" x2="${L.w - L.r}" y1="${f(y)}" y2="${f(y)}"/>`);
+    out.push(`<text class="lc-tick" x="${L.l - 8}" y="${f(y + 4)}" text-anchor="end">${compact(t, spec.decimals)}</text>`);
+  }
+  // X ticks: aim for one label per ~80px.
+  const want = Math.max(2, Math.min(8, Math.floor(pw / 80)));
+  let xt = niceTicks(L.x0, L.x1, want).filter((v) => Number.isInteger(v) || spec.xFmt === 'num');
+  if (spec.xFmt === 'year') xt = xt.filter((v) => Number.isInteger(v));
+  for (const t of xt) {
+    out.push(`<text class="lc-tick" x="${f(sx(t))}" y="${L.t + ph + 18}" text-anchor="middle">${t}</text>`);
+  }
+  if (spec.xLabel) out.push(`<text class="lc-axis" x="${f(L.l + pw / 2)}" y="${L.h - 6}" text-anchor="middle">${esc(spec.xLabel)}</text>`);
+  out.push(`<line class="lc-base" x1="${L.l}" x2="${L.w - L.r}" y1="${f(sy(0))}" y2="${f(sy(0))}"/>`);
+
+  for (const m of spec.marks ?? []) {
+    if (m.x < L.x0 || m.x > L.x1) continue;
+    const x = sx(m.x);
+    const anchor = x > L.l + pw * 0.7 ? 'end' : 'start';
+    out.push(`<line class="lc-mark" x1="${f(x)}" x2="${f(x)}" y1="${L.t - 4}" y2="${f(sy(0))}"/>`);
+    out.push(`<text class="lc-marklabel" x="${f(x + (anchor === 'end' ? -5 : 5))}" y="${L.t - 12}" text-anchor="${anchor}">${esc(m.label)}</text>`);
+  }
+
+  spec.series.forEach((s, i) => {
+    const slot = s.slot ?? ((i % 4) + 1);
+    if (s.kind === 'bar') {
+      const bw = Math.max(2, Math.min(24, pw / spec.x.length - 2));
+      s.values.forEach((v, k) => {
+        if (v == null || v <= 0) return;
+        const y = sy(v);
+        const hgt = sy(0) - y;
+        const r = Math.min(3, bw / 2, hgt);
+        const x = sx(spec.x[k]) - bw / 2;
+        out.push(`<path class="lc-bar lc-f${slot}" d="M${f(x)},${f(sy(0))}V${f(y + r)}q0,-${f(r)} ${f(r)},-${f(r)}h${f(bw - 2 * r)}q${f(r)},0 ${f(r)},${f(r)}V${f(sy(0))}z"/>`);
+      });
+    } else {
+      let d = '';
+      let pen = false;
+      let first: [number, number] | null = null;
+      let last: [number, number] | null = null;
+      s.values.forEach((v, k) => {
+        if (v == null) return void (pen = false);
+        const p: [number, number] = [sx(spec.x[k]), sy(Math.min(v, L.yTop))];
+        d += `${pen ? 'L' : 'M'}${f(p[0])},${f(p[1])}`;
+        pen = true;
+        first ??= p;
+        last = p;
+      });
+      if (!d) return;
+      if (spec.area && first && last) {
+        out.push(`<path class="lc-area lc-f${slot}" d="${d}L${f((last as [number, number])[0])},${f(sy(0))}L${f((first as [number, number])[0])},${f(sy(0))}z"/>`);
+      }
+      out.push(`<path class="lc-line lc-s${slot}${s.dashed ? ' lc-dash' : ''}" d="${d}"/>`);
+      // A lone point would otherwise be invisible.
+      if (s.values.filter((v) => v != null).length === 1 && last) {
+        out.push(`<circle class="lc-dot lc-f${slot}" cx="${f((last as [number, number])[0])}" cy="${f((last as [number, number])[1])}" r="4"/>`);
+      }
+    }
+    for (const k of s.flags ?? []) {
+      const v = s.values[k];
+      if (v == null) continue;
+      out.push(`<circle class="lc-flag" cx="${f(sx(spec.x[k]))}" cy="${f(sy(v) - 9)}" r="4"/>`);
+    }
+  });
+
+  out.push(`<line class="lc-cross" x1="0" x2="0" y1="${L.t}" y2="${f(sy(0))}" visibility="hidden"/>`);
+  out.push('</svg>');
+  return out.join('');
+}
+
+export function legendHTML(spec: ChartSpec): string {
+  if (spec.series.length < 2 && !spec.series.some((s) => s.flags?.length)) return '';
+  const items = spec.series.map((s, i) => {
+    const slot = s.slot ?? ((i % 4) + 1);
+    return `<span class="lc-key"><i class="lc-sw lc-b${slot}${s.kind === 'bar' ? ' lc-sw-bar' : ''}${s.dashed ? ' lc-sw-dash' : ''}"></i>${esc(s.name)}</span>`;
+  });
+  if (spec.series.some((s) => s.flags?.length)) items.push('<span class="lc-key"><i class="lc-sw lc-sw-flag"></i>Flagged</span>');
+  return items.join('');
+}

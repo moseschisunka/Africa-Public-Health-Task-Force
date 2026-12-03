@@ -1,0 +1,165 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import AfricaMap from '../../../components/AfricaMap.astro';
+import Bars from '../../../components/Bars.astro';
+import LineChart from '../../../components/LineChart.astro';
+import Stamp from '../../../components/Stamp.astro';
+import { diseases } from '../../../lib/diseases';
+import { indicators, indicatorsFetchedAt, latestMap, continental, countries, byIso, median } from '../../../lib/data';
+import { fmtNum, fmtCompact } from '../../../lib/format';
+import { u } from '../../../lib/paths';
+import type { ChartSpec } from '../../../lib/linechart';
+
+export function getStaticPaths() {
+  return diseases.map((d) => ({ params: { disease: d.slug }, props: { d } }));
+}
+const { d } = Astro.props;
+const mapInd = indicators[d.map.key];
+const rankInd = indicators[d.rank.key];
+const trendInd = indicators[d.trend.key];
+const mapLatest = latestMap(d.map.key);
+const rankLatest = latestMap(d.rank.key, 1);
+// Rank on the newest year most countries have reported, so an incomplete latest year does not distort it.
+const rankYear = (() => {
+  const counts = new Map<number, number>();
+  for (const s of Object.values(rankInd.series)) for (const [y] of s.slice(-3)) counts.set(y, (counts.get(y) ?? 0) + 1);
+  return [...counts.entries()].filter(([, n]) => n >= 30).sort((a, b) => b[0] - a[0])[0]?.[0] ?? rankLatest.year;
+})();
+const ranked = Object.entries(rankInd.series)
+  .map(([iso, s]) => ({ iso, v: s.find(([y]) => y === rankYear)?.[1] }))
+  .filter((r): r is { iso: string; v: number } => r.v != null)
+  .sort((a, b) => (d.rank.order === 'high' ? b.v - a.v : a.v - b.v))
+  .slice(0, 10)
+  .map((r) => ({ name: byIso.get(r.iso)!.name, value: r.v, href: `/watch/countries/${byIso.get(r.iso)!.slug}/`, note: String(rankYear) }));
+
+const cont = continental(d.trend.key, d.trend.how);
+const years = cont.map(([y]) => y);
+const contLabel = d.trend.how === 'sum' ? 'Africa total' : 'African median';
+const spec: ChartSpec = {
+  x: years,
+  xFmt: 'year',
+  yLabel: trendInd.unit,
+  decimals: trendInd.decimals,
+  series: [{ name: contLabel, values: cont.map(([, v]) => v), slot: 'muted', dashed: true }],
+};
+const mapVals = Object.values(mapLatest.values).map((v) => v.value);
+const total = (key: string, year: number) => Object.values(indicators[key].series).reduce((t, s) => t + (s.find(([y]) => y === year)?.[1] ?? 0), 0);
+const rankIsCount = /cases|deaths/.test(rankInd.unit);
+const table = countries
+  .map((c) => ({ c, m: mapLatest.values[c.iso3], r: rankInd.series[c.iso3]?.find(([y]) => y === rankYear)?.[1] }))
+  .filter((r) => r.m || r.r != null);
+const explorer = { years, cont: cont.map(([, v]) => v), contLabel, series: trendInd.series, names: Object.fromEntries(countries.map((c) => [c.iso3, c.name])), base: spec };
+---
+<Base title={`${d.name} in Africa: trends by country`} description={d.lede}>
+  <PageHero eyebrow="Disease trends" title={`${d.name} in Africa`} lede={d.lede} crumbs={[{ href: '/watch/', label: 'Watch' }, { href: `/watch/diseases/${d.slug}/`, label: d.name }]}>
+    <div class="chips mt2">
+      {diseases.map((x) => <a href={u(`/watch/diseases/${x.slug}/`)} aria-current={x.slug === d.slug ? 'page' : undefined}>{x.name}</a>)}
+    </div>
+  </PageHero>
+
+  <section class="section tight">
+    <div class="wrap">
+      <div class="stats">
+        <div class="stat"><div class="label">{mapInd.label}, median</div><div class="value">{fmtNum(median(mapVals), mapInd.decimals)}</div><div class="note">{mapInd.unit}, {mapLatest.year}</div></div>
+        <div class="stat"><div class="label">Range across countries</div><div class="value">{fmtCompact(Math.min(...mapVals))} to {fmtCompact(Math.max(...mapVals))}</div><div class="note">{Object.keys(mapLatest.values).length} countries with data</div></div>
+        {rankIsCount && <div class="stat"><div class="label">{rankInd.label}, Africa</div><div class="value">{fmtCompact(total(d.rank.key, rankYear))}</div><div class="note">{rankInd.unit}, {rankYear}</div></div>}
+        {rankIsCount && <div class="stat"><div class="label">Share in top 5 countries</div><div class="value">{Math.round((ranked.slice(0, 5).reduce((t, r) => t + r.value, 0) / total(d.rank.key, rankYear)) * 100)}%</div><div class="note">{ranked.slice(0, 5).map((r) => r.name).join(', ')}</div></div>}
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap grid g2">
+      <div class="figure">
+        <h3>{d.map.title}, {mapLatest.year}</h3>
+        <p class="sub">{mapInd.unit}. Select a country for its profile.</p>
+        <AfricaMap values={mapLatest.values} ramp={d.map.ramp} unit={mapInd.unit} decimals={mapInd.decimals} label={`Map of ${mapInd.label} by African country`} />
+        <Stamp source={mapInd.source} sourceUrl={mapInd.sourceUrl} fetchedAt={indicatorsFetchedAt} download={`/data/${d.map.key}.csv`} />
+      </div>
+      <div class="stack">
+        <div class="figure">
+          <h3>{d.rank.title}, {rankYear}</h3>
+          <p class="sub">{rankInd.unit}</p>
+          <Bars rows={ranked} ramp={d.rank.ramp} decimals={rankInd.decimals} />
+          <Stamp source={rankInd.source} sourceUrl={rankInd.sourceUrl} fetchedAt={indicatorsFetchedAt} download={`/data/${d.rank.key}.csv`} />
+        </div>
+        <div class="card flat">
+          <span class="kicker">How to read this</span>
+          <ul class="checks">{d.reading.map((r) => <li>{r}</li>)}</ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap">
+      <div class="figure" id="explorer" data-explorer={JSON.stringify(explorer)}>
+        <h3>{d.trend.title}</h3>
+        <p class="sub">{trendInd.unit}. Compare up to three countries with the {contLabel}.</p>
+        <div class="filters">
+          {[0, 1, 2].map((i) => (
+            <label>Country {i + 1}
+              <select data-pick={i}>
+                <option value="">{i === 0 ? 'Choose a country' : 'None'}</option>
+                {countries.filter((c) => trendInd.series[c.iso3]).map((c) => <option value={c.iso3}>{c.name}</option>)}
+              </select>
+            </label>
+          ))}
+        </div>
+        <LineChart spec={spec} />
+        <Stamp source={trendInd.source} sourceUrl={trendInd.sourceUrl} fetchedAt={indicatorsFetchedAt} note={`${trendInd.kind === 'estimate' ? 'Modelled estimates' : 'Country reports'}; WHO GHO code ${trendInd.code}`} download={`/data/${d.trend.key}.csv`} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap grid g2">
+      <div>
+        <h2>Before you quote these numbers</h2>
+        <ul class="checks">{d.caveats.map((c) => <li>{c}</li>)}</ul>
+        {d.model && <p class="mt2"><a class="btn ghost" href={u(`/models/${d.model.slug}/`)}>Related model: {d.model.label}</a></p>}
+      </div>
+      <details class="data">
+        <summary>Show the data table ({table.length} countries)</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Country</th><th class="num">{mapInd.label} ({mapLatest.year})</th>{d.rank.key !== d.map.key && <th class="num">{rankInd.label} ({rankYear})</th>}</tr></thead>
+            <tbody>
+              {table.map(({ c, m, r }) => (
+                <tr><td><a href={u(`/watch/countries/${c.slug}/`)}>{c.name}</a></td><td class="num">{m ? fmtNum(m.value, mapInd.decimals) : 'n/a'}</td>{d.rank.key !== d.map.key && <td class="num">{r != null ? fmtNum(r, rankInd.decimals) : 'n/a'}</td>}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+</Base>
+<script>
+  import { mountChart } from '../../../scripts/charts';
+  const box = document.getElementById('explorer');
+  if (box) {
+    const data = JSON.parse(box.dataset.explorer!);
+    const el = box.querySelector<HTMLElement>('.lc')!;
+    el.dataset.live = '1';
+    const chart = mountChart(el, data.base);
+    const picks = [...box.querySelectorAll<HTMLSelectElement>('[data-pick]')];
+    const draw = () => {
+      const series = picks
+        .map((p, i) => ({ iso: p.value, slot: i + 1 }))
+        .filter((p) => p.iso)
+        .map((p) => {
+          const m = new Map<number, number>(data.series[p.iso]);
+          return { name: data.names[p.iso], slot: p.slot, values: data.years.map((y: number) => m.get(y) ?? null) };
+        });
+      chart.update({ ...data.base, series: [...series, { name: data.contLabel, values: data.cont, slot: 'muted', dashed: true }] });
+      const q = new URLSearchParams();
+      picks.forEach((p) => p.value && q.append('c', p.value));
+      history.replaceState(null, '', q.size ? `?${q}#explorer` : location.pathname);
+    };
+    new URLSearchParams(location.search).getAll('c').slice(0, 3).forEach((iso, i) => (picks[i].value = iso));
+    picks.forEach((p) => p.addEventListener('change', draw));
+    draw();
+  }
+</script>

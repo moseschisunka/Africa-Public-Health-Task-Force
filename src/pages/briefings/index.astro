@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { getCollection } from 'astro:content';
+import { fmtDate } from '../../lib/format';
+import { u } from '../../lib/paths';
+const posts = (await getCollection('briefings', (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+const people = await getCollection('people');
+const names = (ids: string[]) => ids.map((id) => people.find((p) => p.id === id)?.data.name ?? id).join(', ');
+const types = [...new Set(posts.map((p) => p.data.type))];
+---
+<Base title="Briefings" description="Situation analyses, methods notes, policy briefs and field notes from the Africa Public Health Task Force.">
+  <PageHero eyebrow="Briefings" title="Analysis you can act on" lede="Situation analyses, methods notes, policy briefs and field notes. Written by practitioners, reviewed by colleagues from another discipline, corrected in public." crumbs={[{ href: '/briefings/', label: 'Briefings' }]}>
+    <div class="tags mt2">{types.map((t) => <span class="tag">{t}</span>)}<a class="tag brand" href={u('/rss.xml')}>RSS feed</a></div>
+  </PageHero>
+  <section class="section tight">
+    <div class="wrap">
+      <div class="rows">
+        {posts.map((p) => (
+          <article class="row">
+            <div class="meta">{fmtDate(p.data.date)}<br />{p.data.type}</div>
+            <div>
+              <h3><a href={u(`/briefings/${p.id}/`)}>{p.data.title}</a></h3>
+              <p>{p.data.summary}</p>
+            </div>
+            <div class="meta">{names(p.data.authors)}</div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

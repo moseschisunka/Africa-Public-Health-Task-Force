@@ -1,0 +1,110 @@
+---
+import { models, defaults, fmtParam } from '../models/registry';
+import { renderLineChart, legendHTML } from '../lib/linechart';
+interface Props { engine: string; }
+const { engine } = Astro.props;
+const def = models[engine];
+if (!def) throw new Error(`Unknown model engine "${engine}". Register it in src/models/registry.ts.`);
+const result = def.run(defaults(def));
+---
+<div class="lab" data-engine={engine}>
+  <form class="controls" aria-label="Model parameters">
+    <div>
+      <h3>Scenarios</h3>
+      <div class="presets mt1">
+        {def.presets.map((p, i) => <button type="button" data-preset={i}>{p.label}</button>)}
+        <button type="button" data-reset>Reset</button>
+      </div>
+    </div>
+    {def.params.map((p) => (
+      <>
+        {p.group && <div class="ctl-group">{p.group}</div>}
+        <div class="ctl">
+          <div class="ctl-top"><label for={`p-${p.id}`}>{p.label}</label><output for={`p-${p.id}`}>{fmtParam(p, p.value)}</output></div>
+          <input type="range" id={`p-${p.id}`} name={p.id} min={p.min} max={p.max} step={p.step} value={p.value} />
+          {p.help && <small>{p.help}</small>}
+        </div>
+      </>
+    ))}
+    <button type="button" class="btn ghost sm" data-share>Copy link to this scenario</button>
+  </form>
+  <div>
+    <div class="readouts" aria-live="polite">
+      {result.readouts.map((r) => (
+        <div class="readout"><div class="label">{r.label}</div><div class="value">{r.value}</div><div class="note">{r.note}</div></div>
+      ))}
+    </div>
+    <div class="figure">
+      <h3>{def.chartTitle}</h3>
+      <p class="sub">{def.chartSub}</p>
+      <div class="lc" data-live="1">
+        <div class="lc-legend" set:html={legendHTML(result.spec)} />
+        <div class="lc-plot" set:html={renderLineChart(result.spec, 720)} />
+      </div>
+    </div>
+    <p class="callout alert mt1"><strong>Experimental model.</strong> A simplified teaching tool with illustrative parameters. It is not calibrated to any real outbreak and must not be used on its own for operational decisions.</p>
+  </div>
+</div>
+<script>
+  import { models, defaults, fmtParam } from '../models/registry';
+  import { mountChart } from '../scripts/charts';
+
+  document.querySelectorAll<HTMLElement>('.lab[data-engine]').forEach((lab) => {
+    const def = models[lab.dataset.engine!];
+    const form = lab.querySelector<HTMLFormElement>('form')!;
+    const readouts = lab.querySelector<HTMLElement>('.readouts')!;
+    const values = defaults(def);
+
+    // A scenario can be shared as ?r0=3&start=14 …
+    const query = new URLSearchParams(location.search);
+    for (const p of def.params) {
+      const q = Number(query.get(p.id));
+      if (query.has(p.id) && Number.isFinite(q)) values[p.id] = Math.min(p.max, Math.max(p.min, q));
+    }
+
+    const chart = mountChart(lab.querySelector<HTMLElement>('.lc')!, def.run(values).spec);
+    const sync = () => {
+      for (const p of def.params) {
+        const input = form.elements.namedItem(p.id) as HTMLInputElement;
+        input.value = String(values[p.id]);
+        (input.previousElementSibling!.querySelector('output') as HTMLOutputElement).textContent = fmtParam(p, values[p.id]);
+      }
+      const res = def.run(values);
+      chart.update(res.spec);
+      readouts.innerHTML = res.readouts
+        .map((r) => `<div class="readout"><div class="label">${r.label}</div><div class="value">${r.value}</div><div class="note">${r.note ?? ''}</div></div>`)
+        .join('');
+    };
+    form.addEventListener('input', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.name in values) values[t.name] = Number(t.value);
+      sync();
+    });
+    form.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) =>
+      b.addEventListener('click', () => {
+        Object.assign(values, def.presets[Number(b.dataset.preset)].values);
+        sync();
+      }),
+    );
+    form.querySelector('[data-reset]')!.addEventListener('click', () => {
+      Object.assign(values, defaults(def));
+      sync();
+    });
+    const share = form.querySelector<HTMLButtonElement>('[data-share]')!;
+    share.addEventListener('click', async () => {
+      const base = defaults(def);
+      const q = new URLSearchParams();
+      for (const p of def.params) if (values[p.id] !== base[p.id]) q.set(p.id, String(values[p.id]));
+      const url = `${location.origin}${location.pathname}${q.size ? `?${q}` : ''}`;
+      history.replaceState(null, '', url);
+      try {
+        await navigator.clipboard.writeText(url);
+        share.textContent = 'Link copied';
+      } catch {
+        share.textContent = 'Link is in the address bar';
+      }
+      setTimeout(() => (share.textContent = 'Copy link to this scenario'), 2500);
+    });
+    sync();
+  });
+</script>

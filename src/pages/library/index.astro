@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { getCollection } from 'astro:content';
+import { indicators } from '../../lib/data';
+import { fmtDate } from '../../lib/format';
+import { u } from '../../lib/paths';
+const items = (await getCollection('library')).sort((a, b) => +b.data.date - +a.data.date);
+const kinds = [...new Set(items.map((i) => i.data.kind))];
+const embed = (url?: string) => {
+  const yt = /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{6,})/.exec(url ?? '');
+  return yt ? `https://www.youtube-nocookie.com/embed/${yt[1]}` : null;
+};
+---
+<Base title="Library" description="Reports, datasets, templates, slide decks, images and videos from the Africa Public Health Task Force, free to use.">
+  <PageHero eyebrow="Library" title="Files, data and media" lede="Reports, datasets, templates, slides, images and recordings. Free to download and reuse with credit." crumbs={[{ href: '/library/', label: 'Library' }]}>
+    <div class="tags mt2">{kinds.map((k) => <span class="tag">{k}</span>)}</div>
+  </PageHero>
+  <section class="section tight">
+    <div class="wrap grid g3">
+      {items.map((i) => (
+        <article class="card">
+          {i.data.kind === 'Image' && i.data.file && <img class="card-cover" src={u(i.data.file)} alt={i.data.title} loading="lazy" />}
+          {i.data.kind === 'Video' && embed(i.data.url) && <iframe class="video" src={embed(i.data.url)} title={i.data.title} loading="lazy" allowfullscreen></iframe>}
+          {i.data.kind === 'Video' && i.data.file && <video class="video" src={u(i.data.file)} controls preload="metadata"></video>}
+          <div class="tags"><span class="tag brand">{i.data.kind}</span></div>
+          <h3>{i.data.title}</h3>
+          <p>{i.data.description}</p>
+          <div class="foot">
+            <span>{fmtDate(i.data.date)} · {i.data.licence}</span>
+            {i.data.file && <a href={u(i.data.file)} download>Download →</a>}
+            {!i.data.file && i.data.url && <a href={i.data.url} rel="noopener">Open →</a>}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">Open data</p><h2>Dashboard data, ready to download</h2><p>The exact tables behind every chart on this site, refreshed with the dashboards.</p></div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Dataset</th><th>Unit</th><th class="num">Countries</th><th>Source</th><th></th></tr></thead>
+          <tbody>
+            {Object.values(indicators).map((ind) => (
+              <tr><td><strong>{ind.label}</strong></td><td>{ind.unit}</td><td class="num">{Object.keys(ind.series).length}</td><td>{ind.source}</td><td><a href={u(`/data/${ind.key}.csv`)}>CSV</a></td></tr>
+            ))}
+            <tr><td><strong>IHR capacity scores</strong></td><td>0 to 100</td><td class="num">54</td><td>WHO e-SPAR</td><td><a href={u('/data/ihr_spar.csv')}>CSV</a></td></tr>
+            <tr><td><strong>Outbreak signals</strong></td><td>notices</td><td class="num"></td><td>WHO Disease Outbreak News</td><td><a href={u('/data/outbreak_signals.csv')}>CSV</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</Base>

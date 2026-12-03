@@ -1,0 +1,24 @@
+---
+import { u } from '../lib/paths';
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lede?: string;
+  crumbs?: { href: string; label: string }[];
+}
+const { eyebrow, title, lede, crumbs = [] } = Astro.props;
+---
+<section class="page-hero">
+  <div class="wrap">
+    {crumbs.length > 0 && (
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href={u('/')}>Home</a>
+        {crumbs.map((c) => (<><span>/</span><a href={u(c.href)}>{c.label}</a></>))}
+      </nav>
+    )}
+    {eyebrow && <p class="eyebrow"><span class="dot"></span>{eyebrow}</p>}
+    <h1>{title}</h1>
+    {lede && <p class="lede">{lede}</p>}
+    <slot />
+  </div>
+</section>

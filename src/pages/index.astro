@@ -1,0 +1,179 @@
+---
+import Base from '../layouts/Base.astro';
+import SignalBoard from '../components/SignalBoard.astro';
+import AfricaMap from '../components/AfricaMap.astro';
+import LineChart from '../components/LineChart.astro';
+import Stamp from '../components/Stamp.astro';
+import { getCollection } from 'astro:content';
+import { site, groups } from '../site';
+import { u } from '../lib/paths';
+import { fmtDate, fmtNum } from '../lib/format';
+import { ihr, ihrLatest, median, signals, outbreakEvents, countries } from '../lib/data';
+import { models as engines, defaults } from '../models/registry';
+
+const posts = (await getCollection('briefings', (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
+const modelList = (await getCollection('models')).sort((a, b) => a.data.order - b.data.order);
+const software = (await getCollection('software')).sort((a, b) => a.data.order - b.data.order);
+const seats = await getCollection('seats', (s) => s.data.open);
+const members = await getCollection('people');
+const ihrVals = ihrLatest();
+const scores = Object.values(ihrVals).map((v) => v.value);
+const below = scores.filter((v) => v < 60).length;
+const seir = engines.seir;
+const scenario = { ...defaults(seir), contact: 30, vaccination: 0.5 };
+const early = seir.run({ ...scenario, start: 14 });
+const late = seir.run({ ...scenario, start: 60 });
+const num = (v: string) => +v.replace(/,/g, '');
+const teaser = {
+  ...late.spec,
+  marks: [],
+  height: 260,
+  series: [
+    { ...late.spec.series[0] },
+    { name: 'Response from day 60', values: late.spec.series[1].values, slot: 2 as const },
+    { name: 'Response from day 14', values: early.spec.series[1].values, slot: 3 as const },
+  ],
+};
+const cycle = [
+  { n: '01 · Detect', t: 'Watch', href: '/watch/', d: 'A surveillance desk that reads outbreak notices, disease trends and readiness for every African country, and refreshes itself.', go: 'Open the desk' },
+  { n: '02 · Understand', t: 'Model Lab', href: '/models/', d: 'Open, interactive models of transmission and control. Change an assumption and see what it does to the outbreak.', go: 'Run a model' },
+  { n: '03 · Advise', t: 'Briefings', href: '/briefings/', d: 'Analysis, methods notes and policy briefs written by practitioners, and an advisory bench for ministries and partners.', go: 'Read the briefings' },
+  { n: '04 · Build', t: 'Software', href: '/software/', d: 'Surveillance, outbreak-management and facility-records tools made for real clinics, low bandwidth and power cuts.', go: 'See what we build' },
+];
+---
+<Base>
+  <section class="hero">
+    <div class="wrap split wide-left" style="align-items:center">
+      <div>
+        <p class="eyebrow"><span class="dot"></span>Independent · Practitioner-led · Founded {site.founded} in Zambia</p>
+        <h1>So the next pandemic finds Africa <em>ready.</em></h1>
+        <p class="lede mt2">We are a task force of epidemiologists, biostatisticians, clinicians, environmental health specialists and engineers. We watch for outbreaks, model how to contain them, advise the people who must decide, and build the software that makes it work.</p>
+        <div class="btn-row mt2">
+          <a class="btn" href={u('/watch/')}>Open the surveillance desk</a>
+          <a class="btn ghost" href={u('/join/')}>Join the task force</a>
+        </div>
+      </div>
+      <SignalBoard limit={4} />
+    </div>
+  </section>
+
+  <section class="section tight" style="border-top:0">
+    <div class="wrap">
+      <div class="cycle">
+        {cycle.map((c) => (
+          <a href={u(c.href)}>
+            <span class="n">{c.n}</span>
+            <h3>{c.t}</h3>
+            <p>{c.d}</p>
+            <span class="go">{c.go} →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split even" style="align-items:center">
+      <div class="figure">
+        <h3>Emergency readiness score, {ihr.latestYear}</h3>
+        <p class="sub">Average of 15 International Health Regulations capacities, 0 to 100</p>
+        <AfricaMap values={ihrVals} ramp="cover" unit="of 100" breaks={[40, 50, 60, 70]} label="Map of IHR capacity scores by African country" />
+        <Stamp source="WHO, State Party Self-Assessment" sourceUrl={ihr.sourceUrl} fetchedAt={ihr.fetchedAt} note="Self-assessed by each government" />
+      </div>
+      <div>
+        <p class="eyebrow">The gap we work on</p>
+        <h2>Readiness is uneven, and the gaps have names</h2>
+        <p class="lede">Every country scores its own ability to detect and respond to a health emergency. Across Africa the median is {fmtNum(median(scores))} out of 100, and {below} of {scores.length} countries score below 60.</p>
+        <p class="muted">Behind each score are specific capacities: surveillance, laboratories, trained people, emergency management. Those are the things a standing task force can strengthen, in peacetime, one district and one system at a time.</p>
+        <div class="stats mt2">
+          <div class="stat"><div class="label">Countries profiled</div><div class="value">{countries.length}</div><div class="note">Each with its own page</div></div>
+          <div class="stat"><div class="label">Outbreak events tracked</div><div class="value">{outbreakEvents().length}</div><div class="note">Since {fmtDate(signals.items.at(-1)!.date)}</div></div>
+        </div>
+        <div class="btn-row mt2"><a class="btn ghost" href={u('/watch/readiness/')}>Explore readiness</a><a class="btn ghost" href={u('/watch/countries/')}>Find a country</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band">
+    <div class="wrap split even" style="align-items:center">
+      <div>
+        <p class="eyebrow">Model Lab</p>
+        <h2>Forty-six days. Same outbreak, same response.</h2>
+        <p class="lede">In this simple model of a city of {fmtNum(scenario.population)}, an identical response started on day 60 ends with {fmtNum(num(late.readouts[1].value))} people infected. Started on day 14, it ends with {fmtNum(num(early.readouts[1].value))}. Early detection is the intervention.</p>
+        <div class="btn-row mt2"><a class="btn on-deep" href={u('/models/seir-response-timing/')}>Try it yourself</a><a class="btn ghost on-deep" href={u('/models/')}>All {modelList.length} models</a></div>
+        <p class="small mt2">Experimental teaching model with illustrative parameters. Not a forecast.</p>
+      </div>
+      <div class="figure">
+        <h3>People infectious at the same time</h3>
+        <p class="sub">SEIR model, R0 2.5. The response cuts transmission by 30% and vaccinates 0.5% of susceptible people a day.</p>
+        <LineChart spec={teaser} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">Briefings</p><h2>Latest analysis</h2></div><a class="more" href={u('/briefings/')}>All briefings</a></div>
+      <div class="grid g3">
+        {posts.map((p) => (
+          <article class="card link">
+            {p.data.cover && <img class="card-cover" src={u(p.data.cover)} alt={p.data.coverAlt ?? ''} loading="lazy" />}
+            <span class="kicker">{p.data.type}</span>
+            <h3><a href={u(`/briefings/${p.id}/`)}>{p.data.title}</a></h3>
+            <p>{p.data.summary}</p>
+            <div class="foot"><span>{fmtDate(p.data.date)}</span><span>Read →</span></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">Software</p><h2>What we are building</h2></div><a class="more" href={u('/software/')}>All software</a></div>
+      <div class="grid g3">
+        {software.map((s) => (
+          <a class="card" href={u(`/software/#${s.id}`)}>
+            <div class="tags"><span class={`tag ${s.data.stage === 'Concept' ? '' : 'warn'}`}>{s.data.stage}</span><span class="tag">{s.data.category}</span></div>
+            <h3>{s.data.name}</h3>
+            <p>{s.data.summary}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow"><span class="dot alert"></span>Recruiting the founding team</p>
+        <h2>{seats.length} open seats across six working groups</h2>
+        <p class="lede">Doctors, laboratory scientists, field epidemiologists, modellers, environmental health officers, veterinarians, engineers and policy analysts. Volunteer, credited, and a few hours a week.</p>
+        <div class="btn-row mt2"><a class="btn" href={u('/join/')}>Join the task force</a><a class="btn ghost" href={u('/task-force/')}>Meet the team</a></div>
+      </div>
+      <div class="rows">
+        {groups.map((g) => {
+          const n = seats.filter((s) => s.data.group === g.id).length;
+          const m = members.filter((p) => p.data.group === g.id).length;
+          return (
+            <div class="row" style="grid-template-columns:1fr auto;padding:0.9rem 0">
+              <div><strong>{g.name}</strong><p class="small">{g.blurb}</p></div>
+              <div class="meta" style="text-align:right;white-space:nowrap">{m > 0 && <>{m} {m === 1 ? 'member' : 'members'}<br /></>}{n} open</div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="section band">
+    <div class="wrap split even" style="align-items:center">
+      <div>
+        <p class="eyebrow">For ministries, institutes and partners</p>
+        <h2>Facing an outbreak, or planning for one?</h2>
+        <p class="lede">We offer rapid outbreak analytics, scenario modelling, surveillance reviews, preparedness planning and digital health support, working alongside national authorities.</p>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end"><a class="btn on-deep" href={u('/advisory/#request')}>Request a consultation</a><a class="btn ghost on-deep" href={u('/advisory/')}>How we work</a></div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,106 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import AfricaMap from '../../components/AfricaMap.astro';
+import Bars from '../../components/Bars.astro';
+import Stamp from '../../components/Stamp.astro';
+import { ihr, ihrLatest, countries, byIso, median, regions } from '../../lib/data';
+import { fmtNum } from '../../lib/format';
+import { u } from '../../lib/paths';
+
+const latest = ihrLatest();
+const vals = Object.values(latest).map((v) => v.value);
+const capIds = Object.keys(ihr.capacities);
+// Continental median per capacity, from each country's most recent self-assessment.
+const capMedians = capIds
+  .map((id) => {
+    const vs = Object.values(ihr.countries).map((c) => c.caps[id]).filter((v) => v != null);
+    return { id, name: ihr.capacities[id], value: median(vs), n: vs.length };
+  })
+  .sort((a, b) => a.value - b.value);
+const byRegion = regions.map((r) => {
+  const vs = countries.filter((c) => c.region === r && latest[c.iso3]).map((c) => latest[c.iso3].value);
+  return { name: `${r}ern Africa`.replace('Western', 'West').replace('Eastern', 'East').replace('Northern', 'North').replace('Centralern', 'Central').replace('Southernern', 'Southern'), value: median(vs), note: `${vs.length} countries` };
+});
+const table = countries.filter((c) => latest[c.iso3]).map((c) => ({ c, v: latest[c.iso3], caps: ihr.countries[c.iso3].caps, first: ihr.countries[c.iso3].total[0] })).sort((a, b) => b.v.value - a.v.value);
+const weakest = capMedians.slice(0, 3);
+---
+<Base title="Readiness: IHR capacity scores for Africa" description="International Health Regulations core capacity scores for every African country: where preparedness is strong, and where the gaps are.">
+  <PageHero eyebrow="Watch · Readiness" title="How ready is each country for the next emergency?" lede="Under the International Health Regulations, every country scores itself each year on 15 capacities it needs to detect and respond to a health emergency. These are those scores." crumbs={[{ href: '/watch/', label: 'Watch' }, { href: '/watch/readiness/', label: 'Readiness' }]} />
+
+  <section class="section tight">
+    <div class="wrap">
+      <div class="stats">
+        <div class="stat"><div class="label">African median score</div><div class="value">{fmtNum(median(vals))}<small class="muted"> / 100</small></div><div class="note">Average of 15 capacities, {ihr.latestYear}</div></div>
+        <div class="stat"><div class="label">Range</div><div class="value">{fmtNum(Math.min(...vals))} to {fmtNum(Math.max(...vals))}</div><div class="note">{vals.length} countries reporting</div></div>
+        <div class="stat"><div class="label">Weakest capacity</div><div class="value" style="font-size:1.35rem;line-height:1.2">{weakest[0].name}</div><div class="note">Median {fmtNum(weakest[0].value)} of 100</div></div>
+        <div class="stat"><div class="label">Strongest capacity</div><div class="value" style="font-size:1.35rem;line-height:1.2">{capMedians.at(-1)!.name}</div><div class="note">Median {fmtNum(capMedians.at(-1)!.value)} of 100</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap grid g2">
+      <div class="figure">
+        <h3>Average IHR capacity score, {ihr.latestYear}</h3>
+        <p class="sub">0 to 100, higher is more prepared. Select a country for its profile.</p>
+        <AfricaMap values={latest} ramp="cover" unit="of 100" breaks={[40, 50, 60, 70]} label="Map of IHR capacity scores by African country" />
+        <Stamp source={ihr.source} sourceUrl={ihr.sourceUrl} fetchedAt={ihr.fetchedAt} download="/data/ihr_spar.csv" />
+      </div>
+      <div class="stack">
+        <div class="figure">
+          <h3>Where the continent is weakest</h3>
+          <p class="sub">African median score for each capacity, lowest first</p>
+          <Bars rows={capMedians.map((c) => ({ name: c.name, value: c.value, note: `${c.n} countries` }))} ramp="cover" max={100} />
+        </div>
+        <div class="figure">
+          <h3>By African Union region</h3>
+          <p class="sub">Median average score</p>
+          <Bars rows={byRegion} ramp="cover" max={100} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap grid g2">
+      <div>
+        <h2>Before you quote these numbers</h2>
+        <ul class="checks">
+          <li><strong>They are self-assessments.</strong> Each government scores itself. Scores are not externally verified, and countries differ in how strictly they mark.</li>
+          <li><strong>A score describes capacity on paper.</strong> It records whether plans, laws, laboratories and staff exist, which is necessary and not sufficient. Several high-scoring countries worldwide struggled during COVID-19.</li>
+          <li><strong>Compare a country with itself over time</strong> before comparing it with its neighbours.</li>
+          <li>Independent Joint External Evaluations exist for many countries and are the better source for a detailed assessment.</li>
+        </ul>
+        <p class="mt2"><a class="btn ghost" href={u('/advisory/')}>We help turn these gaps into plans</a></p>
+      </div>
+      <div class="card flat">
+        <span class="kicker">What we take from this</span>
+        <h3>The gaps are specific, and several are ours to help close</h3>
+        <p>The lowest continental medians are in <strong>{weakest.map((w) => w.name.toLowerCase()).join(', ')}</strong>. Surveillance, laboratory, human resources and emergency management are the capacities our working groups are organised around.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><h2>All countries</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Country</th><th class="num">Score</th><th class="num">Year</th><th class="num">Change since {ihr.countries[table[0].c.iso3].total[0][0]}</th><th class="num">Surveillance</th><th class="num">Laboratory</th><th class="num">Emergency mgmt</th><th class="num">Human resources</th></tr></thead>
+          <tbody>
+            {table.map(({ c, v, caps, first }) => (
+              <tr>
+                <td><a href={u(`/watch/countries/${c.slug}/`)}>{c.name}</a></td>
+                <td class="num"><strong>{fmtNum(v.value)}</strong></td>
+                <td class="num">{v.year}</td>
+                <td class="num">{first[0] < v.year ? `${v.value - first[1] >= 0 ? '+' : '−'}${fmtNum(Math.abs(v.value - first[1]))}` : 'n/a'}</td>
+                <td class="num">{fmtNum(caps.C05)}</td><td class="num">{fmtNum(caps.C04)}</td><td class="num">{fmtNum(caps.C07)}</td><td class="num">{fmtNum(caps.C06)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import { getCollection } from 'astro:content';
+import { u } from '../../lib/paths';
+import { site } from '../../site';
+const seats = (await getCollection('seats', (s) => s.data.open)).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Join the task force" description="Doctors, epidemiologists, laboratory scientists, environmental health specialists, modellers and engineers: how to join the Africa Public Health Task Force.">
+  <PageHero eyebrow="Join" title="Be ready before you are needed" lede="We are assembling the founding team. Membership is voluntary, practical and credited: your name goes on what you write, review and build." crumbs={[{ href: '/join/', label: 'Join' }]} />
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <h2>What members do</h2>
+        <ul class="checks">
+          <li>Join one of six working groups and its monthly call.</li>
+          <li>Write or co-write briefings in your field, and review a colleague's from another.</li>
+          <li>Take a turn on the signals rota, reading what is moving on the continent.</li>
+          <li>Contribute to a model, a dashboard or a software product.</li>
+          <li>Be on the bench when a ministry or partner asks for help.</li>
+        </ul>
+        <h2 class="mt3">What you get</h2>
+        <ul class="checks">
+          <li>A public profile and authorship on everything you contribute to.</li>
+          <li>Colleagues from disciplines you rarely get to work with.</li>
+          <li>Tools, templates and review that make your own work stronger.</li>
+          <li>A direct line from your expertise to decisions.</li>
+        </ul>
+        <h2 class="mt3">How it works</h2>
+        <ol class="steps">
+          <li><div><strong>Introduce yourself</strong><span>Tell us your discipline, where you work and which seat fits.</span></div></li>
+          <li><div><strong>A short conversation</strong><span>Thirty minutes with a member to match you to a working group.</span></div></li>
+          <li><div><strong>A first contribution</strong><span>Review a briefing, test a model or improve a dataset. Small, real and credited.</span></div></li>
+          <li><div><strong>Your profile goes live</strong><span>You sign the charter and code of conduct and appear on the task force page.</span></div></li>
+        </ol>
+      </div>
+      <div>
+        <div class="card">
+          <h2 class="mb0">Introduce yourself</h2>
+          <p>Students and early-career professionals are welcome. So are senior people with one hour a month.</p>
+          <ContactForm
+            subject="Joining the Africa Public Health Task Force"
+            submit="Send introduction"
+            fields={[
+              { name: 'name', label: 'Full name', required: true, half: true },
+              { name: 'email', label: 'Email', type: 'email', required: true, half: true },
+              { name: 'discipline', label: 'Profession or discipline', required: true, half: true, hint: 'For example physician, field epidemiologist, software engineer' },
+              { name: 'country', label: 'Country', required: true, half: true },
+              { name: 'seat', label: 'Seat you are interested in', type: 'select', options: ['Not sure yet', ...seats.map((s) => s.data.title)] },
+              { name: 'organisation', label: 'Where you work or study' },
+              { name: 'about', label: 'What you would like to contribute', type: 'textarea', required: true, hint: 'A few sentences is enough. Link a CV, profile or publication if you like.' },
+            ]}
+          />
+        </div>
+        <p class="small muted mt1">Prefer to contribute code or corrections straight away? The whole site, its data pipeline and its models are open on <a href={site.repo}>GitHub</a>.</p>
+        <p class="mt2"><a class="btn ghost" href={u('/task-force/#open-seats')}>See all {seats.length} open seats</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+<script>
+  // Arriving from an open-seat card pre-selects that seat.
+  const seat = new URLSearchParams(location.search).get('seat');
+  const select = document.querySelector<HTMLSelectElement>('select[name="seat"]');
+  if (seat && select) for (const o of select.options) if (o.text === seat) select.value = o.value;
+</script>

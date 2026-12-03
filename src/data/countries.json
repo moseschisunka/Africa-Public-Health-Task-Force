@@ -1,0 +1,616 @@
+[
+{
+"iso3": "DZA",
+"num": "012",
+"name": "Algeria",
+"slug": "dza",
+"city": "Algiers",
+"lat": 36.75,
+"lon": 3.06,
+"region": "North",
+"aliases": []
+},
+{
+"iso3": "EGY",
+"num": "818",
+"name": "Egypt",
+"slug": "egy",
+"city": "Cairo",
+"lat": 30.04,
+"lon": 31.24,
+"region": "North",
+"aliases": []
+},
+{
+"iso3": "LBY",
+"num": "434",
+"name": "Libya",
+"slug": "lby",
+"city": "Tripoli",
+"lat": 32.89,
+"lon": 13.19,
+"region": "North",
+"aliases": []
+},
+{
+"iso3": "MRT",
+"num": "478",
+"name": "Mauritania",
+"slug": "mrt",
+"city": "Nouakchott",
+"lat": 18.08,
+"lon": -15.98,
+"region": "North",
+"aliases": []
+},
+{
+"iso3": "MAR",
+"num": "504",
+"name": "Morocco",
+"slug": "mar",
+"city": "Rabat",
+"lat": 34.02,
+"lon": -6.84,
+"region": "North",
+"aliases": []
+},
+{
+"iso3": "TUN",
+"num": "788",
+"name": "Tunisia",
+"slug": "tun",
+"city": "Tunis",
+"lat": 36.81,
+"lon": 10.18,
+"region": "North",
+"aliases": []
+},
+{
+"iso3": "BEN",
+"num": "204",
+"name": "Benin",
+"slug": "ben",
+"city": "Porto-Novo",
+"lat": 6.5,
+"lon": 2.63,
+"region": "West",
+"aliases": []
+},
+{
+"iso3": "BFA",
+"num": "854",
+"name": "Burkina Faso",
+"slug": "bfa",
+"city": "Ouagadougou",
+"lat": 12.37,
+"lon": -1.52,
+"region": "West",
+"aliases": []
+},
+{
+"iso3": "CPV",
+"num": "132",
+"name": "Cabo Verde",
+"slug": "cpv",
+"city": "Praia",
+"lat": 14.93,
+"lon": -23.51,
+"region": "West",
+"aliases": [
+"Cape Verde"
+]
+},
+{
+"iso3": "CIV",
+"num": "384",
+"name": "Côte d'Ivoire",
+"slug": "civ",
+"city": "Abidjan",
+"lat": 5.36,
+"lon": -4.01,
+"region": "West",
+"aliases": [
+"Cote d'Ivoire",
+"Côte d’Ivoire",
+"Ivory Coast"
+]
+},
+{
+"iso3": "GMB",
+"num": "270",
+"name": "Gambia",
+"slug": "gmb",
+"city": "Banjul",
+"lat": 13.45,
+"lon": -16.58,
+"region": "West",
+"aliases": [
+"The Gambia"
+]
+},
+{
+"iso3": "GHA",
+"num": "288",
+"name": "Ghana",
+"slug": "gha",
+"city": "Accra",
+"lat": 5.6,
+"lon": -0.19,
+"region": "West",
+"aliases": []
+},
+{
+"iso3": "GIN",
+"num": "324",
+"name": "Guinea",
+"slug": "gin",
+"city": "Conakry",
+"lat": 9.64,
+"lon": -13.58,
+"region": "West",
+"aliases": []
+},
+{
+"iso3": "GNB",
+"num": "624",
+"name": "Guinea-Bissau",
+"slug": "gnb",
+"city": "Bissau",
+"lat": 11.86,
+"lon": -15.6,
+"region": "West",
+"aliases": []
+},
+{
+"iso3": "LBR",
+"num": "430",
+"name": "Liberia",
+"slug": "lbr",
+"city": "Monrovia",
+"lat": 6.3,
+"lon": -10.8,
+"region": "West",
+"aliases": []
+},
+{
+"iso3": "MLI",
+"num": "466",
+"name": "Mali",
+"slug": "mli",
+"city": "Bamako",
+"lat": 12.64,
+"lon": -8.0,
+"region": "West",
+"aliases": []
+},
+{
+"iso3": "NER",
+"num": "562",
+"name": "Niger",
+"slug": "ner",
+"city": "Niamey",
+"lat": 13.51,
+"lon": 2.11,
+"region": "West",
+"aliases": []
+},
+{
+"iso3": "NGA",
+"num": "566",
+"name": "Nigeria",
+"slug": "nga",
+"city": "Abuja",
+"lat": 9.08,
+"lon": 7.4,
+"region": "West",
+"aliases": []
+},
+{
+"iso3": "SEN",
+"num": "686",
+"name": "Senegal",
+"slug": "sen",
+"city": "Dakar",
+"lat": 14.72,
+"lon": -17.47,
+"region": "West",
+"aliases": []
+},
+{
+"iso3": "SLE",
+"num": "694",
+"name": "Sierra Leone",
+"slug": "sle",
+"city": "Freetown",
+"lat": 8.47,
+"lon": -13.23,
+"region": "West",
+"aliases": []
+},
+{
+"iso3": "TGO",
+"num": "768",
+"name": "Togo",
+"slug": "tgo",
+"city": "Lomé",
+"lat": 6.13,
+"lon": 1.22,
+"region": "West",
+"aliases": []
+},
+{
+"iso3": "BDI",
+"num": "108",
+"name": "Burundi",
+"slug": "bdi",
+"city": "Bujumbura",
+"lat": -3.36,
+"lon": 29.36,
+"region": "Central",
+"aliases": []
+},
+{
+"iso3": "CMR",
+"num": "120",
+"name": "Cameroon",
+"slug": "cmr",
+"city": "Yaoundé",
+"lat": 3.85,
+"lon": 11.5,
+"region": "Central",
+"aliases": []
+},
+{
+"iso3": "CAF",
+"num": "140",
+"name": "Central African Republic",
+"slug": "caf",
+"city": "Bangui",
+"lat": 4.39,
+"lon": 18.56,
+"region": "Central",
+"aliases": []
+},
+{
+"iso3": "TCD",
+"num": "148",
+"name": "Chad",
+"slug": "tcd",
+"city": "N'Djamena",
+"lat": 12.13,
+"lon": 15.06,
+"region": "Central",
+"aliases": []
+},
+{
+"iso3": "COG",
+"num": "178",
+"name": "Congo",
+"slug": "cog",
+"city": "Brazzaville",
+"lat": -4.26,
+"lon": 15.24,
+"region": "Central",
+"aliases": [
+"Republic of the Congo",
+"Republic of Congo"
+]
+},
+{
+"iso3": "COD",
+"num": "180",
+"name": "Democratic Republic of the Congo",
+"slug": "cod",
+"city": "Kinshasa",
+"lat": -4.44,
+"lon": 15.27,
+"region": "Central",
+"aliases": [
+"DRC",
+"Democratic Republic of Congo"
+]
+},
+{
+"iso3": "GNQ",
+"num": "226",
+"name": "Equatorial Guinea",
+"slug": "gnq",
+"city": "Malabo",
+"lat": 3.75,
+"lon": 8.78,
+"region": "Central",
+"aliases": []
+},
+{
+"iso3": "GAB",
+"num": "266",
+"name": "Gabon",
+"slug": "gab",
+"city": "Libreville",
+"lat": 0.42,
+"lon": 9.47,
+"region": "Central",
+"aliases": []
+},
+{
+"iso3": "STP",
+"num": "678",
+"name": "São Tomé and Príncipe",
+"slug": "stp",
+"city": "São Tomé",
+"lat": 0.34,
+"lon": 6.73,
+"region": "Central",
+"aliases": [
+"Sao Tome and Principe"
+]
+},
+{
+"iso3": "COM",
+"num": "174",
+"name": "Comoros",
+"slug": "com",
+"city": "Moroni",
+"lat": -11.7,
+"lon": 43.26,
+"region": "East",
+"aliases": []
+},
+{
+"iso3": "DJI",
+"num": "262",
+"name": "Djibouti",
+"slug": "dji",
+"city": "Djibouti",
+"lat": 11.59,
+"lon": 43.15,
+"region": "East",
+"aliases": []
+},
+{
+"iso3": "ERI",
+"num": "232",
+"name": "Eritrea",
+"slug": "eri",
+"city": "Asmara",
+"lat": 15.32,
+"lon": 38.93,
+"region": "East",
+"aliases": []
+},
+{
+"iso3": "ETH",
+"num": "231",
+"name": "Ethiopia",
+"slug": "eth",
+"city": "Addis Ababa",
+"lat": 9.01,
+"lon": 38.75,
+"region": "East",
+"aliases": []
+},
+{
+"iso3": "KEN",
+"num": "404",
+"name": "Kenya",
+"slug": "ken",
+"city": "Nairobi",
+"lat": -1.29,
+"lon": 36.82,
+"region": "East",
+"aliases": []
+},
+{
+"iso3": "MDG",
+"num": "450",
+"name": "Madagascar",
+"slug": "mdg",
+"city": "Antananarivo",
+"lat": -18.88,
+"lon": 47.51,
+"region": "East",
+"aliases": []
+},
+{
+"iso3": "MUS",
+"num": "480",
+"name": "Mauritius",
+"slug": "mus",
+"city": "Port Louis",
+"lat": -20.16,
+"lon": 57.5,
+"region": "East",
+"aliases": []
+},
+{
+"iso3": "RWA",
+"num": "646",
+"name": "Rwanda",
+"slug": "rwa",
+"city": "Kigali",
+"lat": -1.94,
+"lon": 30.06,
+"region": "East",
+"aliases": []
+},
+{
+"iso3": "SYC",
+"num": "690",
+"name": "Seychelles",
+"slug": "syc",
+"city": "Victoria",
+"lat": -4.62,
+"lon": 55.45,
+"region": "East",
+"aliases": []
+},
+{
+"iso3": "SOM",
+"num": "706",
+"name": "Somalia",
+"slug": "som",
+"city": "Mogadishu",
+"lat": 2.05,
+"lon": 45.32,
+"region": "East",
+"aliases": []
+},
+{
+"iso3": "SSD",
+"num": "728",
+"name": "South Sudan",
+"slug": "ssd",
+"city": "Juba",
+"lat": 4.85,
+"lon": 31.58,
+"region": "East",
+"aliases": []
+},
+{
+"iso3": "SDN",
+"num": "729",
+"name": "Sudan",
+"slug": "sdn",
+"city": "Khartoum",
+"lat": 15.5,
+"lon": 32.56,
+"region": "East",
+"aliases": []
+},
+{
+"iso3": "TZA",
+"num": "834",
+"name": "Tanzania",
+"slug": "tza",
+"city": "Dodoma",
+"lat": -6.16,
+"lon": 35.75,
+"region": "East",
+"aliases": [
+"United Republic of Tanzania"
+]
+},
+{
+"iso3": "UGA",
+"num": "800",
+"name": "Uganda",
+"slug": "uga",
+"city": "Kampala",
+"lat": 0.35,
+"lon": 32.58,
+"region": "East",
+"aliases": []
+},
+{
+"iso3": "AGO",
+"num": "024",
+"name": "Angola",
+"slug": "ago",
+"city": "Luanda",
+"lat": -8.84,
+"lon": 13.23,
+"region": "Southern",
+"aliases": []
+},
+{
+"iso3": "BWA",
+"num": "072",
+"name": "Botswana",
+"slug": "bwa",
+"city": "Gaborone",
+"lat": -24.63,
+"lon": 25.92,
+"region": "Southern",
+"aliases": []
+},
+{
+"iso3": "SWZ",
+"num": "748",
+"name": "Eswatini",
+"slug": "swz",
+"city": "Mbabane",
+"lat": -26.31,
+"lon": 31.14,
+"region": "Southern",
+"aliases": [
+"Swaziland"
+]
+},
+{
+"iso3": "LSO",
+"num": "426",
+"name": "Lesotho",
+"slug": "lso",
+"city": "Maseru",
+"lat": -29.31,
+"lon": 27.48,
+"region": "Southern",
+"aliases": []
+},
+{
+"iso3": "MWI",
+"num": "454",
+"name": "Malawi",
+"slug": "mwi",
+"city": "Lilongwe",
+"lat": -13.96,
+"lon": 33.77,
+"region": "Southern",
+"aliases": []
+},
+{
+"iso3": "MOZ",
+"num": "508",
+"name": "Mozambique",
+"slug": "moz",
+"city": "Maputo",
+"lat": -25.97,
+"lon": 32.57,
+"region": "Southern",
+"aliases": []
+},
+{
+"iso3": "NAM",
+"num": "516",
+"name": "Namibia",
+"slug": "nam",
+"city": "Windhoek",
+"lat": -22.56,
+"lon": 17.08,
+"region": "Southern",
+"aliases": []
+},
+{
+"iso3": "ZAF",
+"num": "710",
+"name": "South Africa",
+"slug": "zaf",
+"city": "Pretoria",
+"lat": -25.75,
+"lon": 28.19,
+"region": "Southern",
+"aliases": []
+},
+{
+"iso3": "ZMB",
+"num": "894",
+"name": "Zambia",
+"slug": "zmb",
+"city": "Lusaka",
+"lat": -15.39,
+"lon": 28.32,
+"region": "Southern",
+"aliases": []
+},
+{
+"iso3": "ZWE",
+"num": "716",
+"name": "Zimbabwe",
+"slug": "zwe",
+"city": "Harare",
+"lat": -17.83,
+"lon": 31.05,
+"region": "Southern",
+"aliases": []
+}
+]

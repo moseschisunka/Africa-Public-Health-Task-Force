@@ -1,0 +1,18 @@
+---
+import { fmtDate } from '../lib/format';
+import { u } from '../lib/paths';
+interface Props {
+  source: string;
+  sourceUrl?: string;
+  fetchedAt: string;
+  note?: string;
+  download?: string;
+}
+const { source, sourceUrl, fetchedAt, note, download } = Astro.props;
+---
+<p class="stamp">
+  <span><b>Source</b> {sourceUrl ? <a href={sourceUrl} rel="noopener">{source}</a> : source}</span>
+  <span><b>Retrieved</b> {fmtDate(fetchedAt)}</span>
+  {note && <span>{note}</span>}
+  {download && <span><a href={u(download)}>Download data (CSV)</a></span>}
+</p>
