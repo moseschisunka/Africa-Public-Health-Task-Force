@@ -46,7 +46,7 @@ const cards = topics.map((t) => {
                 <p>{t.lede}</p>
                 <div class="headline">
                   <b>{fmtCompact(now)}</b>
-                  <span>{count ? 'Africa total' : 'African median'}, {ind.label.toLowerCase()} ({short(ind.unit)}), {year}</span>
+                  <span>{count ? 'Africa total' : 'African median'}: {ind.label} ({short(ind.unit)}), {year}</span>
                 </div>
                 {cont.length > 2 && <svg class="spark" viewBox="0 0 240 30" preserveAspectRatio="none" role="img" aria-label={`Trend ${cont[0][0]} to ${cont.at(-1)![0]}`}><path class={good ? 'good' : 'bad'} d={sparkPath(cont, 240, 30)} /></svg>}
                 <div class="foot"><span>{t.indicators.length} {t.indicators.length === 1 ? 'measure' : 'measures'}{cont.length > 2 && ` · ${cont[0][0]} to ${cont.at(-1)![0]}`}</span><span>Open →</span></div>
