@@ -18,6 +18,22 @@ export const site = {
   base: 'Lusaka, Zambia',
 };
 
+/** Who we are and what we stand for. Shown on the home page and on /task-force/. */
+export const purpose = {
+  vision: 'An Africa that sees health threats early, understands them clearly and answers them with its own people and tools, so that the next pandemic finds us ready.',
+  mission:
+    'To give African health systems a standing, multidisciplinary bench of practitioners who detect threats early, model what will contain them, advise the people who must decide, and build the tools that make the response work.',
+  how: 'We do this in the open, for infectious and chronic disease alike, starting in Zambia and southern Africa and working for the whole continent.',
+  values: [
+    { name: 'Evidence before opinion', text: 'We follow the data, show our sources and methods, and say plainly what we do not know. When we are wrong, we correct it in public.' },
+    { name: 'Independence', text: 'We answer to the evidence and to the people it affects. Our advice is not for sale, and our funding will always be declared.' },
+    { name: 'Openness', text: 'Our data, models and code are public, so that any ministry, student or journalist can check our work and build on it.' },
+    { name: 'One team, many disciplines', text: 'Epidemiologists, clinicians, environmental specialists and engineers work side by side. Nothing is published until someone from another discipline has tried to break it.' },
+    { name: 'Usefulness on the ground', text: 'We measure ourselves by whether a health worker or a decision-maker could act on what we produced this week.' },
+    { name: 'Equity', text: 'Every country and every district counts. We pay most attention where the burden is heaviest and the data are thinnest.' },
+  ],
+};
+
 export const nav = [
   { href: '/watch/', label: 'Watch', hint: 'Signals, diseases and readiness' },
   { href: '/models/', label: 'Model Lab', hint: 'Experimental disease models' },

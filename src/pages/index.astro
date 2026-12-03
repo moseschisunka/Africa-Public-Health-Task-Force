@@ -5,7 +5,7 @@ import AfricaMap from '../components/AfricaMap.astro';
 import LineChart from '../components/LineChart.astro';
 import Stamp from '../components/Stamp.astro';
 import { getCollection } from 'astro:content';
-import { site, groups } from '../site';
+import { site, groups, purpose } from '../site';
 import { u } from '../lib/paths';
 import { fmtDate, fmtNum } from '../lib/format';
 import { ihr, ihrLatest, median, signals, outbreakEvents, countries, indicators, catalogue, families, continental, sparkPath, recentEvents, recentCountries } from '../lib/data';
@@ -105,6 +105,23 @@ const cycle = [
             <span class="go">{c.go} →</span>
           </a>
         ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="purpose">
+    <div class="wrap">
+      <div class="mvv">
+        <div class="mvv-vision">
+          <p class="eyebrow">Our vision</p>
+          <p class="mvv-big">{purpose.vision}</p>
+        </div>
+        <div class="mvv-mission">
+          <p class="eyebrow"><span class="dot"></span>Our mission</p>
+          <p class="mvv-mid">{purpose.mission}</p>
+          <div class="tags">{purpose.values.map((v) => <span class="tag">{v.name}</span>)}</div>
+          <p class="mb0"><a class="more" href={u('/task-force/#mission')}>Our mission, vision and values</a></p>
+        </div>
       </div>
     </div>
   </section>

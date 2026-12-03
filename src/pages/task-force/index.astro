@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import FilterScript from '../../components/FilterScript.astro';
 import { getCollection, render } from 'astro:content';
-import { groups, site } from '../../site';
+import { groups, site, purpose } from '../../site';
 import { u } from '../../lib/paths';
 const people = (await getCollection('people')).sort((a, b) => a.data.order - b.data.order).map((p) => ({ p }));
 const seats = (await getCollection('seats', (s) => s.data.open)).sort((a, b) => a.data.order - b.data.order);
@@ -12,20 +12,25 @@ const initials = (n: string) => n.split(' ').map((w) => w[0]).slice(0, 2).join('
 <Base title="The task force" description="Who we are: an independent, multidisciplinary African public health task force, its working groups, its people and its open seats.">
   <PageHero eyebrow="Task force" title="One team for the whole chain, from signal to response" lede="Epidemiologists, biostatisticians, clinicians, laboratory and environmental health specialists and engineers, organised into six working groups that publish, model, advise and build together." crumbs={[{ href: '/task-force/', label: 'Task Force' }]} />
 
-  <section class="section">
-    <div class="wrap split">
-      <div>
-        <p class="eyebrow">Mission</p>
-        <h2>{site.tagline}</h2>
-        <p class="muted">We exist to give African health systems a standing bench of practitioners who can detect a threat early, explain what it is likely to do, advise on what will stop it, and build the tools to carry that out.</p>
-        <p class="muted">We work first in Zambia and southern Africa, and for the whole continent.</p>
+  <section class="section" id="mission">
+    <div class="wrap">
+      <div class="mvv">
+        <div class="mvv-vision">
+          <p class="eyebrow">Our vision</p>
+          <p class="mvv-big">{purpose.vision}</p>
+        </div>
+        <div class="mvv-mission">
+          <p class="eyebrow"><span class="dot"></span>Our mission</p>
+          <p class="mvv-mid">{purpose.mission}</p>
+          <p class="muted mb0">{purpose.how}</p>
+        </div>
       </div>
-      <div class="grid g2">
-        <div class="card"><span class="kicker">Independent</span><p>We answer to the evidence. Our advice is not for sale, and our funding will always be declared.</p></div>
-        <div class="card"><span class="kicker">Open</span><p>Methods, data sources and code are public. Corrections are made where everyone can see them.</p></div>
-        <div class="card"><span class="kicker">Multidisciplinary</span><p>No analysis is published until someone from a different discipline has tried to break it.</p></div>
-        <div class="card"><span class="kicker">Practical</span><p>We measure ourselves by whether a health worker or decision-maker could act on what we produced.</p></div>
-      </div>
+      <div class="section-head mt3"><div><p class="eyebrow">Core values</p><h2>What we hold ourselves to</h2></div></div>
+      <ol class="values">
+        {purpose.values.map((v, i) => (
+          <li><span class="n">{String(i + 1).padStart(2, '0')}</span><h3>{v.name}</h3><p>{v.text}</p></li>
+        ))}
+      </ol>
     </div>
   </section>
 
