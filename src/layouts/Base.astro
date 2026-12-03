@@ -17,7 +17,7 @@ interface Props {
   description?: string;
   image?: string;
 }
-const { title, description = site.description, image } = Astro.props;
+const { title, description = site.description, image = '/og.png' } = Astro.props;
 const fullTitle = title ? `${title} · ${site.short}` : `${site.name}: ${site.tagline}`;
 const path = Astro.url.pathname;
 const canonical = new URL(path, Astro.site);
@@ -40,8 +40,10 @@ const built = new Date().toISOString();
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
-    {image && <meta property="og:image" content={new URL(u(image), Astro.site)} />}
-    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+    <meta property="og:image" content={new URL(u(image), Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0f2a23" />
     <slot name="head" />
     <script is:inline>
@@ -76,12 +78,14 @@ const built = new Date().toISOString();
         </a>
         <nav class="nav desktop" aria-label="Main">
           {nav.map((n) => <a href={u(n.href)} aria-current={isActive(n.href, path) ? 'page' : undefined}>{n.label}</a>)}
+          <button type="button" class="search-btn" data-search-open aria-label="Search the site"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.25" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M12.6 12.6 17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg><span>Search</span><kbd>/</kbd></button>
           <button type="button" class="theme" data-theme-toggle aria-label="Change colour theme" title="Change colour theme">
             <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"></path></svg>
           </button>
           <a class="btn sm" href={u('/join/')}>Join</a>
         </nav>
         <div class="mobile-tools">
+          <button type="button" class="theme" data-search-open aria-label="Search the site"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.25" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M12.6 12.6 17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></button>
           <button type="button" class="theme" data-theme-toggle aria-label="Change colour theme">
             <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"></path></svg>
           </button>
@@ -96,7 +100,13 @@ const built = new Date().toISOString();
         </div>
       </div>
     </header>
+    <div class="print-head" aria-hidden="true"><strong>{site.name}</strong><span>{canonical.href}</span><span>Data refreshed {fmtDate(refreshed)} · Printed from the site published {fmtDate(built)}</span></div>
     <main id="main"><slot /></main>
+    <dialog id="search" class="search" aria-label="Search the site" data-index={u('/search.json')}>
+      <div class="search-box"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.25" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M12.6 12.6 17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg><input type="search" placeholder="Search countries, diseases, indicators, briefings and people" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list" /><form method="dialog"><button aria-label="Close search">Esc</button></form></div>
+      <div id="search-results" class="search-results" role="listbox" data-s-results></div>
+      <p class="search-note"><span data-s-note>Loading…</span><span><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open</span></p>
+    </dialog>
     <footer class="site-footer">
       <div class="wrap">
         <div class="foot-grid">
@@ -108,6 +118,8 @@ const built = new Date().toISOString();
             <h4>Work</h4>
             <ul>
               <li><a href={u('/watch/')}>Surveillance desk</a></li>
+              <li><a href={u('/watch/bulletin/')}>Health bulletin</a></li>
+              <li><a href={u('/watch/scorecard/')}>Health scorecard</a></li>
               <li><a href={u('/watch/explorer/')}>Data explorer</a></li>
               <li><a href={u('/watch/diseases/')}>Disease atlas</a></li>
               <li><a href={u('/watch/signals/')}>Outbreak signals</a></li>
@@ -120,6 +132,7 @@ const built = new Date().toISOString();
             <h4>Task force</h4>
             <ul>
               <li><a href={u('/task-force/#mission')}>Mission, vision and values</a></li>
+              <li><a href={u('/task-force/#governance')}>Governance</a></li>
               <li><a href={u('/task-force/')}>People and groups</a></li>
               <li><a href={u('/task-force/#people')}>Member directory</a></li>
               <li><a href={u('/notes/')}>Member notes</a></li>
@@ -149,6 +162,7 @@ const built = new Date().toISOString();
       </div>
     </footer>
     <script>
+      import '../scripts/search.ts';
       // One shared hover read-out for map shapes and other marks carrying data-tip.
       const tip = document.createElement('div');
       tip.id = 'tip';

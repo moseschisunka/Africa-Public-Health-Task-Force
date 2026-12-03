@@ -24,3 +24,12 @@ export function fmtCompact(v: number | null | undefined): string {
 export function daysBetween(a: string | Date, b: string | Date): number {
   return Math.round((new Date(b).getTime() - new Date(a).getTime()) / 86_400_000);
 }
+
+/** ISO 8601 week number and week-year, the numbering epidemiological bulletins use. */
+export function isoWeek(d: string | Date): { week: number; year: number } {
+  const t = new Date(d);
+  const day = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()));
+  day.setUTCDate(day.getUTCDate() + 4 - (day.getUTCDay() || 7));
+  const start = Date.UTC(day.getUTCFullYear(), 0, 1);
+  return { week: Math.ceil(((day.getTime() - start) / 86_400_000 + 1) / 7), year: day.getUTCFullYear() };
+}

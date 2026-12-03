@@ -1,0 +1,142 @@
+---
+import Base from '../../../layouts/Base.astro';
+import WatchNav from '../../../components/WatchNav.astro';
+import { getCollection } from 'astro:content';
+import { countries, byIso, signals, recentEvents, rainSummary, rainfall, indicatorList, indicatorsFetchedAt, familyOf, ihr } from '../../../lib/data';
+import { targets, scorecard } from '../../../lib/targets';
+import { fmtDate, fmtNum, isoWeek, daysBetween } from '../../../lib/format';
+import { site } from '../../../site';
+import { u } from '../../../lib/paths';
+
+const issued = [signals.fetchedAt, indicatorsFetchedAt, rainfall.fetchedAt].sort().at(-1)!;
+const wk = isoWeek(issued);
+const recent = recentEvents(30);
+const window = recent.length ? 30 : 120;
+const events = recent.length ? recent : recentEvents(120);
+const named = [...new Set(events.flatMap((e) => e.countries))];
+const names = (isos: string[]) => isos.map((i) => byIso.get(i)?.name ?? i);
+
+const rain = rainSummary();
+const wetAhead = [...rain].sort((a, b) => b.next7 - a.next7).slice(0, 8);
+const heavy = rain.filter((r) => r.next7 >= 50).length;
+const wetNamed = wetAhead.filter((r) => named.includes(r.iso3) && r.next7 >= 25);
+
+const fresh = indicatorList.filter((i) => i.sourceUpdated).sort((a, b) => b.sourceUpdated!.localeCompare(a.sourceUpdated!)).slice(0, 8);
+const rows = scorecard(countries.map((c) => c.iso3));
+const perTarget = targets.map((t, i) => ({ t, met: rows.filter((r) => r.cells[i].r.status === 'met').length, rated: rows.filter((r) => r.cells[i].r.status !== 'none').length }));
+const briefings = (await getCollection('briefings', (b) => !b.data.draft)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
+---
+<Base title={`Africa Health Bulletin, week ${wk.week} of ${wk.year}`} description="A dated, printable situation bulletin for Africa, compiled automatically from WHO outbreak notices, WHO indicators and rainfall data.">
+  <WatchNav />
+  <article class="bulletin">
+    <div class="wrap narrow">
+      <header class="b-mast">
+        <div class="b-top"><span>{site.name}</span><span>Compiled automatically</span></div>
+        <h1>Africa Health Bulletin</h1>
+        <div class="b-meta">
+          <span><b>Week {wk.week}, {wk.year}</b></span>
+          <span>Issued <time datetime={issued}>{fmtDate(issued)}</time></span>
+          <span>{countries.length} countries</span>
+          <button type="button" class="btn ghost sm" data-print>Print or save as PDF</button>
+        </div>
+      </header>
+
+      <div class="numbers b-glance">
+        <div><b>{events.length}</b><span>outbreak {events.length === 1 ? 'event' : 'events'} with a WHO notice in the last {window} days</span></div>
+        <div><b>{named.length}</b><span>African {named.length === 1 ? 'country' : 'countries'} named in those notices</span></div>
+        <div><b>{heavy}</b><span>capital {heavy === 1 ? 'city' : 'cities'} forecast 50 mm of rain or more in the next 7 days</span></div>
+        <div><b>{fresh.filter((f) => daysBetween(f.sourceUpdated!, issued) <= 90).length}</b><span>of our indicators revised by WHO in the last 90 days</span></div>
+      </div>
+
+      <section>
+        <h2><span class="n">1</span>Outbreak notices</h2>
+        <p class="muted">Events with a WHO Disease Outbreak News notice in the {window} days to {fmtDate(signals.fetchedAt)}, newest first. {recent.length === 0 && 'No notice named an African country in the last 30 days, so the window is widened to 120 days.'}</p>
+        {events.length > 0 ? (
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Event</th><th>Countries named</th><th>Latest notice</th><th class="num">Notices</th></tr></thead>
+              <tbody>
+                {events.map((e) => (
+                  <tr>
+                    <td><a href={e.latest.url} rel="noopener"><strong>{e.disease}</strong></a></td>
+                    <td>{e.countries.length ? e.countries.map((i, n) => <>{n > 0 && ', '}<a href={u(`/watch/countries/${byIso.get(i)?.slug}/`)}>{byIso.get(i)?.name}</a></>) : 'Several countries'}</td>
+                    <td><time datetime={e.latest.date}>{fmtDate(e.latest.date)}</time></td>
+                    <td class="num">{e.notices.length}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <p class="empty">No WHO notice has named an African country in this period.</p>}
+        {events[0] && (
+          <blockquote class="b-quote">
+            <p>{events[0].latest.summary}</p>
+            <footer>WHO Disease Outbreak News, {fmtDate(events[0].latest.date)}: <a href={events[0].latest.url} rel="noopener">{events[0].latest.title}</a></footer>
+          </blockquote>
+        )}
+        <p class="small muted">A notice is WHO's public statement about an event, not a count of cases, and many outbreaks never receive one. <a href={u('/watch/signals/')}>Full signals board</a></p>
+      </section>
+
+      <section>
+        <h2><span class="n">2</span>Rain watch</h2>
+        <p class="muted">Heavy rain raises the risk of cholera and other water-borne disease, and of malaria some weeks later. Forecast for capital cities, 7 days from {fmtDate(rainfall.today)}.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>City</th><th>Country</th><th class="num">Next 7 days</th><th class="num">Last 7 days</th><th class="num">Last 30 days</th></tr></thead>
+            <tbody>
+              {wetAhead.map((r) => (
+                <tr>
+                  <td><strong>{r.city}</strong></td>
+                  <td><a href={u(`/watch/countries/${r.country.slug}/`)}>{r.country.name}</a>{named.includes(r.iso3) && <span class="tag alert" style="margin-left:.5rem">Notice</span>}</td>
+                  <td class="num"><strong>{fmtNum(r.next7)} mm</strong></td>
+                  <td class="num">{fmtNum(r.last7)} mm</td>
+                  <td class="num">{fmtNum(r.past30)} mm</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {wetNamed.length > 0 && <p class="callout mt1"><strong>Worth watching:</strong> {names(wetNamed.map((r) => r.iso3)).join(', ')} {wetNamed.length === 1 ? 'is' : 'are'} both named in a current WHO notice and forecast 25 mm of rain or more this week. That is a coincidence of two public signals, not a prediction.</p>}
+        <p class="small muted">One point per country, the capital, so this says little about rural districts. <a href={u('/watch/climate/')}>Climate page</a></p>
+      </section>
+
+      <section>
+        <h2><span class="n">3</span>Targets at a glance</h2>
+        <p class="muted">Countries whose latest published figure meets each global target, of those with data.</p>
+        <div class="b-targets">
+          {perTarget.map((p) => (
+            <div><span>{p.t.short}</span><span class="b-bar"><i style={`width:${(p.met / Math.max(p.rated, 1)) * 100}%`}></i></span><b>{p.met}<small> / {p.rated}</small></b></div>
+          ))}
+        </div>
+        <p class="small muted">Our simplified reading, not an official assessment. <a href={u('/watch/scorecard/')}>Full scorecard and method</a></p>
+      </section>
+
+      <section>
+        <h2><span class="n">4</span>Data revised at source</h2>
+        <p class="muted">The indicators WHO changed most recently. Every chart on this site that uses them has been rebuilt.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Indicator</th><th>Family</th><th>Revised by WHO</th></tr></thead>
+            <tbody>
+              {fresh.map((i) => <tr><td><a href={u(`/watch/explorer/?i=${i.key}`)}><strong>{i.label}</strong></a></td><td>{familyOf(i.group).short}</td><td><time datetime={i.sourceUpdated}>{fmtDate(i.sourceUpdated!)}</time></td></tr>)}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {briefings.length > 0 && (
+        <section>
+          <h2><span class="n">5</span>From the task force</h2>
+          <ul class="b-list">
+            {briefings.map((b) => <li><a href={u(`/briefings/${b.id}/`)}><strong>{b.data.title}</strong></a><span>{b.data.type} · {fmtDate(b.data.date)}</span><p>{b.data.summary}</p></li>)}
+          </ul>
+        </section>
+      )}
+
+      <footer class="b-foot">
+        <p><strong>About this bulletin.</strong> It is compiled by software each time the site's data refresh, from three public sources: <a href={signals.sourceUrl} rel="noopener">WHO Disease Outbreak News</a> (retrieved {fmtDate(signals.fetchedAt)}), the <a href="https://www.who.int/data/gho" rel="noopener">WHO Global Health Observatory</a> (retrieved {fmtDate(indicatorsFetchedAt)}) and <a href={rainfall.sourceUrl} rel="noopener">Open-Meteo</a> (retrieved {fmtDate(rainfall.fetchedAt)}). No one has edited this issue by hand, it contains no unpublished information, and it is not an official alert. For decisions, go to the source and to your national public health institute.</p>
+        <p>Cite as: {site.name}. Africa Health Bulletin, week {wk.week} of {wk.year}. Issued {fmtDate(issued)}. {new URL(u('/watch/bulletin/'), Astro.site).href}</p>
+      </footer>
+    </div>
+  </article>
+</Base>

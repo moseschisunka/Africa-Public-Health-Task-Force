@@ -113,6 +113,7 @@ const spec = { x: cont.map(([y]) => y), xFmt: 'year' as const, decimals: initial
           <span><b>Retrieved</b> {fmtDate(indicatorsFetchedAt)}</span>
           <span><a data-x="csv" href={u(`/data/${START}.csv`)}>Download this indicator (CSV)</a></span>
         </p>
+        <div class="cite"><b>Cite this view</b><span data-x="cite"></span><button type="button" class="btn ghost sm" data-x="cite-copy">Copy citation</button></div>
       </div>
 
       <details class="data mt1">

@@ -46,7 +46,7 @@ function init(root: HTMLElement) {
     mapTitle: $('map-title'), map: root.querySelector<HTMLElement>('#explorer-map')!, legend: $('legend'),
     rankTitle: $('rank-title'), rank: $('rank'), rankNote: $('rank-note'), sort: $('sort'), search: $<HTMLInputElement>('search'),
     picks: $('picks'), trendTitle: $('trend-title'), chart: root.querySelector<HTMLElement>('.lc')!,
-    table: $('table'), tableSum: $('table-summary'), csv: $<HTMLAnchorElement>('csv'), code: $('code'), cover: $('cover'), updated: $('updated'), share: $<HTMLButtonElement>('share'),
+    table: $('table'), tableSum: $('table-summary'), csv: $<HTMLAnchorElement>('csv'), code: $('code'), cover: $('cover'), updated: $('updated'), share: $<HTMLButtonElement>('share'), cite: $('cite'), citeCopy: $<HTMLButtonElement>('cite-copy'),
   };
   els.chart.dataset.live = '1';
   const chart = mountChart(els.chart, JSON.parse(els.chart.dataset.spec!));
@@ -276,6 +276,8 @@ function init(root: HTMLElement) {
     if (st.sort !== 'high') q.set('sort', st.sort);
     st.sel.forEach((c) => q.append('c', c));
     history.replaceState(null, '', `${location.pathname}?${q}`);
+    const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    els.cite.textContent = `Africa Public Health Task Force. ${ind.label}, ${year}. Data explorer. Data: World Health Organization, Global Health Observatory (indicator ${ind.code}). Accessed ${today}. ${location.href}`;
   }
 
   const toggle = (iso: string) => {
@@ -329,6 +331,15 @@ function init(root: HTMLElement) {
   els.picks.addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLElement>('button[data-iso]');
     if (b) toggle(b.dataset.iso!);
+  });
+  els.citeCopy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(els.cite.textContent ?? '');
+      els.citeCopy.textContent = 'Copied';
+    } catch {
+      els.citeCopy.textContent = 'Select the text to copy';
+    }
+    setTimeout(() => (els.citeCopy.textContent = 'Copy citation'), 1800);
   });
   els.share.addEventListener('click', async () => {
     try {

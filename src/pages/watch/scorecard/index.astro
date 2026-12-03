@@ -1,0 +1,119 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import WatchNav from '../../../components/WatchNav.astro';
+import FilterScript from '../../../components/FilterScript.astro';
+import Stamp from '../../../components/Stamp.astro';
+import { countries, regions } from '../../../lib/data';
+import { targets, scorecard, statusLabel, statusMark } from '../../../lib/targets';
+import { u } from '../../../lib/paths';
+
+const rows = scorecard(countries.map((c) => c.iso3)).sort((a, b) => b.met - a.met || b.near - a.near || a.country.name.localeCompare(b.country.name));
+const perTarget = targets.map((t, i) => {
+  const s = { met: 0, near: 0, far: 0, none: 0 };
+  for (const r of rows) s[r.cells[i].r.status]++;
+  return { t, ...s };
+});
+const pairs = rows.reduce((n, r) => n + r.rated, 0);
+const met = rows.reduce((n, r) => n + r.met, 0);
+const best = rows[0];
+const widest = [...perTarget].sort((a, b) => b.met - a.met)[0];
+const hardest = [...perTarget].sort((a, b) => a.met - b.met || b.far - a.far)[0];
+---
+<Base title="Africa Health Scorecard: 54 countries against 13 global targets" description="Every African country read against published global health targets for mothers and children, vaccines, HIV, tuberculosis, malaria, chronic disease and health workers.">
+  <PageHero eyebrow={`Watch · ${targets.length} targets · ${countries.length} countries`} title="Africa Health Scorecard" lede="Governments have signed up to specific, dated health targets. This page reads each country's latest published figure against thirteen of them, using one stated rule per target." crumbs={[{ href: '/watch/', label: 'Watch' }, { href: '/watch/scorecard/', label: 'Scorecard' }]}>
+    <div class="numbers mt2">
+      <div><b>{met}</b><span>of {pairs} country targets met</span></div>
+      <div><b>{Math.round((met / pairs) * 100)}%</b><span>of rated country targets met</span></div>
+      <div><b>{widest.met}</b><span>countries meet the most-achieved target: {widest.t.label}</span></div>
+      <div><b>{hardest.met}</b><span>countries meet the least-achieved: {hardest.t.label}</span></div>
+    </div>
+  </PageHero>
+  <WatchNav />
+
+  <section class="section tight">
+    <div class="wrap">
+      <div class="figure">
+        <h3>How many countries meet each target</h3>
+        <p class="sub">Number of countries by status, latest published figure</p>
+        <div class="legend sc-legend">
+          {(['met', 'near', 'far', 'none'] as const).map((s) => <span class="key"><i class={`sc ${s}`}>{statusMark[s]}</i>{statusLabel[s]}</span>)}
+        </div>
+        <div class="tbars">
+          {perTarget.map((p) => (
+            <div class="tbar">
+              <div class="tname"><strong>{p.t.short}</strong><small>{p.t.goal}</small></div>
+              <div class="tstack" role="img" aria-label={`${p.t.short}: ${p.met} met, ${p.near} close, ${p.far} off track, ${p.none} no data`}>
+                {(['met', 'near', 'far', 'none'] as const).map((s) => p[s] > 0 && <span class={`sc ${s}`} style={`flex:${p[s]}`} data-tip={`${p.t.short}|${p[s]} countries: ${statusLabel[s].toLowerCase()}`}>{p[s] > 2 ? p[s] : ''}</span>)}
+              </div>
+            </div>
+          ))}
+        </div>
+        <Stamp source="WHO Global Health Observatory; targets as cited below" sourceUrl="https://www.who.int/data/gho" note="Our reading, not an official assessment" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap" data-filter>
+      <div class="section-head"><div><h2>Country by country</h2><p>Hover or tap a cell for the figure behind it. Select a column heading to sort; countries start ordered by targets met.</p></div></div>
+      <div class="filterbar">
+        <label class="fgroup wide"><span class="flabel">Find a country</span><input type="search" data-f-search placeholder="Type a country name" /></label>
+        <div class="fgroup"><span class="flabel">Region</span>
+          <div class="seg" data-f-key="region"><button type="button" data-value="">All</button>{regions.map((r) => <button type="button" data-value={r}>{r}</button>)}</div>
+        </div>
+        <div class="fmeta"><span data-f-count></span><button type="button" data-f-reset hidden>Clear filters</button></div>
+      </div>
+      <div class="table-wrap">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th data-sort="text" class="stick">Country</th>
+              <th data-sort="num" class="num">Met</th>
+              {targets.map((t) => <th data-sort="num" class="vert" title={`${t.label}: ${t.goal}`}><span>{t.short}</span></th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr data-f-item data-region={r.country.region} data-text={r.country.name}>
+                <td class="stick"><a href={u(`/watch/countries/${r.country.slug}/`)}><strong>{r.country.name}</strong></a></td>
+                <td class="num" data-v={r.met}><strong>{r.met}</strong><small class="muted"> / {r.rated}</small></td>
+                {r.cells.map(({ t, r: c }) => (
+                  <td class="cell" data-v={{ met: 3, near: 2, far: 1, none: 0 }[c.status]}><i class={`sc ${c.status}`} data-tip={`${r.country.name}: ${t.short}|${statusLabel[c.status]}|${c.note}`} tabindex="0" aria-label={`${t.short}: ${statusLabel[c.status]}. ${c.note}`}>{statusMark[c.status]}</i></td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="empty mt1" data-f-empty hidden>No country matches these filters.</p>
+    </div>
+  </section>
+
+  <section class="section tight" id="method">
+    <div class="wrap grid g2">
+      <div>
+        <h2>The targets and where they come from</h2>
+        <div class="table-wrap mt1">
+          <table>
+            <thead><tr><th>Measure</th><th>Target</th><th>Set by</th></tr></thead>
+            <tbody>{targets.map((t) => <tr><td><strong>{t.label}</strong></td><td>{t.goal}</td><td>{t.source}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="card flat">
+          <span class="kicker">How each cell is decided</span>
+          <ul class="checks">
+            <li><strong>Target met:</strong> the latest published figure is at or beyond the target.</li>
+            <li><strong>Close:</strong> within 1.5 times of an upper limit, within 90% of a coverage target, or at least halfway to a required reduction.</li>
+            <li><strong>Off track:</strong> further away than that.</li>
+            <li><strong>No data:</strong> no recent figure, no baseline, or the disease is not present.</li>
+          </ul>
+        </div>
+        <p class="callout info"><strong>Read with care.</strong> This is a simplified reading by the task force, not an official assessment by WHO, UNAIDS or any government. Most figures are modelled estimates with wide uncertainty, the latest year differs between measures, and several targets fall due in 2030, so "off track" today describes distance, not failure. The rules are in <a href="https://github.com/moseschisunka/Africa-Public-Health-Task-Force/blob/main/src/lib/targets.ts">one short file</a> anyone can check.</p>
+      </div>
+    </div>
+  </section>
+  <FilterScript />
+</Base>

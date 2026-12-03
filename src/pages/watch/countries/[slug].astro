@@ -10,12 +10,16 @@ import { countries, indicators, indicatorList, families, familyOf, sparkPath, in
 import { topicFor } from '../../../lib/topics';
 import { fmtNum, fmtDate } from '../../../lib/format';
 import { u } from '../../../lib/paths';
+import { targets, read, statusLabel, statusMark } from '../../../lib/targets';
 import type { ChartSpec } from '../../../lib/linechart';
 
 export function getStaticPaths() {
   return countries.map((c) => ({ params: { slug: c.slug }, props: { c } }));
 }
 const { c } = Astro.props;
+const card = targets.map((t) => ({ t, r: read(t, c.iso3) }));
+const cardMet = card.filter((x) => x.r.status === 'met').length;
+const cardRated = card.filter((x) => x.r.status !== 'none').length;
 const events = outbreakEvents().filter((e) => e.countries.includes(c.iso3));
 const myIhr = ihr.countries[c.iso3];
 const ihrAll = ihrLatest();
@@ -83,8 +87,26 @@ const next = countries[(idx + 1) % countries.length];
       ))}
       <div class="stat"><div class="label">Against the African median</div><div class="value">{better} <small style="font-size:0.5em;color:var(--ink-3)">better</small> {worse} <small style="font-size:0.5em;color:var(--ink-3)">worse</small></div><div class="note">Across {better + worse + all.filter((a) => a.verdict === 'same').length} comparable indicators</div></div>
     </div>
+    <div class="btn-row mt2"><button type="button" class="btn ghost sm" data-print>Print this country brief</button><a class="btn ghost sm" href={u(`/watch/explorer/?c=${c.iso3}`)}>Open in the data explorer</a></div>
   </PageHero>
   <WatchNav />
+
+  <section class="section tight" id="targets">
+    <div class="wrap">
+      <div class="figure">
+        <div class="fig-head"><h3>{c.name} against {targets.length} global targets: {cardMet} of {cardRated} met</h3><a class="more" href={u('/watch/scorecard/')}>Full scorecard and method</a></div>
+        <div class="tcards">
+          {card.map(({ t, r }) => (
+            <div class={`tcard ${r.status}`}>
+              <i class={`sc ${r.status}`} aria-hidden="true">{statusMark[r.status]}</i>
+              <div><strong>{t.short}</strong><span>{statusLabel[r.status]}</span><small>{r.note}</small></div>
+            </div>
+          ))}
+        </div>
+        <p class="stamp"><span><b>Source</b> <a href="https://www.who.int/data/gho" rel="noopener">WHO Global Health Observatory</a></span><span><b>Retrieved</b> {fmtDate(indicatorsFetchedAt)}</span><span>Our simplified reading, not an official assessment</span></p>
+      </div>
+    </div>
+  </section>
 
   <section class="section tight">
     <div class="wrap grid g2">
