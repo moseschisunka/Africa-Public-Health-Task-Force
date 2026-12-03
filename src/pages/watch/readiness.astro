@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
+import WatchNav from '../../components/WatchNav.astro';
 import AfricaMap from '../../components/AfricaMap.astro';
 import Bars from '../../components/Bars.astro';
 import Stamp from '../../components/Stamp.astro';
@@ -27,6 +28,7 @@ const weakest = capMedians.slice(0, 3);
 ---
 <Base title="Readiness: IHR capacity scores for Africa" description="International Health Regulations core capacity scores for every African country: where preparedness is strong, and where the gaps are.">
   <PageHero eyebrow="Watch · Readiness" title="How ready is each country for the next emergency?" lede="Under the International Health Regulations, every country scores itself each year on 15 capacities it needs to detect and respond to a health emergency. These are those scores." crumbs={[{ href: '/watch/', label: 'Watch' }, { href: '/watch/readiness/', label: 'Readiness' }]} />
+  <WatchNav />
 
   <section class="section tight">
     <div class="wrap">
@@ -45,7 +47,7 @@ const weakest = capMedians.slice(0, 3);
         <h3>Average IHR capacity score, {ihr.latestYear}</h3>
         <p class="sub">0 to 100, higher is more prepared. Select a country for its profile.</p>
         <AfricaMap values={latest} ramp="cover" unit="of 100" breaks={[40, 50, 60, 70]} label="Map of IHR capacity scores by African country" />
-        <Stamp source={ihr.source} sourceUrl={ihr.sourceUrl} fetchedAt={ihr.fetchedAt} download="/data/ihr_spar.csv" />
+        <Stamp source={ihr.source} sourceUrl={ihr.sourceUrl} fetchedAt={ihr.fetchedAt} period={`${ihr.latestYear} self-assessment`} download="/data/ihr_spar.csv" />
       </div>
       <div class="stack">
         <div class="figure">

@@ -1,0 +1,144 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+import { allOutputs } from '../../lib/outputs';
+import { groups, site } from '../../site';
+import { fmtDate } from '../../lib/format';
+import { u } from '../../lib/paths';
+
+export async function getStaticPaths() {
+  return (await getCollection('people')).map((p) => ({ params: { id: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+const d = p.data;
+const { Content } = await render(p);
+const group = groups.find((g) => g.id === d.group);
+const initials = d.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
+const projects = (await getCollection('projects', (x) => x.data.owner === p.id && !x.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+const notes = (await getCollection('notes', (x) => x.data.owner === p.id && !x.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+const outputs = (await allOutputs()).filter((o) => o.members.includes(p.id));
+const pubs = outputs.filter((o) => o.category === 'Publication');
+const others = outputs.filter((o) => o.category !== 'Publication');
+const programmes = await getCollection('programmes', (x) => x.data.lead === p.id);
+const url = new URL(u(`/task-force/${p.id}/`), Astro.site).href;
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: d.name,
+  url,
+  jobTitle: d.role,
+  description: d.headline,
+  knowsAbout: [...d.skills, ...d.interests],
+  knowsLanguage: d.languages,
+  nationality: d.country,
+  image: d.photo ? new URL(u(d.photo), Astro.site).href : undefined,
+  memberOf: { '@type': 'Organization', name: site.name, url: new URL(u('/'), Astro.site).href },
+  sameAs: [...d.links.map((l) => l.url), ...(d.orcid ? [`https://orcid.org/${d.orcid}`] : [])],
+};
+---
+<Base title={`${d.name}: ${d.discipline}`} description={d.headline ?? `${d.name}, ${d.role}, ${site.name}.`} image={d.photo}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonld).replace(/</g, '\\u003c')} />
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href={u('/')}>Home</a><span>/</span><a href={u('/task-force/')}>Task Force</a><span>/</span><a href={u('/task-force/#people')}>Members</a></nav>
+      <div class="profile-head">
+        {d.photo ? <img class="avatar xl" src={u(d.photo)} alt={`Portrait of ${d.name}`} /> : <div class="avatar xl" aria-hidden="true">{initials}</div>}
+        <div>
+          <p class="eyebrow"><span class="dot"></span>{d.role} · {group?.short}{d.country && ` · ${d.country}`}</p>
+          <h1>{d.name}</h1>
+          {d.headline && <p class="lede">{d.headline}</p>}
+          <div class="tags mt1">
+            {d.founder && <span class="tag brand">Founder</span>}
+            {d.openTo.map((o) => <span class="tag">Open to: {o}</span>)}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap split wide-left">
+      <div>
+        <h2>About</h2>
+        <div class="prose"><Content /></div>
+
+        {projects.length > 0 && (
+          <div class="mt3" id="projects">
+            <h2>Projects</h2>
+            <div class="grid g2 mt1">
+              {projects.map((x) => (
+                <article class="card">
+                  {x.data.cover && <img class="card-cover" src={u(x.data.cover)} alt="" loading="lazy" />}
+                  <div class="tags"><span class="tag brand">{x.data.kind}</span><span class="tag">{x.data.status}</span></div>
+                  <h3>{x.data.title}</h3>
+                  <p>{x.data.summary}</p>
+                  {x.data.role && <p class="small"><strong>Role:</strong> {x.data.role}</p>}
+                  <div class="foot">
+                    <span>Since {fmtDate(x.data.date)}{x.data.updated && ` · updated ${fmtDate(x.data.updated)}`}</span>
+                    <span>{x.data.url && <a href={x.data.url} rel="noopener">Open →</a>} {x.data.repo && <a href={x.data.repo} rel="noopener">Code →</a>}</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div class="mt3" id="publications">
+          <h2>Publications</h2>
+          {pubs.length === 0 && <p class="muted">No publications listed yet.</p>}
+          {pubs.map((o) => (
+            <article class="pub">
+              <div class="tags"><span class="tag">{o.type}</span>{o.status && o.status !== 'Published' && <span class="tag warn">{o.status}</span>}</div>
+              <h3>{o.href ? <a href={o.external ? o.href : u(o.href)} rel="noopener">{o.title}</a> : o.title}</h3>
+              <p class="authors">{o.authorLine}</p>
+              <p class="where">{o.venue && <span>{o.venue}</span>}<span>{fmtDate(o.date)}</span>{o.doi && <span>DOI {o.doi}</span>}</p>
+            </article>
+          ))}
+        </div>
+
+        {others.length > 0 && (
+          <div class="mt3" id="task-force-work">
+            <h2>Task force work</h2>
+            {others.map((o) => (
+              <article class="pub">
+                <div class="tags"><span class="tag brand">{o.category}</span><span class="tag">{o.type}</span></div>
+                <h3><a href={u(o.href)}>{o.title}</a></h3>
+                <p class="where"><span>Published {fmtDate(o.date)}</span>{o.updated && <span>Updated {fmtDate(o.updated)}</span>}</p>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {notes.length > 0 && (
+          <div class="mt3" id="notes">
+            <h2>Notes</h2>
+            {notes.map((n) => (
+              <article class="pub">
+                <h3><a href={u(`/notes/${n.id}/`)}>{n.data.title}</a></h3>
+                <p class="authors">{n.data.summary}</p>
+                <p class="where"><span>{fmtDate(n.data.date)}</span></p>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <aside>
+        <div class="card">
+          <dl class="facts">
+            <div><dt>Discipline</dt><dd>{d.discipline}</dd></div>
+            <div><dt>Working group</dt><dd>{group?.name}</dd></div>
+            {d.credentials && <div><dt>Qualifications</dt><dd>{d.credentials}</dd></div>}
+            {d.skills.length > 0 && <div><dt>Skills</dt><dd class="tags">{d.skills.map((s) => <span class="tag">{s}</span>)}</dd></div>}
+            {d.interests.length > 0 && <div><dt>Works on</dt><dd class="tags">{d.interests.map((s) => <span class="tag brand">{s}</span>)}</dd></div>}
+            {d.languages.length > 0 && <div><dt>Languages</dt><dd>{d.languages.join(', ')}</dd></div>}
+            {programmes.length > 0 && <div><dt>Leads</dt><dd>{programmes.map((x) => <a href={u(`/research/#${x.id}`)} style="display:block">{x.data.title}</a>)}</dd></div>}
+            {(d.links.length > 0 || d.orcid) && <div><dt>Elsewhere</dt><dd>{d.links.map((l) => <a href={l.url} rel="me noopener" style="display:block">{l.label} →</a>)}{d.orcid && <a href={`https://orcid.org/${d.orcid}`} rel="me noopener" style="display:block">ORCID →</a>}</dd></div>}
+            {d.joined && <div><dt>Member since</dt><dd>{fmtDate(d.joined)}</dd></div>}
+          </dl>
+        </div>
+        <p class="small muted mt1">Members write and maintain their own profiles. Want to work with {d.name.split(' ')[0]}? <a href={u('/advisory/#request')}>Contact the task force</a>.</p>
+      </aside>
+    </div>
+  </section>
+</Base>

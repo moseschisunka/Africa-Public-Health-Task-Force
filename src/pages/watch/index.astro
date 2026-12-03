@@ -4,8 +4,9 @@ import PageHero from '../../components/PageHero.astro';
 import AfricaMap from '../../components/AfricaMap.astro';
 import SignalBoard from '../../components/SignalBoard.astro';
 import Stamp from '../../components/Stamp.astro';
-import { diseases } from '../../lib/diseases';
-import { indicators, indicatorsFetchedAt, latestMap, ihr, ihrLatest, signals, recentEvents, recentCountries, rainfall, rainSummary, median, byIso } from '../../lib/data';
+import WatchNav from '../../components/WatchNav.astro';
+import { topics } from '../../lib/topics';
+import { catalogue, families, indicators, indicatorsFetchedAt, latestMap, ihr, ihrLatest, signals, recentEvents, recentCountries, rainfall, rainSummary, median, byIso } from '../../lib/data';
 import { fmtNum, fmtDate } from '../../lib/format';
 import { u } from '../../lib/paths';
 
@@ -16,14 +17,15 @@ const wet = rainSummary().sort((a, b) => b.next7 - a.next7).slice(0, 3);
 ---
 <Base title="Surveillance desk" description="Live outbreak signals, disease trends, preparedness scores and climate watch for every African country.">
   <PageHero eyebrow="Watch · Surveillance desk" title="What is moving on the continent, and how ready we are for it" lede="Every panel here refreshes itself from an open source, shows where the numbers came from and when, and lets you download the data behind it." crumbs={[{ href: '/watch/', label: 'Watch' }]} />
+  <WatchNav />
 
   <section class="section tight">
     <div class="wrap grid g2">
       <div class="figure">
         <h3>Countries named in WHO outbreak notices, last 120 days</h3>
         <p class="sub">{events.length} {events.length === 1 ? 'event' : 'events'} across {affected.length} {affected.length === 1 ? 'country' : 'countries'}</p>
-        <AfricaMap highlight={affected} highlightLabel="Named in a recent notice" label="Map of African countries named in recent WHO Disease Outbreak News" />
-        <Stamp source={signals.source} sourceUrl={signals.sourceUrl} fetchedAt={signals.fetchedAt} note="Not a complete list of outbreaks" />
+        <AfricaMap highlight={affected} pulse highlightLabel="Named in a recent notice" label="Map of African countries named in recent WHO Disease Outbreak News" />
+        <Stamp source={signals.source} sourceUrl={signals.sourceUrl} fetchedAt={signals.fetchedAt} updated={signals.items[0]?.date} note="Not a complete list of outbreaks" />
       </div>
       <div class="stack">
         <SignalBoard limit={6} />
@@ -36,6 +38,18 @@ const wet = rainSummary().sort((a, b) => b.next7 - a.next7).slice(0, 3);
     <div class="wrap">
       <div class="section-head"><div><p class="eyebrow">Dashboards</p><h2>Go deeper</h2></div></div>
       <div class="grid g3">
+        <a class="card" href={u('/watch/explorer/')}>
+          <span class="kicker">{catalogue.length} indicators</span>
+          <h3>Data explorer</h3>
+          <p>Chronic and infectious disease, risk factors, maternal and child health and health systems. Filter by topic, sex, region and year, and compare countries.</p>
+          <div class="foot"><span>Map, ranking, trends and CSV</span><span>→</span></div>
+        </a>
+        <a class="card" href={u('/watch/diseases/')}>
+          <span class="kicker">{topics.length} topics</span>
+          <h3>Disease atlas</h3>
+          <p>From malaria, HIV and tuberculosis to diabetes, hypertension and road injuries: each with maps, rankings and the caveats behind the numbers.</p>
+          <div class="foot"><span>{families.length} families</span><span>→</span></div>
+        </a>
         <a class="card" href={u('/watch/signals/')}>
           <span class="kicker">Updated daily</span>
           <h3>Outbreak signals</h3>
@@ -54,29 +68,12 @@ const wet = rainSummary().sort((a, b) => b.next7 - a.next7).slice(0, 3);
           <p>Rainfall over the last 30 days and the forecast for the next seven, for every capital. Heavy rain is the lead indicator for cholera and malaria.</p>
           <div class="foot"><span>Wettest week ahead: {wet.map((w) => w.city).join(', ')}</span><span>→</span></div>
         </a>
-        {diseases.map((d) => {
-          const lm = latestMap(d.map.key);
-          const ind = indicators[d.map.key];
-          return (
-            <a class="card" href={u(`/watch/diseases/${d.slug}/`)}>
-              <span class="kicker">Disease trends</span>
-              <h3>{d.name}</h3>
-              <p>{d.lede}</p>
-              <div class="foot"><span>Median {fmtNum(median(Object.values(lm.values).map((v) => v.value)), ind.decimals)}{ind.unit.startsWith('%') ? '' : ' '}{ind.unit.replace(/ population.*/, '')} ({lm.year})</span><span>→</span></div>
-            </a>
-          );
-        })}
         <a class="card" href={u('/watch/countries/')}>
           <span class="kicker">54 profiles</span>
           <h3>Country profiles</h3>
           <p>One page per country: outbreak notices, disease trends, health system capacity and readiness, side by side with the continental median.</p>
           <div class="foot"><span>From Algeria to Zimbabwe</span><span>→</span></div>
         </a>
-        <div class="card dashed">
-          <span class="kicker">Next</span>
-          <h3>Cholera, mpox and weekly bulletins</h3>
-          <p>Current case counts for these are not yet published as open, machine-readable data. We are working on partnerships to bring them in. <a href={u('/roadmap/')}>See the roadmap</a>.</p>
-        </div>
       </div>
     </div>
   </section>

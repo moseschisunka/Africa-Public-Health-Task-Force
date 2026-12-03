@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+import { fmtDate } from '../../lib/format';
+import { u } from '../../lib/paths';
+
+export async function getStaticPaths() {
+  return (await getCollection('notes', (n) => !n.data.draft)).map((n) => ({ params: { slug: n.id }, props: { n } }));
+}
+const { n } = Astro.props;
+const { Content } = await render(n);
+const author = (await getCollection('people')).find((p) => p.id === n.data.owner);
+---
+<Base title={n.data.title} description={n.data.summary} image={n.data.cover}>
+  <article>
+    <section class="page-hero">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href={u('/')}>Home</a><span>/</span><a href={u('/notes/')}>Member notes</a></nav>
+        <p class="eyebrow"><span class="dot"></span>Member note · Published {fmtDate(n.data.date)}{n.data.updated && ` · Updated ${fmtDate(n.data.updated)}`}</p>
+        <h1 style="max-width:24ch">{n.data.title}</h1>
+        <p class="lede">{n.data.summary}</p>
+        <p class="small muted mt2">By <a href={u(`/task-force/${n.data.owner}/`)}>{author?.data.name ?? n.data.owner}</a>{author && `, ${author.data.discipline}`}</p>
+      </div>
+    </section>
+    <section class="section tight">
+      <div class="wrap">
+        <div class="prose" style="margin-inline:auto">
+          {n.data.cover && <img src={u(n.data.cover)} alt={n.data.coverAlt ?? ''} />}
+          <Content />
+          <hr />
+          <div class="tags">{n.data.tags.map((t) => <span class="tag">{t}</span>)}</div>
+          <p class="small muted">A personal view by the author, not a position of the task force.</p>
+          <p><a class="btn ghost" href={u('/notes/')}>← All member notes</a></p>
+        </div>
+      </div>
+    </section>
+  </article>
+</Base>

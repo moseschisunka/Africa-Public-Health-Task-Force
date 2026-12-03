@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
+import WatchNav from '../../components/WatchNav.astro';
 import Bars from '../../components/Bars.astro';
 import Stamp from '../../components/Stamp.astro';
 import { rainfall, rainSummary, regions } from '../../lib/data';
@@ -14,6 +15,7 @@ const scale = Math.max(...all.map((c) => c.wettest), 1);
 ---
 <Base title="Climate watch: rainfall across Africa" description="Rainfall in the last 30 days and the forecast for the next seven for every African capital, refreshed daily.">
   <PageHero eyebrow="Watch · Updated daily" title="Climate watch" lede="Rain decides where cholera and malaria go next. This panel tracks recent and forecast rainfall for every capital city, as a first step towards climate-informed early warning." crumbs={[{ href: '/watch/', label: 'Watch' }, { href: '/watch/climate/', label: 'Climate' }]} />
+  <WatchNav />
 
   <section class="section tight">
     <div class="wrap grid g2">
@@ -58,7 +60,7 @@ const scale = Math.max(...all.map((c) => c.wettest), 1);
 
   <section class="section tight">
     <div class="wrap">
-      <Stamp source={rainfall.source} sourceUrl={rainfall.sourceUrl} fetchedAt={rainfall.fetchedAt} note="Pale bars are recorded days, solid bars are forecast. All charts share one scale." />
+      <Stamp source={rainfall.source} sourceUrl={rainfall.sourceUrl} fetchedAt={rainfall.fetchedAt} period="Last 30 days and next 7" note="Pale bars are recorded days, solid bars are forecast. All charts share one scale." />
     </div>
   </section>
 </Base>

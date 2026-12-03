@@ -37,8 +37,97 @@ const people = defineCollection({
     photo: z.string().optional(),
     credentials: z.string().optional(),
     links: z.array(z.object({ label: z.string(), url: z.string().url() })).default([]),
+    /** One line under the name on the profile, in the member's own words. */
+    headline: z.string().optional(),
+    skills: z.array(z.string()).default([]),
+    interests: z.array(z.string()).default([]),
+    languages: z.array(z.string()).default([]),
+    /** Shown as "Open to" on the profile: collaborations, consulting, speaking, mentoring. */
+    openTo: z.array(z.string()).default([]),
+    orcid: z.string().optional(),
+    /** --- Set by admins only. The member workspace cannot change the fields below. --- */
+    /** GitHub username that may edit this profile from the member workspace. */
+    github: z.string().optional(),
+    access: z.enum(['admin', 'member']).default('member'),
+    joined: z.coerce.date().optional(),
     founder: z.boolean().default(false),
     order: z.number().default(100),
+  }),
+});
+
+/** Research outputs by members: papers, preprints, theses, reports, posters, talks, datasets. */
+const publications = defineCollection({
+  loader: md('publications'),
+  schema: z.object({
+    title: z.string(),
+    type: z.enum(['Journal article', 'Preprint', 'Thesis', 'Report', 'Conference paper', 'Poster', 'Talk', 'Book chapter', 'Dataset', 'Protocol']),
+    status: z.enum(['Published', 'Accepted', 'Under review', 'In preparation']).default('Published'),
+    date: z.coerce.date(),
+    /** Members who are authors (ids from the people collection). */
+    members: z.array(z.string()).default([]),
+    /** The full author list as it appears on the publication. */
+    authorLine: z.string(),
+    venue: z.string().optional(),
+    doi: z.string().optional(),
+    url: z.string().url().optional(),
+    file: z.string().optional(),
+    topics: z.array(z.string()).default([]),
+    programme: z.string().optional(),
+    /** True when the work was done under the task force's name; false for a member's own prior work. */
+    taskForce: z.boolean().default(false),
+    draft: z.boolean().default(false),
+  }),
+});
+
+/** Research programmes: the questions the task force is organising work around. */
+const programmes = defineCollection({
+  loader: md('programmes'),
+  schema: z.object({
+    title: z.string(),
+    question: z.string(),
+    group: groupId,
+    stage: z.enum(['Proposed', 'Recruiting collaborators', 'Active', 'Reporting']),
+    lead: z.string().optional(),
+    started: z.coerce.date().optional(),
+    updated: z.coerce.date(),
+    links: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
+    order: z.number().default(100),
+  }),
+});
+
+/** Portfolio projects that members show on their own profiles. */
+const projects = defineCollection({
+  loader: md('projects'),
+  schema: z.object({
+    title: z.string(),
+    owner: z.string(),
+    summary: z.string(),
+    role: z.string().optional(),
+    kind: z.enum(['Research', 'Software', 'Field work', 'Teaching', 'Data', 'Community']),
+    status: z.enum(['Ongoing', 'Completed', 'Paused']).default('Ongoing'),
+    date: z.coerce.date(),
+    updated: z.coerce.date().optional(),
+    cover: z.string().optional(),
+    url: z.string().url().optional(),
+    repo: z.string().url().optional(),
+    tags: z.array(z.string()).default([]),
+    draft: z.boolean().default(false),
+  }),
+});
+
+/** Members' own posts. Personal views, published under the member's name, not task force positions. */
+const notes = defineCollection({
+  loader: md('notes'),
+  schema: z.object({
+    title: z.string(),
+    owner: z.string(),
+    summary: z.string(),
+    date: z.coerce.date(),
+    updated: z.coerce.date().optional(),
+    cover: z.string().optional(),
+    coverAlt: z.string().optional(),
+    tags: z.array(z.string()).default([]),
+    draft: z.boolean().default(false),
   }),
 });
 
@@ -85,6 +174,7 @@ const software = defineCollection({
     stack: z.array(z.string()).default([]),
     repo: z.string().url().optional(),
     demo: z.string().url().optional(),
+    updated: z.coerce.date().optional(),
     order: z.number().default(100),
   }),
 });
@@ -100,8 +190,9 @@ const library = defineCollection({
     file: z.string().optional(),
     url: z.string().url().optional(),
     authors: z.array(z.string()).default([]),
+    updated: z.coerce.date().optional(),
     licence: z.string().default('CC BY 4.0'),
   }),
 });
 
-export const collections = { briefings, people, seats, models, software, library };
+export const collections = { briefings, people, seats, models, software, library, publications, programmes, projects, notes };

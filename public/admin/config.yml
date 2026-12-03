@@ -1,5 +1,6 @@
 # Editor configuration for the Africa Public Health Task Force site.
-# Members sign in with GitHub and edit the Markdown files in this repository.
+# ADMIN editor: everything on the site. Members use /members/ instead (see docs/MEMBERS.md).
+# Admins sign in with GitHub and edit the Markdown files in this repository.
 # Every save is a commit, so all changes are attributed and reversible.
 backend:
   name: github
@@ -100,11 +101,16 @@ collections:
     fields:
       - { name: name, label: Full name, widget: string }
       - { name: role, label: Role in the task force, widget: string }
+      - { name: headline, label: Headline, widget: string, required: false, hint: One line under your name. }
       - { name: discipline, label: Discipline, widget: string, hint: "For example Infectious disease physician, Biostatistics, Environmental health." }
-      - { name: group, label: Working group, widget: select, options: *groups }
       - { name: country, label: Country, widget: string, required: false }
       - { name: credentials, label: Qualifications, widget: string, required: false }
       - { name: photo, label: Photo, widget: image, required: false }
+      - { name: skills, label: Skills, widget: list, required: false }
+      - { name: interests, label: Diseases and topics you work on, widget: list, required: false }
+      - { name: languages, label: Languages, widget: list, required: false }
+      - { name: openTo, label: Open to, widget: list, required: false, hint: "For example Research collaboration, Consulting, Speaking, Mentoring." }
+      - { name: orcid, label: ORCID iD, widget: string, required: false, hint: "For example 0000-0002-1825-0097" }
       - name: links
         label: Links
         widget: list
@@ -112,6 +118,9 @@ collections:
         fields:
           - { name: label, label: Label, widget: string }
           - { name: url, label: Address, widget: string }
+      - { name: github, label: GitHub username, widget: string, required: false, hint: Lets this person edit their own profile from the member workspace. }
+      - { name: access, label: Access, widget: select, options: [member, admin], default: member }
+      - { name: joined, label: Joined, widget: datetime, format: "YYYY-MM-DD", time_format: false, required: false }
       - { name: founder, label: Founding member, widget: boolean, default: false, required: false }
       - { name: order, label: Order on the page, widget: number, value_type: int, default: 100 }
       - { name: body, label: Biography, widget: markdown }
@@ -177,3 +186,97 @@ collections:
       - { name: limitations, label: Limitations, widget: list }
       - { name: order, label: Order on the page, widget: number, value_type: int, default: 100 }
       - { name: body, label: Explanation, widget: markdown }
+
+  - name: publications
+    label: Publications
+    label_singular: Publication
+    folder: src/content/publications
+    create: true
+    slug: "{{year}}-{{slug}}"
+    extension: md
+    format: frontmatter
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: type, label: Type, widget: select, options: [Journal article, Preprint, Thesis, Report, Conference paper, Poster, Talk, Book chapter, Dataset, Protocol] }
+      - { name: status, label: Status, widget: select, options: [Published, Accepted, Under review, In preparation], default: Published }
+      - { name: date, label: Date published or presented, widget: datetime, format: "YYYY-MM-DD", time_format: false }
+      - { name: members, label: Authors who are members, <<: *people }
+      - { name: authorLine, label: Full author list, widget: string, hint: "As printed on the publication, for example Banda T, Chisunka M, Phiri L." }
+      - { name: venue, label: "Journal, conference or institution", widget: string, required: false }
+      - { name: doi, label: DOI, widget: string, required: false, hint: "For example 10.1000/xyz123" }
+      - { name: url, label: Link, widget: string, required: false }
+      - { name: file, label: PDF, widget: file, required: false, hint: Only upload a file you have the right to share. }
+      - { name: topics, label: Topics, widget: list, required: false }
+      - { name: taskForce, label: Done under the task force's name, widget: boolean, default: false, required: false }
+      - { name: draft, label: Keep as a draft, widget: boolean, default: false, required: false }
+      - { name: body, label: Plain-language summary, widget: markdown, required: false }
+
+  - name: projects
+    label: Portfolio projects
+    label_singular: Project
+    folder: src/content/projects
+    create: true
+    slug: "{{slug}}"
+    extension: md
+    format: frontmatter
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: owner, label: Member, widget: relation, collection: people, value_field: "{{slug}}", display_fields: [name], search_fields: [name] }
+      - { name: summary, label: Summary, widget: text }
+      - { name: role, label: Your role, widget: string, required: false }
+      - { name: kind, label: Kind, widget: select, options: [Research, Software, Field work, Teaching, Data, Community] }
+      - { name: status, label: Status, widget: select, options: [Ongoing, Completed, Paused], default: Ongoing }
+      - { name: date, label: Started, widget: datetime, format: "YYYY-MM-DD", time_format: false }
+      - { name: updated, label: Last updated, widget: datetime, format: "YYYY-MM-DD", time_format: false, required: false }
+      - { name: cover, label: Image, widget: image, required: false }
+      - { name: url, label: Link, widget: string, required: false }
+      - { name: repo, label: Code repository, widget: string, required: false }
+      - { name: tags, label: Tags, widget: list, required: false }
+      - { name: draft, label: Keep as a draft, widget: boolean, default: false, required: false }
+      - { name: body, label: Details, widget: markdown, required: false }
+
+  - name: notes
+    label: Member notes (personal posts)
+    label_singular: Note
+    folder: src/content/notes
+    create: true
+    slug: "{{year}}-{{month}}-{{slug}}"
+    extension: md
+    format: frontmatter
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: owner, label: Member, widget: relation, collection: people, value_field: "{{slug}}", display_fields: [name], search_fields: [name] }
+      - { name: summary, label: Summary, widget: text }
+      - { name: date, label: Published, widget: datetime, format: "YYYY-MM-DD", time_format: false }
+      - { name: updated, label: Last updated, widget: datetime, format: "YYYY-MM-DD", time_format: false, required: false }
+      - { name: cover, label: Cover image, widget: image, required: false }
+      - { name: coverAlt, label: Cover image description, widget: string, required: false }
+      - { name: tags, label: Tags, widget: list, required: false }
+      - { name: draft, label: Keep as a draft, widget: boolean, default: false, required: false }
+      - { name: body, label: Text, widget: markdown }
+
+  - name: programmes
+    label: Research programmes
+    label_singular: Programme
+    folder: src/content/programmes
+    create: true
+    slug: "{{slug}}"
+    extension: md
+    format: frontmatter
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: question, label: The question, widget: text }
+      - { name: group, label: Working group, widget: select, options: *groups }
+      - { name: stage, label: Stage, widget: select, options: [Proposed, Recruiting collaborators, Active, Reporting] }
+      - { name: lead, label: Lead, widget: relation, collection: people, value_field: "{{slug}}", display_fields: [name], search_fields: [name], required: false }
+      - { name: started, label: Started, widget: datetime, format: "YYYY-MM-DD", time_format: false, required: false }
+      - { name: updated, label: Last updated, widget: datetime, format: "YYYY-MM-DD", time_format: false }
+      - name: links
+        label: Links
+        widget: list
+        required: false
+        fields:
+          - { name: label, label: Label, widget: string }
+          - { name: href, label: Address, widget: string }
+      - { name: order, label: Order on the page, widget: number, value_type: int, default: 100 }
+      - { name: body, label: Description, widget: markdown }

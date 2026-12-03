@@ -8,15 +8,16 @@ The site is organised around what a health system needs when something unusual s
 
 | | Section | What it is |
 |---|---|---|
-| **Detect** | `/watch/` | Surveillance desk: WHO outbreak signals, disease trends (malaria, measles, tuberculosis), IHR readiness scores, rainfall watch and 54 country profiles. Refreshes itself daily. |
+| **Detect** | `/watch/` | Surveillance desk: WHO outbreak signals, a data explorer with 47 indicators on chronic and infectious disease (filter by topic, sex, region and year), a 19-topic disease atlas, IHR readiness scores, rainfall watch and 54 country profiles. Refreshes itself daily. |
 | **Understand** | `/models/` | Model Lab: interactive, experimental models (SEIR response timing, cholera with a flood, malaria effective coverage, outbreak detection). |
 | **Advise** | `/briefings/`, `/advisory/` | Blog and publications, plus the advisory offer for ministries and partners. |
+| | `/research/` | Research programmes and the register of publications and outputs by members. |
 | **Build** | `/software/` | Surveillance, outbreak-management and facility-records software. |
-| | `/task-force/`, `/join/` | Members, working groups, open seats and onboarding. |
+| | `/task-force/`, `/join/`, `/notes/` | Member directory with individual profiles (projects, publications, notes), working groups, open seats and onboarding. |
 | | `/library/` | Files, datasets, templates, images and video. |
 | | `/standards/`, `/roadmap/` | How we work, data sources and freshness, and what comes next. |
 
-Read **[docs/CONCEPT.md](docs/CONCEPT.md)** for the thinking behind the design, and **[docs/PUBLISHING.md](docs/PUBLISHING.md)** for how members publish.
+Read **[docs/CONCEPT.md](docs/CONCEPT.md)** for the thinking behind the design, and **[docs/PUBLISHING.md](docs/PUBLISHING.md)** for how admins publish. Members have their own workspace with access limited to their own profile and work: see **[docs/MEMBERS.md](docs/MEMBERS.md)**.
 
 ## Run it
 

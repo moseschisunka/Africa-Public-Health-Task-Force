@@ -1,0 +1,99 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import FilterScript from '../../components/FilterScript.astro';
+import { getCollection, render } from 'astro:content';
+import { allOutputs } from '../../lib/outputs';
+import { groups, site } from '../../site';
+import { fmtDate } from '../../lib/format';
+import { u } from '../../lib/paths';
+
+const people = await getCollection('people');
+const person = (id?: string) => people.find((p) => p.id === id);
+const programmes = await Promise.all((await getCollection('programmes')).sort((a, b) => a.data.order - b.data.order).map(async (p) => ({ p, Content: (await render(p)).Content })));
+const outputs = await allOutputs();
+const pubs = outputs.filter((o) => o.category === 'Publication');
+const cats = ['Publication', 'Briefing', 'Model', 'Software', 'Data and files'] as const;
+const years = [...new Set(outputs.map((o) => o.date.getUTCFullYear()))].sort((a, b) => b - a);
+const authors = people.filter((p) => outputs.some((o) => o.members.includes(p.id)));
+const stageClass = (s: string) => (s === 'Active' ? 'active' : s === 'Recruiting collaborators' ? 'recruiting' : s === 'Reporting' ? 'reporting' : '');
+const lastUpdated = outputs.map((o) => o.updated ?? o.date).sort((a, b) => +b - +a)[0];
+---
+<Base title="Research and publications" description="Research programmes, publications and other outputs from the Africa Public Health Task Force and its members.">
+  <PageHero eyebrow="Research" title="Research programmes and publications" lede="The questions we are organising work around, and a register of everything the task force and its members have published: papers, preprints, theses, briefings, models, software and data." crumbs={[{ href: '/research/', label: 'Research' }]}>
+    <div class="numbers mt2">
+      <div><b>{programmes.length}</b><span>research programmes</span></div>
+      <div><b>{outputs.length}</b><span>outputs on the register</span></div>
+      <div><b>{pubs.length}</b><span>peer-reviewed and academic publications</span></div>
+      <div><b>{fmtDate(lastUpdated)}</b><span>register last updated</span></div>
+    </div>
+  </PageHero>
+
+  <section class="section" id="programmes">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">Programmes</p><h2>What we are working on</h2><p>Each programme belongs to a working group, states its question, and shows honestly how far it has got.</p></div><a class="btn ghost" href={u('/join/')}>Collaborate with us</a></div>
+      <div class="grid g2">
+        {programmes.map(({ p, Content }) => (
+          <article class="card" id={p.id}>
+            <div class="fig-head" style="margin:0"><span class={`stage ${stageClass(p.data.stage)}`}>{p.data.stage}</span><span class="kicker">{groups.find((g) => g.id === p.data.group)?.short}</span></div>
+            <h3>{p.data.title}</h3>
+            <p><strong style="color:var(--ink)">{p.data.question}</strong></p>
+            <div class="small muted stack"><Content /></div>
+            {p.data.links.length > 0 && <div class="tags">{p.data.links.map((l) => <a class="tag link" href={u(l.href)}>{l.label} →</a>)}</div>}
+            <div class="foot">
+              <span>{p.data.lead && person(p.data.lead) ? <>Lead: <a href={u(`/task-force/${p.data.lead}/`)}>{person(p.data.lead)!.data.name}</a></> : 'Lead: open'}</span>
+              <span>Updated <time datetime={p.data.updated.toISOString()}>{fmtDate(p.data.updated)}</time></span>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="register">
+    <div class="wrap" data-filter>
+      <div class="section-head"><div><p class="eyebrow">Register</p><h2>Publications and outputs</h2><p>Every entry shows who wrote it, where it appeared and when it was published or last updated.</p></div></div>
+      <div class="filterbar">
+        <label class="fgroup wide"><span class="flabel">Search</span><input type="search" data-f-search placeholder="Title, author, topic or venue" /></label>
+        <div class="fgroup grow"><span class="flabel">Kind</span>
+          <div class="seg" data-f-key="cat"><button type="button" data-value="">All <small>{outputs.length}</small></button>{cats.map((c) => <button type="button" data-value={c}>{c === 'Publication' ? 'Publications' : c === 'Briefing' ? 'Briefings' : c === 'Model' ? 'Models' : c} <small>{outputs.filter((o) => o.category === c).length}</small></button>)}</div>
+        </div>
+        <label class="fgroup"><span class="flabel">Author</span><select data-f-key="author"><option value="">Any member</option>{authors.map((a) => <option value={a.id}>{a.data.name}</option>)}</select></label>
+        <label class="fgroup"><span class="flabel">Year</span><select data-f-key="year"><option value="">Any year</option>{years.map((y) => <option value={String(y)}>{y}</option>)}</select></label>
+        <div class="fmeta"><span data-f-count></span><button type="button" data-f-reset hidden>Clear filters</button></div>
+      </div>
+      {pubs.length === 0 && (
+        <p class="callout info"><strong>Peer-reviewed publications will be listed here.</strong> The task force was founded in {site.founded}. Members add their papers, preprints, theses, posters and talks from the <a href={u('/members/')}>member workspace</a>, and each appears here and on their profile. Until then the register shows what we have published ourselves.</p>
+      )}
+      <div>
+        {outputs.map((o) => (
+          <article class="pub" data-f-item data-cat={o.category} data-author={o.members.join('|')} data-year={String(o.date.getUTCFullYear())} data-text={`${o.title} ${o.authorLine} ${o.venue ?? ''} ${o.type} ${o.summary ?? ''}`}>
+            <div class="tags"><span class="tag brand">{o.category}</span><span class="tag">{o.type}</span>{o.status && <span class="tag warn">{o.status}</span>}{!o.taskForce && <span class="tag">Member's own work</span>}</div>
+            <h3>{o.href ? <a href={o.external ? o.href : u(o.href)} rel={o.external ? 'noopener' : undefined}>{o.title}</a> : o.title}</h3>
+            <p class="authors">{o.authorLine}{o.members.length > 0 && <> · {o.members.filter((id) => person(id)).map((id, i) => <>{i > 0 && ', '}<a href={u(`/task-force/${id}/`)}>{person(id)!.data.name}'s profile</a></>)}</>}</p>
+            {o.summary && <p class="small muted" style="margin:0;max-width:80ch">{o.summary.length > 260 ? `${o.summary.slice(0, 257)}…` : o.summary}</p>}
+            <p class="where">
+              {o.venue && <span>{o.venue}</span>}
+              {o.dated !== false && <span>Published <time datetime={o.date.toISOString()}>{fmtDate(o.date)}</time></span>}
+              {o.updated && <span>Updated <time datetime={o.updated.toISOString()}>{fmtDate(o.updated)}</time></span>}
+              {o.doi && <span>DOI {o.doi}</span>}
+            </p>
+          </article>
+        ))}
+      </div>
+      <p class="empty mt1" data-f-empty hidden>Nothing on the register matches these filters.</p>
+    </div>
+  </section>
+
+  <section class="section band">
+    <div class="wrap split even" style="align-items:center">
+      <div>
+        <p class="eyebrow">Work with us</p>
+        <h2>Bring a question, a dataset or a study</h2>
+        <p class="lede">We co-author with ministries, universities, hospitals and independent researchers. Every joint output credits every contributor by name.</p>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end"><a class="btn on-deep" href={u('/advisory/#request')}>Propose a collaboration</a><a class="btn ghost on-deep" href={u('/standards/')}>Our standards</a></div>
+    </div>
+  </section>
+  <FilterScript />
+</Base>

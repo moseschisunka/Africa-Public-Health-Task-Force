@@ -23,6 +23,7 @@ const path = Astro.url.pathname;
 const canonical = new URL(path, Astro.site);
 const active30 = recentEvents(30).length;
 const refreshed = [signals.fetchedAt, indicatorsFetchedAt].sort().at(-1)!;
+const built = new Date().toISOString();
 ---
 <!doctype html>
 <html lang="en">
@@ -42,6 +43,17 @@ const refreshed = [signals.fetchedAt, indicatorsFetchedAt].sort().at(-1)!;
     {image && <meta property="og:image" content={new URL(u(image), Astro.site)} />}
     <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
     <meta name="theme-color" content="#0f2a23" />
+    <slot name="head" />
+    <script is:inline>
+      // Apply the reader's theme before the page paints. "auto" follows the device.
+      (() => {
+        let t = 'auto';
+        try { t = localStorage.getItem('theme') || 'auto'; } catch {}
+        const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.documentElement.dataset.themeChoice = t;
+      })();
+    </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -64,8 +76,15 @@ const refreshed = [signals.fetchedAt, indicatorsFetchedAt].sort().at(-1)!;
         </a>
         <nav class="nav desktop" aria-label="Main">
           {nav.map((n) => <a href={u(n.href)} aria-current={isActive(n.href, path) ? 'page' : undefined}>{n.label}</a>)}
+          <button type="button" class="theme" data-theme-toggle aria-label="Change colour theme" title="Change colour theme">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"></path></svg>
+          </button>
           <a class="btn sm" href={u('/join/')}>Join</a>
         </nav>
+        <div class="mobile-tools">
+          <button type="button" class="theme" data-theme-toggle aria-label="Change colour theme">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"></path></svg>
+          </button>
         <details class="menu">
           <summary>Menu</summary>
           <nav aria-label="Main">
@@ -74,6 +93,7 @@ const refreshed = [signals.fetchedAt, indicatorsFetchedAt].sort().at(-1)!;
             <a href={u('/join/')}>Join<small>Work with us</small></a>
           </nav>
         </details>
+        </div>
       </div>
     </header>
     <main id="main"><slot /></main>
@@ -88,9 +108,11 @@ const refreshed = [signals.fetchedAt, indicatorsFetchedAt].sort().at(-1)!;
             <h4>Work</h4>
             <ul>
               <li><a href={u('/watch/')}>Surveillance desk</a></li>
+              <li><a href={u('/watch/explorer/')}>Data explorer</a></li>
+              <li><a href={u('/watch/diseases/')}>Disease atlas</a></li>
               <li><a href={u('/watch/signals/')}>Outbreak signals</a></li>
-              <li><a href={u('/watch/readiness/')}>Readiness</a></li>
               <li><a href={u('/models/')}>Model Lab</a></li>
+              <li><a href={u('/research/')}>Research and publications</a></li>
               <li><a href={u('/briefings/')}>Briefings</a></li>
             </ul>
           </div>
@@ -98,6 +120,8 @@ const refreshed = [signals.fetchedAt, indicatorsFetchedAt].sort().at(-1)!;
             <h4>Task force</h4>
             <ul>
               <li><a href={u('/task-force/')}>People and groups</a></li>
+              <li><a href={u('/task-force/#people')}>Member directory</a></li>
+              <li><a href={u('/notes/')}>Member notes</a></li>
               <li><a href={u('/join/')}>Join us</a></li>
               <li><a href={u('/advisory/')}>Advisory</a></li>
               <li><a href={u('/software/')}>Software</a></li>
@@ -112,11 +136,13 @@ const refreshed = [signals.fetchedAt, indicatorsFetchedAt].sort().at(-1)!;
               <li><a href={u('/roadmap/')}>Roadmap</a></li>
               <li><a href={site.repo}>Source on GitHub</a></li>
               <li><a href={u('/rss.xml')}>RSS feed</a></li>
+              <li><a href={u('/members/')}>Member sign-in</a></li>
             </ul>
           </div>
         </div>
         <div class="foot-base">
           <span>© {new Date().getFullYear()} {site.name}. Text and charts CC BY 4.0 unless stated.</span>
+          <span>Data refreshed <time datetime={refreshed}>{fmtDate(refreshed)}</time> · Site published <time datetime={built}>{fmtDate(built)}</time></span>
           <span>Not a government body. Information here is not clinical advice.</span>
         </div>
       </div>
@@ -149,6 +175,24 @@ const refreshed = [signals.fetchedAt, indicatorsFetchedAt].sort().at(-1)!;
         const r = el.getBoundingClientRect();
         show(el, r.left + r.width / 2, r.top);
       });
+      // Theme: auto → light → dark → auto.
+      const order = ['auto', 'light', 'dark'];
+      const names: Record<string, string> = { auto: 'Theme: follows your device', light: 'Theme: light', dark: 'Theme: dark' };
+      const applyTheme = (t: string) => {
+        const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.documentElement.dataset.themeChoice = t;
+        document.querySelectorAll('[data-theme-toggle]').forEach((b) => (b.setAttribute('title', names[t]), b.setAttribute('aria-label', `${names[t]}. Select to change.`)));
+      };
+      applyTheme(document.documentElement.dataset.themeChoice ?? 'auto');
+      document.querySelectorAll('[data-theme-toggle]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const next = order[(order.indexOf(document.documentElement.dataset.themeChoice ?? 'auto') + 1) % 3];
+          try { localStorage.setItem('theme', next); } catch {}
+          applyTheme(next);
+        }),
+      );
+      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(document.documentElement.dataset.themeChoice ?? 'auto'));
       // Close the mobile menu when a link is chosen.
       document.querySelector('.menu nav')?.addEventListener('click', () => document.querySelector('.menu')?.removeAttribute('open'));
     </script>

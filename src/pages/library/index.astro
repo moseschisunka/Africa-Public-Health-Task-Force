@@ -1,8 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
+import FilterScript from '../../components/FilterScript.astro';
 import { getCollection } from 'astro:content';
-import { indicators } from '../../lib/data';
+import { indicatorList, indicatorsFetchedAt, families, familyOf, span, ihr, signals, rainfall } from '../../lib/data';
 import { fmtDate } from '../../lib/format';
 import { u } from '../../lib/paths';
 const items = (await getCollection('library')).sort((a, b) => +b.data.date - +a.data.date);
@@ -14,12 +15,19 @@ const embed = (url?: string) => {
 ---
 <Base title="Library" description="Reports, datasets, templates, slide decks, images and videos from the Africa Public Health Task Force, free to use.">
   <PageHero eyebrow="Library" title="Files, data and media" lede="Reports, datasets, templates, slides, images and recordings. Free to download and reuse with credit." crumbs={[{ href: '/library/', label: 'Library' }]}>
-    <div class="tags mt2">{kinds.map((k) => <span class="tag">{k}</span>)}</div>
   </PageHero>
   <section class="section tight">
-    <div class="wrap grid g3">
+    <div class="wrap" data-filter="f">
+      <div class="filterbar">
+        <label class="fgroup wide"><span class="flabel">Search</span><input type="search" data-f-search placeholder="Title or description" /></label>
+        <div class="fgroup grow"><span class="flabel">Kind</span>
+          <div class="seg" data-f-key="kind"><button type="button" data-value="">All <small>{items.length}</small></button>{kinds.map((k) => <button type="button" data-value={k}>{k} <small>{items.filter((i) => i.data.kind === k).length}</small></button>)}</div>
+        </div>
+        <div class="fmeta"><span data-f-count></span><button type="button" data-f-reset hidden>Clear filters</button></div>
+      </div>
+    <div class="grid g3">
       {items.map((i) => (
-        <article class="card">
+        <article class="card" data-f-item data-kind={i.data.kind} data-text={`${i.data.title} ${i.data.description} ${i.data.kind}`}>
           {i.data.kind === 'Image' && i.data.file && <img class="card-cover" src={u(i.data.file)} alt={i.data.title} loading="lazy" />}
           {i.data.kind === 'Video' && embed(i.data.url) && <iframe class="video" src={embed(i.data.url)} title={i.data.title} loading="lazy" allowfullscreen></iframe>}
           {i.data.kind === 'Video' && i.data.file && <video class="video" src={u(i.data.file)} controls preload="metadata"></video>}
@@ -27,29 +35,50 @@ const embed = (url?: string) => {
           <h3>{i.data.title}</h3>
           <p>{i.data.description}</p>
           <div class="foot">
-            <span>{fmtDate(i.data.date)} · {i.data.licence}</span>
+            <span>Published {fmtDate(i.data.date)}{i.data.updated && ` · updated ${fmtDate(i.data.updated)}`} · {i.data.licence}</span>
             {i.data.file && <a href={u(i.data.file)} download>Download →</a>}
             {!i.data.file && i.data.url && <a href={i.data.url} rel="noopener">Open →</a>}
           </div>
         </article>
       ))}
     </div>
+      <p class="empty mt1" data-f-empty hidden>Nothing in the library matches these filters.</p>
+    </div>
   </section>
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head"><div><p class="eyebrow">Open data</p><h2>Dashboard data, ready to download</h2><p>The exact tables behind every chart on this site, refreshed with the dashboards.</p></div></div>
+  <section class="section" id="open-data">
+    <div class="wrap" data-filter="d">
+      <div class="section-head"><div><p class="eyebrow">Open data · status</p><h2>Every dataset, and how fresh it is</h2><p>The exact tables behind every chart on this site. For each one: the years it covers, when the source last changed it, and when we last retrieved it.</p></div></div>
+      <div class="filterbar">
+        <label class="fgroup wide"><span class="flabel">Search</span><input type="search" data-f-search placeholder="Try malaria, diabetes, vaccine" /></label>
+        <div class="fgroup grow"><span class="flabel">Topic</span>
+          <div class="seg" data-f-key="family"><button type="button" data-value="">All</button>{families.map((f) => <button type="button" data-value={f.id}><i class={`fam f${f.slot}`}></i>{f.short}</button>)}<button type="button" data-value="Emergencies">Emergencies and climate</button></div>
+        </div>
+        <div class="fmeta"><span data-f-count></span><button type="button" data-f-reset hidden>Clear filters</button></div>
+      </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Dataset</th><th>Unit</th><th class="num">Countries</th><th>Source</th><th></th></tr></thead>
+          <thead><tr><th data-sort="text">Dataset</th><th data-sort="text">Kind</th><th class="num" data-sort="num">Countries</th><th data-sort="text">Data cover</th><th data-sort="text">Source updated</th><th data-sort="text">Retrieved</th><th></th></tr></thead>
           <tbody>
-            {Object.values(indicators).map((ind) => (
-              <tr><td><strong>{ind.label}</strong></td><td>{ind.unit}</td><td class="num">{Object.keys(ind.series).length}</td><td>{ind.source}</td><td><a href={u(`/data/${ind.key}.csv`)}>CSV</a></td></tr>
+            {indicatorList.map((ind) => (
+              <tr data-f-item data-family={ind.group} data-text={`${ind.label} ${ind.unit} ${ind.group}`}>
+                <td><i class={`fam f${familyOf(ind.group).slot}`}></i> <strong>{ind.label}</strong><br /><small class="muted">{ind.unit} · WHO GHO {ind.code}</small></td>
+                <td>{ind.kind === 'estimate' ? 'Modelled estimate' : 'Country reports'}</td>
+                <td class="num">{Object.keys(ind.series).length}</td>
+                <td data-v={span(ind.key)[1]}>{span(ind.key).join(' to ')}</td>
+                <td data-v={ind.sourceUpdated ?? ''} style="white-space:nowrap">{ind.sourceUpdated ? fmtDate(ind.sourceUpdated) : 'n/a'}</td>
+                <td data-v={indicatorsFetchedAt} style="white-space:nowrap">{fmtDate(indicatorsFetchedAt)}</td>
+                <td><a href={u(`/data/${ind.key}.csv`)}>CSV</a> · <a href={u(`/watch/explorer/?i=${ind.key}`)}>Explore</a></td>
+              </tr>
             ))}
-            <tr><td><strong>IHR capacity scores</strong></td><td>0 to 100</td><td class="num">54</td><td>WHO e-SPAR</td><td><a href={u('/data/ihr_spar.csv')}>CSV</a></td></tr>
-            <tr><td><strong>Outbreak signals</strong></td><td>notices</td><td class="num"></td><td>WHO Disease Outbreak News</td><td><a href={u('/data/outbreak_signals.csv')}>CSV</a></td></tr>
+            <tr data-f-item data-family="Emergencies" data-text="IHR capacity scores readiness emergencies"><td><strong>IHR capacity scores</strong><br /><small class="muted">0 to 100 · WHO e-SPAR</small></td><td>Self-assessed by governments</td><td class="num">{Object.keys(ihr.countries).length}</td><td data-v={ihr.latestYear}>to {ihr.latestYear}</td><td>n/a</td><td data-v={ihr.fetchedAt} style="white-space:nowrap">{fmtDate(ihr.fetchedAt)}</td><td><a href={u('/data/ihr_spar.csv')}>CSV</a></td></tr>
+            <tr data-f-item data-family="Emergencies" data-text="Outbreak signals WHO disease outbreak news emergencies"><td><strong>Outbreak signals</strong><br /><small class="muted">{signals.items.length} notices · WHO Disease Outbreak News</small></td><td>Official notices</td><td class="num"></td><td>{fmtDate(signals.items.at(-1)!.date)} to {fmtDate(signals.items[0].date)}</td><td data-v={signals.items[0].date} style="white-space:nowrap">{fmtDate(signals.items[0].date)}</td><td data-v={signals.fetchedAt} style="white-space:nowrap">{fmtDate(signals.fetchedAt)}</td><td><a href={u('/data/outbreak_signals.csv')}>CSV</a></td></tr>
+            <tr data-f-item data-family="Emergencies" data-text="Rainfall climate capitals open-meteo"><td><strong>Rainfall in capital cities</strong><br /><small class="muted">mm per day · Open-Meteo</small></td><td>Observations and forecast</td><td class="num">{rainfall.cities.length}</td><td>Last 30 days, next 7</td><td style="white-space:nowrap">{fmtDate(rainfall.today)}</td><td data-v={rainfall.fetchedAt} style="white-space:nowrap">{fmtDate(rainfall.fetchedAt)}</td><td><a href={u('/watch/climate/')}>View</a></td></tr>
           </tbody>
         </table>
       </div>
+      <p class="empty mt1" data-f-empty hidden>No dataset matches these filters.</p>
+      <p class="small muted mt1">"Source updated" is the most recent date on which WHO changed any value in that indicator. Data are retrieved automatically every day; a failed retrieval keeps the previous copy.</p>
     </div>
   </section>
+  <FilterScript />
 </Base>

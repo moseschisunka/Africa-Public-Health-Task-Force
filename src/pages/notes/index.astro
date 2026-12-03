@@ -1,0 +1,48 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import FilterScript from '../../components/FilterScript.astro';
+import { getCollection } from 'astro:content';
+import { fmtDate } from '../../lib/format';
+import { u } from '../../lib/paths';
+const notes = (await getCollection('notes', (n) => !n.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+const people = await getCollection('people');
+const who = (id: string) => people.find((p) => p.id === id)?.data.name ?? id;
+const owners = [...new Set(notes.map((n) => n.data.owner))];
+const tags = [...new Set(notes.flatMap((n) => n.data.tags))].sort();
+---
+<Base title="Member notes" description="Personal posts by members of the Africa Public Health Task Force: field experience, methods, opinion and work in progress.">
+  <PageHero eyebrow="Member notes" title="In our members' own words" lede="Field experience, methods, opinion and work in progress, published by members under their own names. These are personal views, not task force positions; reviewed analysis lives in Briefings." crumbs={[{ href: '/notes/', label: 'Member notes' }]} />
+  <section class="section tight">
+    <div class="wrap" data-filter>
+      {notes.length === 0 ? (
+        <div class="card dashed" style="max-width:60ch">
+          <span class="kicker">Nothing published yet</span>
+          <h3>The first member notes will appear here</h3>
+          <p>Every member has their own space to write. Posts show on this page and on the author's profile.</p>
+          <div class="btn-row mt1"><a class="btn sm" href={u('/members/')}>Member sign-in</a><a class="btn ghost sm" href={u('/briefings/')}>Read the briefings</a></div>
+        </div>
+      ) : (
+        <>
+          <div class="filterbar">
+            <label class="fgroup wide"><span class="flabel">Search</span><input type="search" data-f-search placeholder="Title, topic or author" /></label>
+            <label class="fgroup"><span class="flabel">Author</span><select data-f-key="owner"><option value="">Any member</option>{owners.map((o) => <option value={o}>{who(o)}</option>)}</select></label>
+            {tags.length > 0 && <label class="fgroup"><span class="flabel">Topic</span><select data-f-key="tag"><option value="">Any topic</option>{tags.map((t) => <option value={t}>{t}</option>)}</select></label>}
+            <div class="fmeta"><span data-f-count></span><button type="button" data-f-reset hidden>Clear filters</button></div>
+          </div>
+          <div class="rows">
+            {notes.map((n) => (
+              <article class="row" data-f-item data-owner={n.data.owner} data-tag={n.data.tags.join('|')} data-text={`${n.data.title} ${n.data.summary} ${who(n.data.owner)} ${n.data.tags.join(' ')}`}>
+                <div class="meta">{fmtDate(n.data.date)}{n.data.updated && <><br />Updated {fmtDate(n.data.updated)}</>}</div>
+                <div><h3><a href={u(`/notes/${n.id}/`)}>{n.data.title}</a></h3><p>{n.data.summary}</p></div>
+                <div class="meta"><a href={u(`/task-force/${n.data.owner}/`)}>{who(n.data.owner)}</a></div>
+              </article>
+            ))}
+          </div>
+          <p class="empty mt1" data-f-empty hidden>No note matches these filters.</p>
+        </>
+      )}
+    </div>
+  </section>
+  <FilterScript />
+</Base>

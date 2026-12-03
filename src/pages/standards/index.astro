@@ -8,7 +8,7 @@ import { u } from '../../lib/paths';
 import status from '../../data/generated/status.json';
 const sources = [
   { name: 'WHO Disease Outbreak News', used: 'Outbreak signals', cadence: 'Daily', at: signals.fetchedAt, url: signals.sourceUrl, ok: (status as any).signals?.ok },
-  { name: 'WHO Global Health Observatory', used: `${Object.keys(indicators).length} indicators: malaria, measles, tuberculosis, health system`, cadence: 'Daily check; WHO updates annually', at: (status as any).indicators?.lastSuccess, url: 'https://www.who.int/data/gho', ok: (status as any).indicators?.ok },
+  { name: 'WHO Global Health Observatory', used: `${Object.keys(indicators).length} indicators across infectious, vaccine-preventable and chronic disease, risk factors, maternal and child health and health systems`, cadence: 'Daily check; WHO updates annually', at: (status as any).indicators?.lastSuccess, url: 'https://www.who.int/data/gho', ok: (status as any).indicators?.ok },
   { name: 'WHO e-SPAR (IHR self-assessment)', used: 'Readiness scores', cadence: 'Daily check; WHO updates annually', at: ihr.fetchedAt, url: ihr.sourceUrl, ok: (status as any).ihr?.ok },
   { name: 'Open-Meteo', used: 'Rainfall, recorded and forecast', cadence: 'Daily', at: rainfall.fetchedAt, url: rainfall.sourceUrl, ok: (status as any).rainfall?.ok },
 ];

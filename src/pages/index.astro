@@ -8,7 +8,8 @@ import { getCollection } from 'astro:content';
 import { site, groups } from '../site';
 import { u } from '../lib/paths';
 import { fmtDate, fmtNum } from '../lib/format';
-import { ihr, ihrLatest, median, signals, outbreakEvents, countries } from '../lib/data';
+import { ihr, ihrLatest, median, signals, outbreakEvents, countries, indicators, catalogue, families, continental, sparkPath, recentEvents, recentCountries } from '../lib/data';
+import { topics, topicFor } from '../lib/topics';
 import { models as engines, defaults } from '../models/registry';
 
 const posts = (await getCollection('briefings', (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
@@ -34,6 +35,20 @@ const teaser = {
     { name: 'Response from day 14', values: early.spec.series[1].values, slot: 3 as const },
   ],
 };
+const programmes = (await getCollection('programmes')).sort((a, b) => a.data.order - b.data.order);
+const recentEv = recentEvents(120);
+const affected = recentCountries(120);
+// What is falling and what is rising: change in the African median since 2000, straight from the data.
+const mover = (key: string) => {
+  const ind = indicators[key];
+  const cont = continental(key, 'median', 30);
+  const [y0, v0] = cont[0];
+  const [y1, v1] = cont.at(-1)!;
+  const pct = ((v1 - v0) / v0) * 100;
+  return { key, ind, cont, y0, y1, v0, v1, pct, good: (pct < 0) === (ind.dir === 'worse'), topic: topicFor(key) };
+};
+const infectious = ['under5_mortality', 'malaria_incidence', 'hiv_incidence', 'tb_incidence', 'maternal_mortality'].map(mover);
+const chronic = ['obesity', 'diabetes', 'hypertension', 'ncd_premature', 'road_deaths'].map(mover);
 const cycle = [
   { n: '01 · Detect', t: 'Watch', href: '/watch/', d: 'A surveillance desk that reads outbreak notices, disease trends and readiness for every African country, and refreshes itself.', go: 'Open the desk' },
   { n: '02 · Understand', t: 'Model Lab', href: '/models/', d: 'Open, interactive models of transmission and control. Change an assumption and see what it does to the outbreak.', go: 'Run a model' },
@@ -53,7 +68,29 @@ const cycle = [
           <a class="btn ghost" href={u('/join/')}>Join the task force</a>
         </div>
       </div>
-      <SignalBoard limit={4} />
+      <div class="situation">
+        <div class="situation-map">
+          <AfricaMap highlight={affected} pulse legend={false} highlightLabel="Named in a recent WHO notice" label="Map of African countries named in recent WHO outbreak notices" />
+          <div>
+            <div class="big">{recentEv.length}</div>
+            <p><strong>outbreak {recentEv.length === 1 ? 'event' : 'events'}</strong> in {affected.length} {affected.length === 1 ? 'country' : 'countries'} reported by WHO in the last 120 days.</p>
+            <p class="updated">Read {fmtDate(signals.fetchedAt)}</p>
+          </div>
+        </div>
+        <SignalBoard limit={3} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight" style="border-top:0;padding-top:0">
+    <div class="wrap">
+      <div class="numbers">
+        <div><b>{countries.length}</b><span>countries, each with its own profile</span></div>
+        <div><b>{catalogue.length}</b><span>health indicators, refreshed daily</span></div>
+        <div><b>{topics.length}</b><span>chronic and infectious disease topics</span></div>
+        <div><b>{programmes.length}</b><span>research programmes</span></div>
+        <div><b>{modelList.length}</b><span>open, interactive models</span></div>
+      </div>
     </div>
   </section>
 
@@ -73,12 +110,49 @@ const cycle = [
   </section>
 
   <section class="section">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">The double burden</p><h2>Infections are falling. Chronic disease is rising.</h2><p>Change in the African median since {infectious[0].y0}, for the middle country on each measure. Africa's health systems now have to finish one job while starting another.</p></div><a class="more" href={u('/watch/explorer/')}>Explore all {catalogue.length} indicators</a></div>
+      <div class="movers">
+        {[{ title: 'Infectious disease and child survival', list: infectious }, { title: 'Chronic disease and injuries', list: chronic }].map((col) => (
+          <div class="figure">
+            <h3>{col.title}</h3>
+            <p class="sub">African median, first to latest year of WHO estimates</p>
+            <div class="mover-list">
+              {col.list.map((m) => (
+                <a class="mover" href={u(`/watch/explorer/?i=${m.key}`)}>
+                  <span><span class="m-name">{m.ind.label}</span><small>{fmtNum(m.v0, m.ind.decimals)} in {m.y0} → {fmtNum(m.v1, m.ind.decimals)} in {m.y1}</small></span>
+                  <svg class="spark" viewBox="0 0 96 30" role="img" aria-label={`Trend from ${m.y0} to ${m.y1}`}><path class={m.good ? 'good' : 'bad'} d={sparkPath(m.cont, 96, 30)} /></svg>
+                  <span class={`pct ${m.good ? 'good' : 'bad'}`}>{m.pct > 0 ? '+' : ''}{fmtNum(m.pct, 0)}%</span>
+                </a>
+              ))}
+            </div>
+            <Stamp source="WHO Global Health Observatory" sourceUrl="https://www.who.int/data/gho" note="Modelled estimates; median of countries, not a population average" />
+          </div>
+        ))}
+      </div>
+      <div class="grid g3 mt2">
+        {families.map((f) => {
+          const list = topics.filter((t) => t.family === f.id);
+          return (
+            <a class={`card topic f${f.slot}`} href={u(`/watch/diseases/?family=${encodeURIComponent(f.id)}`)}>
+              <span class="kicker"><i class={`fam f${f.slot}`}></i>{list.length} {list.length === 1 ? 'topic' : 'topics'} · {catalogue.filter((c) => c.group === f.id).length} indicators</span>
+              <h3>{f.id}</h3>
+              <p>{list.map((t) => t.name).join(' · ')}</p>
+              <div class="foot"><span>Maps, rankings and trends</span><span>Open →</span></div>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
     <div class="wrap split even" style="align-items:center">
       <div class="figure">
         <h3>Emergency readiness score, {ihr.latestYear}</h3>
         <p class="sub">Average of 15 International Health Regulations capacities, 0 to 100</p>
         <AfricaMap values={ihrVals} ramp="cover" unit="of 100" breaks={[40, 50, 60, 70]} label="Map of IHR capacity scores by African country" />
-        <Stamp source="WHO, State Party Self-Assessment" sourceUrl={ihr.sourceUrl} fetchedAt={ihr.fetchedAt} note="Self-assessed by each government" />
+        <Stamp source="WHO, State Party Self-Assessment" sourceUrl={ihr.sourceUrl} fetchedAt={ihr.fetchedAt} period={`${ihr.latestYear} self-assessment`} note="Self-assessed by each government" />
       </div>
       <div>
         <p class="eyebrow">The gap we work on</p>
@@ -121,8 +195,24 @@ const cycle = [
             <span class="kicker">{p.data.type}</span>
             <h3><a href={u(`/briefings/${p.id}/`)}>{p.data.title}</a></h3>
             <p>{p.data.summary}</p>
-            <div class="foot"><span>{fmtDate(p.data.date)}</span><span>Read →</span></div>
+            <div class="foot"><span>Published {fmtDate(p.data.date)}</span><span>Read →</span></div>
           </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">Research</p><h2>The questions we are working on</h2><p>Programmes led by our working groups, with a public register of everything we and our members publish.</p></div><a class="more" href={u('/research/')}>Research and publications</a></div>
+      <div class="grid g3">
+        {programmes.slice(0, 3).map((p) => (
+          <a class="card" href={u(`/research/#${p.id}`)}>
+            <span class={`stage ${p.data.stage === 'Active' ? 'active' : p.data.stage === 'Recruiting collaborators' ? 'recruiting' : ''}`}>{p.data.stage}</span>
+            <h3>{p.data.title}</h3>
+            <p>{p.data.question}</p>
+            <div class="foot"><span>Updated {fmtDate(p.data.updated)}</span><span>→</span></div>
+          </a>
         ))}
       </div>
     </div>

@@ -7,6 +7,29 @@ country: Zambia
 credentials: "BSc Epidemiology and Biostatistics (Cum Laude), United States International University-Africa"
 founder: true
 order: 1
+access: admin
+github: moseschisunka
+joined: 2026-12-01
+headline: "Epidemiologist and biostatistician building outbreak intelligence and health software for Africa."
+skills:
+  - Outbreak line-list analysis
+  - Biostatistics
+  - Infectious disease modelling
+  - Spatial statistics and disease mapping
+  - Survival analysis
+  - R and Python
+  - Health software development
+interests:
+  - Malaria
+  - Cholera
+  - Disease surveillance
+  - Climate and health
+languages:
+  - English
+openTo:
+  - Research collaboration
+  - Outbreak analytics
+  - Speaking and teaching
 links:
   - label: GitHub
     url: https://github.com/moseschisunka

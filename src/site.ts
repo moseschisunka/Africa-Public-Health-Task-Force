@@ -19,8 +19,9 @@ export const site = {
 };
 
 export const nav = [
-  { href: '/watch/', label: 'Watch', hint: 'Signals, trends and readiness' },
+  { href: '/watch/', label: 'Watch', hint: 'Signals, diseases and readiness' },
   { href: '/models/', label: 'Model Lab', hint: 'Experimental disease models' },
+  { href: '/research/', label: 'Research', hint: 'Programmes and publications' },
   { href: '/briefings/', label: 'Briefings', hint: 'Analysis and field notes' },
   { href: '/software/', label: 'Software', hint: 'Tools we build' },
   { href: '/task-force/', label: 'Task Force', hint: 'People and working groups' },

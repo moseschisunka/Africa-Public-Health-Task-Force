@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
+import FilterScript from '../../components/FilterScript.astro';
 import { getCollection } from 'astro:content';
 import { fmtDate } from '../../lib/format';
 import { u } from '../../lib/paths';
@@ -8,17 +9,28 @@ const posts = (await getCollection('briefings', (p) => !p.data.draft)).sort((a, 
 const people = await getCollection('people');
 const names = (ids: string[]) => ids.map((id) => people.find((p) => p.id === id)?.data.name ?? id).join(', ');
 const types = [...new Set(posts.map((p) => p.data.type))];
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+const authors = people.filter((x) => posts.some((p) => p.data.authors.includes(x.id)));
 ---
 <Base title="Briefings" description="Situation analyses, methods notes, policy briefs and field notes from the Africa Public Health Task Force.">
   <PageHero eyebrow="Briefings" title="Analysis you can act on" lede="Situation analyses, methods notes, policy briefs and field notes. Written by practitioners, reviewed by colleagues from another discipline, corrected in public." crumbs={[{ href: '/briefings/', label: 'Briefings' }]}>
-    <div class="tags mt2">{types.map((t) => <span class="tag">{t}</span>)}<a class="tag brand" href={u('/rss.xml')}>RSS feed</a></div>
+    <div class="tags mt2"><a class="tag brand" href={u('/rss.xml')}>RSS feed</a><a class="tag" href={u('/notes/')}>Member notes</a><a class="tag" href={u('/research/#register')}>Publications register</a></div>
   </PageHero>
   <section class="section tight">
-    <div class="wrap">
+    <div class="wrap" data-filter>
+      <div class="filterbar">
+        <label class="fgroup wide"><span class="flabel">Search</span><input type="search" data-f-search placeholder="Title, topic or author" /></label>
+        <div class="fgroup grow"><span class="flabel">Type</span>
+          <div class="seg" data-f-key="type"><button type="button" data-value="">All <small>{posts.length}</small></button>{types.map((t) => <button type="button" data-value={t}>{t} <small>{posts.filter((p) => p.data.type === t).length}</small></button>)}</div>
+        </div>
+        {tags.length > 0 && <label class="fgroup"><span class="flabel">Topic</span><select data-f-key="tag"><option value="">Any topic</option>{tags.map((t) => <option value={t}>{t}</option>)}</select></label>}
+        <label class="fgroup"><span class="flabel">Author</span><select data-f-key="author"><option value="">Anyone</option>{authors.map((a) => <option value={a.id}>{a.data.name}</option>)}</select></label>
+        <div class="fmeta"><span data-f-count></span><button type="button" data-f-reset hidden>Clear filters</button></div>
+      </div>
       <div class="rows">
         {posts.map((p) => (
-          <article class="row">
-            <div class="meta">{fmtDate(p.data.date)}<br />{p.data.type}</div>
+          <article class="row" data-f-item data-type={p.data.type} data-tag={p.data.tags.join('|')} data-author={p.data.authors.join('|')} data-text={`${p.data.title} ${p.data.summary} ${p.data.tags.join(' ')} ${names(p.data.authors)}`}>
+            <div class="meta">Published {fmtDate(p.data.date)}{p.data.updated && <><br />Updated {fmtDate(p.data.updated)}</>}<br />{p.data.type}</div>
             <div>
               <h3><a href={u(`/briefings/${p.id}/`)}>{p.data.title}</a></h3>
               <p>{p.data.summary}</p>
@@ -27,6 +39,8 @@ const types = [...new Set(posts.map((p) => p.data.type))];
           </article>
         ))}
       </div>
+      <p class="empty mt1" data-f-empty hidden>No briefing matches these filters.</p>
     </div>
   </section>
+  <FilterScript />
 </Base>

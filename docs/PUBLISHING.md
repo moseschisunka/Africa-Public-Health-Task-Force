@@ -47,3 +47,11 @@ New models start as **Experimental** and move to **Reviewed** after two members 
 ## Corrections
 
 Fix the page, add a dated note saying what changed, and commit. The repository history is our public corrections log.
+
+## Members, publications and dates
+
+- Members edit only their own profile, projects, publications and notes at `/members/`. See [MEMBERS.md](MEMBERS.md).
+- Publications (papers, preprints, theses, posters, talks) go in the Publications collection and appear on `/research/` and on each listed member's profile.
+- Research programmes are edited by admins in the Research programmes collection. Update the "Last updated" date whenever the text changes.
+- Every chart and table prints the years its data cover, when the source last changed it and when the site retrieved it. These come from the data itself; nothing needs to be typed. `/library/#open-data` lists the status of every dataset.
+- To add an indicator, add one line to `INDICATORS` in `scripts/fetch-data.mjs` and list its key under a topic in `src/lib/topics.ts`.

@@ -1,0 +1,124 @@
+/**
+ * One small filter engine for every list and table on the site.
+ *
+ *   <div data-filter>
+ *     <input data-f-search>                      free-text search
+ *     <div data-f-key="region">                  chip group: <button data-value="West">
+ *     <select data-f-key="disease">              or a select
+ *     <span data-f-count></span>                 "12 of 54"
+ *     <button data-f-reset>
+ *     <tr data-f-item data-region="West" data-disease="Cholera|Measles" data-text="…">
+ *     <p data-f-empty hidden>
+ *     <th data-sort="num">                       click to sort a table column
+ *   </div>
+ *
+ * The chosen filters are kept in the address bar, so a filtered view can be shared.
+ */
+const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+function setup(root: HTMLElement) {
+  const items = [...root.querySelectorAll<HTMLElement>('[data-f-item]')];
+  const search = root.querySelector<HTMLInputElement>('[data-f-search]');
+  const groups = [...root.querySelectorAll<HTMLElement>('[data-f-key]')];
+  const count = root.querySelector<HTMLElement>('[data-f-count]');
+  const empty = root.querySelector<HTMLElement>('[data-f-empty]');
+  const reset = root.querySelector<HTMLElement>('[data-f-reset]');
+  const prefix = root.dataset.filter ? `${root.dataset.filter}-` : '';
+  const text = new Map(items.map((el) => [el, norm(el.dataset.text ?? el.textContent ?? '')]));
+  const state: Record<string, string> = {};
+  const params = new URLSearchParams(location.search);
+
+  const paintGroup = (g: HTMLElement) => {
+    const key = g.dataset.fKey!;
+    if (g instanceof HTMLSelectElement) g.value = state[key] ?? '';
+    else g.querySelectorAll<HTMLElement>('[data-value]').forEach((b) => b.setAttribute('aria-pressed', String((state[key] ?? '') === b.dataset.value)));
+  };
+
+  const apply = (sync = true) => {
+    const tokens = norm(search?.value ?? '').split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const el of items) {
+      const t = text.get(el)!;
+      let ok = tokens.every((tok) => t.includes(tok));
+      for (const [key, want] of Object.entries(state)) {
+        if (!ok || !want) continue;
+        ok = (el.dataset[key] ?? '').split('|').includes(want);
+      }
+      el.hidden = !ok;
+      if (ok) shown++;
+    }
+    if (count) count.textContent = shown === items.length ? `${items.length} shown` : `${shown} of ${items.length} shown`;
+    if (empty) empty.hidden = shown > 0;
+    const active = tokens.length > 0 || Object.values(state).some(Boolean);
+    if (reset) reset.hidden = !active;
+    // Hide group headings (and whole sections) that have no visible item left.
+    root.querySelectorAll<HTMLElement>('[data-f-section]').forEach((sec) => (sec.hidden = !sec.querySelector('[data-f-item]:not([hidden])')));
+    if (!sync) return;
+    const q = new URLSearchParams(location.search);
+    for (const g of groups) q.delete(prefix + g.dataset.fKey!);
+    q.delete(`${prefix}q`);
+    for (const [k, v] of Object.entries(state)) if (v) q.set(prefix + k, v);
+    if (search?.value) q.set(`${prefix}q`, search.value);
+    history.replaceState(null, '', `${location.pathname}${q.size ? `?${q}` : ''}${location.hash}`);
+  };
+
+  for (const g of groups) {
+    const key = g.dataset.fKey!;
+    state[key] = params.get(prefix + key) ?? '';
+    paintGroup(g);
+    if (g instanceof HTMLSelectElement) g.addEventListener('change', () => ((state[key] = g.value), apply()));
+    else
+      g.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLElement>('[data-value]');
+        if (!b) return;
+        state[key] = b.dataset.value!;
+        paintGroup(g);
+        apply();
+      });
+  }
+  if (search) {
+    search.value = params.get(`${prefix}q`) ?? '';
+    search.addEventListener('input', () => apply());
+  }
+  reset?.addEventListener('click', () => {
+    for (const g of groups) ((state[g.dataset.fKey!] = ''), paintGroup(g));
+    if (search) search.value = '';
+    apply();
+  });
+
+  // Sortable table columns.
+  root.querySelectorAll<HTMLTableCellElement>('th[data-sort]').forEach((th) => {
+    th.tabIndex = 0;
+    th.setAttribute('role', 'button');
+    const run = () => {
+      const table = th.closest('table')!;
+      const idx = [...th.parentElement!.children].indexOf(th);
+      const dir = th.getAttribute('aria-sort') === 'descending' ? 'ascending' : th.getAttribute('aria-sort') === 'ascending' ? 'descending' : th.dataset.sort === 'num' ? 'descending' : 'ascending';
+      table.querySelectorAll('th[aria-sort]').forEach((o) => o.removeAttribute('aria-sort'));
+      th.setAttribute('aria-sort', dir);
+      const val = (tr: HTMLTableRowElement) => {
+        const td = tr.children[idx] as HTMLElement;
+        const raw = td?.dataset.v ?? td?.textContent ?? '';
+        if (th.dataset.sort !== 'num') return raw.trim().toLowerCase();
+        const n = parseFloat(raw.replace(/,/g, ''));
+        return Number.isNaN(n) ? null : n;
+      };
+      for (const body of table.tBodies) {
+        const rows = [...body.rows];
+        rows.sort((a, b) => {
+          const x = val(a), y = val(b);
+          if (x == null) return 1;
+          if (y == null) return -1;
+          return (x < y ? -1 : x > y ? 1 : 0) * (dir === 'ascending' ? 1 : -1);
+        });
+        body.append(...rows);
+      }
+    };
+    th.addEventListener('click', run);
+    th.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), run()));
+  });
+
+  apply(false);
+}
+
+document.querySelectorAll<HTMLElement>('[data-filter]').forEach(setup);

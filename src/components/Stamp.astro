@@ -1,18 +1,41 @@
 ---
 import { fmtDate } from '../lib/format';
 import { u } from '../lib/paths';
+import { indicators, indicatorsFetchedAt, span } from '../lib/data';
+/**
+ * The provenance line under every chart and table: where the numbers came from,
+ * which years they cover, when the source last changed them and when we fetched them.
+ * Pass `indicator` to fill everything in from the catalogue.
+ */
 interface Props {
-  source: string;
+  indicator?: string;
+  source?: string;
   sourceUrl?: string;
-  fetchedAt: string;
+  fetchedAt?: string;
+  /** Date the source last changed the data. */
+  updated?: string;
+  /** Period the data cover, for example "2000 to 2024". */
+  period?: string;
   note?: string;
   download?: string;
 }
-const { source, sourceUrl, fetchedAt, note, download } = Astro.props;
+const ind = Astro.props.indicator ? indicators[Astro.props.indicator] : undefined;
+const yrs = ind ? span(ind.key) : undefined;
+const {
+  source = ind?.source ?? '',
+  sourceUrl = ind?.sourceUrl,
+  fetchedAt = indicatorsFetchedAt,
+  updated = ind?.sourceUpdated,
+  period = yrs ? (yrs[0] === yrs[1] ? String(yrs[0]) : `${yrs[0]} to ${yrs[1]}`) : undefined,
+  note = ind ? (ind.kind === 'estimate' ? 'Modelled estimate' : 'Reported by countries') : undefined,
+  download = ind ? `/data/${ind.key}.csv` : undefined,
+} = Astro.props;
 ---
 <p class="stamp">
   <span><b>Source</b> {sourceUrl ? <a href={sourceUrl} rel="noopener">{source}</a> : source}</span>
-  <span><b>Retrieved</b> {fmtDate(fetchedAt)}</span>
+  {period && <span><b>Data cover</b> {period}</span>}
+  {updated && <span><b>Source updated</b> <time datetime={updated}>{fmtDate(updated)}</time></span>}
+  <span><b>Retrieved</b> <time datetime={fetchedAt}>{fmtDate(fetchedAt)}</time></span>
   {note && <span>{note}</span>}
   {download && <span><a href={u(download)}>Download data (CSV)</a></span>}
 </p>

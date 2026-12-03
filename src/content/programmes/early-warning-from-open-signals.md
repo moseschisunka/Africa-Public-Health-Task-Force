@@ -1,0 +1,17 @@
+---
+title: "Early warning from open signals"
+question: "How early, and how reliably, can outbreaks in African countries be detected from openly published signals alone?"
+group: surveillance
+stage: Active
+lead: moses-chisunka
+started: 2026-12-01
+updated: 2026-12-03
+order: 1
+links:
+  - { label: "Outbreak signals board", href: "/watch/signals/" }
+  - { label: "Methods note: how the signals board works", href: "/briefings/how-the-signals-board-works/" }
+  - { label: "Model: outbreak detection sandbox", href: "/models/outbreak-detection-sandbox/" }
+---
+We read WHO Disease Outbreak News automatically and group notices into events. The next steps are to measure how long formal notices lag the first public report of an event, and to test whether adding other open sources shortens that delay without flooding the board with false alarms.
+
+**Looking for:** field epidemiologists who have worked in event-based surveillance, and data engineers.

@@ -26,17 +26,73 @@ const ISO = new Set(countries.map((c) => c.iso3));
 
 const GHO = 'https://ghoapi.azureedge.net/api';
 
-/** Indicators shown on the site. `dim1` pins a disaggregation to its total. */
+/**
+ * The indicator catalogue. One line per indicator:
+ *   key    our stable name (used in URLs and CSV file names)
+ *   code   WHO Global Health Observatory indicator code
+ *   group  where it appears in the explorer
+ *   dir    'worse' = higher is worse (warm colours), 'better' = higher is better (green)
+ *   kind   'estimate' (modelled by WHO and partners) or 'reported' (notified by countries)
+ *   sex    true when WHO publishes female / male / both
+ *   pin    fixes other disaggregations to their total
+ *   maxYear drops projections beyond this year
+ */
+const I = (key, code, label, unit, group, dir, kind, decimals = 0, extra = {}) => ({ key, code, label, unit, group, dir, kind, decimals, ...extra });
+const SEX = { sex: true };
 export const INDICATORS = [
-  { key: 'malaria_incidence', code: 'MALARIA_EST_INCIDENCE', label: 'Malaria incidence', unit: 'cases per 1,000 population at risk', kind: 'estimate', decimals: 0 },
-  { key: 'malaria_deaths', code: 'MALARIA_EST_DEATHS', label: 'Malaria deaths', unit: 'estimated deaths', kind: 'estimate', decimals: 0 },
-  { key: 'measles_cases', code: 'WHS3_62', label: 'Measles cases', unit: 'reported cases', kind: 'reported', decimals: 0 },
-  { key: 'mcv1', code: 'WHS8_110', label: 'Measles vaccine coverage (first dose)', unit: '% of one-year-olds', kind: 'estimate', decimals: 0 },
-  { key: 'tb_incidence', code: 'MDG_0000000020', label: 'Tuberculosis incidence', unit: 'cases per 100,000 population', kind: 'estimate', decimals: 0 },
-  { key: 'uhc_index', code: 'UHC_INDEX_REPORTED', label: 'Universal health coverage index', unit: 'index, 0 to 100', kind: 'estimate', decimals: 0 },
-  { key: 'doctors', code: 'HWF_0001', label: 'Medical doctors', unit: 'per 10,000 population', kind: 'reported', decimals: 1 },
-  { key: 'water_basic', code: 'WSH_WATER_BASIC', label: 'Basic drinking water', unit: '% of population', kind: 'estimate', decimals: 0, dim1: 'RESIDENCEAREATYPE_TOTL' },
-  { key: 'sanitation_basic', code: 'WSH_SANITATION_BASIC', label: 'Basic sanitation', unit: '% of population', kind: 'estimate', decimals: 0, dim1: 'RESIDENCEAREATYPE_TOTL' },
+  // --- Infectious diseases
+  I('malaria_incidence', 'MALARIA_EST_INCIDENCE', 'Malaria incidence', 'cases per 1,000 population at risk', 'Infectious diseases', 'worse', 'estimate'),
+  I('malaria_deaths', 'MALARIA_EST_DEATHS', 'Malaria deaths', 'estimated deaths', 'Infectious diseases', 'worse', 'estimate'),
+  I('tb_incidence', 'MDG_0000000020', 'Tuberculosis incidence', 'cases per 100,000 population', 'Infectious diseases', 'worse', 'estimate'),
+  I('tb_deaths', 'MDG_0000000017', 'Tuberculosis deaths (HIV-negative)', 'deaths per 100,000 population', 'Infectious diseases', 'worse', 'estimate', 1),
+  I('tb_treatment', 'TB_1', 'Tuberculosis treatment coverage', '% of estimated cases', 'Infectious diseases', 'better', 'estimate'),
+  I('hiv_incidence', 'SDGHIV', 'New HIV infections', 'per 1,000 uninfected population', 'Infectious diseases', 'worse', 'estimate', 2, SEX),
+  I('hiv_prevalence', 'MDG_0000000029', 'HIV prevalence, ages 15 to 49', '% of adults', 'Infectious diseases', 'worse', 'estimate', 1),
+  I('hiv_deaths', 'HIV_0000000006', 'HIV-related deaths', 'estimated deaths', 'Infectious diseases', 'worse', 'estimate'),
+  I('art_coverage', 'HIV_ARTCOVERAGE', 'Antiretroviral therapy coverage', '% of people living with HIV', 'Infectious diseases', 'better', 'estimate'),
+  I('hepb_under5', 'SDGHEPHBSAGPRV', 'Hepatitis B in children under 5', '% with surface antigen', 'Infectious diseases', 'worse', 'estimate', 2),
+  I('ntd_interventions', 'SDGNTDTREATMENT', 'People needing treatment for neglected tropical diseases', 'people', 'Infectious diseases', 'worse', 'reported'),
+  I('leprosy_cases', 'WHS3_45', 'Leprosy, new cases', 'reported cases', 'Infectious diseases', 'worse', 'reported'),
+  I('sleeping_sickness', 'NTD_4', 'Sleeping sickness (gambiense), new cases', 'reported cases', 'Infectious diseases', 'worse', 'reported'),
+  I('wash_mortality', 'SDGWSHBOD', 'Deaths from unsafe water, sanitation and hygiene', 'deaths per 100,000 population', 'Infectious diseases', 'worse', 'estimate', 1, SEX),
+  // --- Vaccine-preventable diseases
+  I('measles_cases', 'WHS3_62', 'Measles cases', 'reported cases', 'Vaccine-preventable diseases', 'worse', 'reported'),
+  I('mcv1', 'WHS8_110', 'Measles vaccine coverage (first dose)', '% of one-year-olds', 'Vaccine-preventable diseases', 'better', 'estimate'),
+  I('dtp3', 'WHS4_100', 'DTP3 vaccine coverage', '% of one-year-olds', 'Vaccine-preventable diseases', 'better', 'estimate'),
+  I('hepb3', 'WHS4_117', 'Hepatitis B vaccine coverage (third dose)', '% of one-year-olds', 'Vaccine-preventable diseases', 'better', 'estimate'),
+  I('diphtheria_cases', 'WHS3_41', 'Diphtheria cases', 'reported cases', 'Vaccine-preventable diseases', 'worse', 'reported'),
+  I('yellow_fever_cases', 'WHS3_50', 'Yellow fever cases', 'reported cases', 'Vaccine-preventable diseases', 'worse', 'reported'),
+  I('rubella_cases', 'WHS3_57', 'Rubella cases', 'reported cases', 'Vaccine-preventable diseases', 'worse', 'reported'),
+  I('neonatal_tetanus_cases', 'WHS3_56', 'Neonatal tetanus cases', 'reported cases', 'Vaccine-preventable diseases', 'worse', 'reported'),
+  // --- Chronic diseases
+  I('ncd_premature', 'NCDMORT3070', 'Premature death from chronic disease', '% chance of dying between 30 and 70 from heart disease, cancer, diabetes or lung disease', 'Chronic diseases', 'worse', 'estimate', 1, { ...SEX, pin: { Dim2: 'AGEGROUP_YEARS30-69' } }),
+  I('diabetes', 'NCD_DIABETES_PREVALENCE_AGESTD', 'Diabetes prevalence', '% of adults, age-standardised', 'Chronic diseases', 'worse', 'estimate', 1, { ...SEX, pin: { Dim2: 'AGEGROUP_YEARS18-PLUS' } }),
+  I('hypertension', 'NCD_HYP_PREVALENCE_A', 'Hypertension prevalence', '% of adults aged 30 to 79, age-standardised', 'Chronic diseases', 'worse', 'estimate', 1, SEX),
+  I('hypertension_diagnosed', 'NCD_HYP_DIAGNOSIS_A', 'Hypertension: diagnosed', '% of adults with hypertension', 'Chronic diseases', 'better', 'estimate', 1, SEX),
+  I('hypertension_controlled', 'NCD_HYP_CONTROL_A', 'Hypertension: under control', '% of adults with hypertension', 'Chronic diseases', 'better', 'estimate', 1, SEX),
+  I('suicide', 'SDGSUICIDE', 'Suicide rate', 'deaths per 100,000 population', 'Chronic diseases', 'worse', 'estimate', 1, { ...SEX, pin: { Dim2: 'AGEGROUP_YEARSALL' } }),
+  // --- Risk factors and environment
+  I('obesity', 'NCD_BMI_30A', 'Obesity', '% of adults, age-standardised', 'Risk factors and environment', 'worse', 'estimate', 1, { ...SEX, pin: { Dim2: 'AGEGROUP_YEARS18-PLUS' } }),
+  I('tobacco', 'M_Est_tob_curr_std', 'Tobacco use', '% of people aged 15 and over, age-standardised', 'Risk factors and environment', 'worse', 'estimate', 1, { ...SEX, maxYear: 2022 }),
+  I('alcohol', 'SA_0000001688', 'Alcohol consumption', 'litres of pure alcohol per adult per year', 'Risk factors and environment', 'worse', 'estimate', 1, { pin: { Dim1: 'SEX_BTSX' } }),
+  I('air_pollution_deaths', 'SDGAIRBODA', 'Deaths from air pollution', 'deaths per 100,000 population, age-standardised', 'Risk factors and environment', 'worse', 'estimate', 0, { pin: { Dim1: 'SEX_BTSX', Dim2: 'GHECAUSE_GHE000000' } }),
+  I('road_deaths', 'RS_198', 'Road traffic deaths', 'deaths per 100,000 population', 'Risk factors and environment', 'worse', 'estimate', 1, SEX),
+  I('water_basic', 'WSH_WATER_BASIC', 'Basic drinking water', '% of population', 'Risk factors and environment', 'better', 'estimate', 0, { pin: { Dim1: 'RESIDENCEAREATYPE_TOTL' } }),
+  I('sanitation_basic', 'WSH_SANITATION_BASIC', 'Basic sanitation', '% of population', 'Risk factors and environment', 'better', 'estimate', 0, { pin: { Dim1: 'RESIDENCEAREATYPE_TOTL' } }),
+  // --- Mothers, children and nutrition
+  I('maternal_mortality', 'MDG_0000000026', 'Maternal mortality', 'deaths per 100,000 live births', 'Mothers, children and nutrition', 'worse', 'estimate'),
+  I('under5_mortality', 'MDG_0000000007', 'Under-five mortality', 'deaths per 1,000 live births', 'Mothers, children and nutrition', 'worse', 'estimate', 0, { pin: { Dim1: 'SEX_BTSX', Dim3: 'WEALTHQUINTILE_TOTL' } }),
+  I('neonatal_mortality', 'WHOSIS_000003', 'Neonatal mortality', 'deaths per 1,000 live births', 'Mothers, children and nutrition', 'worse', 'estimate', 0, { pin: { Dim1: 'SEX_BTSX' } }),
+  I('stunting', 'NUTSTUNTINGPREV', 'Stunting in children under 5', '% of children', 'Mothers, children and nutrition', 'worse', 'estimate', 1, SEX),
+  I('anaemia_women', 'NUTRITION_ANAEMIA_REPRODUCTIVEAGE_PREV', 'Anaemia in women aged 15 to 49', '% of women', 'Mothers, children and nutrition', 'worse', 'estimate', 1, { pin: { Dim2: 'PREGNANCYSTATUS_TOTAL' } }),
+  // --- Life expectancy and health systems
+  I('life_expectancy', 'WHOSIS_000001', 'Life expectancy at birth', 'years', 'Life expectancy and health systems', 'better', 'estimate', 1, SEX),
+  I('healthy_life_expectancy', 'WHOSIS_000002', 'Healthy life expectancy at birth', 'years', 'Life expectancy and health systems', 'better', 'estimate', 1, SEX),
+  I('uhc_index', 'UHC_INDEX_REPORTED', 'Universal health coverage index', 'index, 0 to 100', 'Life expectancy and health systems', 'better', 'estimate'),
+  I('doctors', 'HWF_0001', 'Medical doctors', 'per 10,000 population', 'Life expectancy and health systems', 'better', 'reported', 1),
+  I('nurses', 'HWF_0006', 'Nurses and midwives', 'per 10,000 population', 'Life expectancy and health systems', 'better', 'reported', 1),
+  I('health_spending', 'GHED_CHEGDP_SHA2011', 'Health spending', '% of GDP', 'Life expectancy and health systems', 'better', 'estimate', 1),
+  I('out_of_pocket', 'GHED_OOPSCHE_SHA2011', 'Out-of-pocket health spending', '% of health spending', 'Life expectancy and health systems', 'worse', 'estimate'),
 ];
 
 const IHR_CAPACITIES = {
@@ -86,29 +142,59 @@ async function gho(code, filter) {
 
 const round = (v, d = 2) => Math.round(v * 10 ** d) / 10 ** d;
 
+const SEXES = { SEX_BTSX: 'B', SEX_FMLE: 'F', SEX_MLE: 'M' };
+
+async function fetchIndicator(ind) {
+  let filter = `SpatialDimType eq 'COUNTRY' and TimeDim ge 2000`;
+  for (const [dim, value] of Object.entries(ind.pin ?? {})) filter += ` and ${dim} eq '${value}'`;
+  const rows = await gho(ind.code, filter);
+  const out = { B: {}, F: {}, M: {} };
+  let sourceUpdated = '';
+  for (const r of rows) {
+    if (!ISO.has(r.SpatialDim) || r.NumericValue == null) continue;
+    if (ind.maxYear && r.TimeDim > ind.maxYear) continue;
+    const s = ind.sex ? SEXES[r.Dim1] : 'B';
+    if (!s) continue;
+    (out[s][r.SpatialDim] ??= new Map()).set(r.TimeDim, round(r.NumericValue, 2));
+    // WHO stamps each value with the date it last changed; keep the newest as "source last updated".
+    const changed = r.Date ? new Date(r.Date).toISOString().slice(0, 10) : '';
+    if (changed > sourceUpdated) sourceUpdated = changed;
+  }
+  const tidy = (m) => Object.fromEntries(Object.entries(m).map(([iso, ys]) => [iso, [...ys.entries()].sort((a, b) => a[0] - b[0])]));
+  const series = tidy(out.B);
+  if (Object.keys(series).length < 10) throw new Error(`${ind.code}: only ${Object.keys(series).length} countries returned`);
+  const { pin, maxYear, ...meta } = ind;
+  const result = { ...meta, sex: Boolean(ind.sex), sourceUpdated, source: 'WHO Global Health Observatory', sourceUrl: 'https://www.who.int/data/gho/data/indicators', api: `${GHO}/${ind.code}`, series };
+  if (ind.sex) result.bySex = { F: tidy(out.F), M: tidy(out.M) };
+  return result;
+}
+
 async function fetchIndicators() {
   const out = {};
-  for (const ind of INDICATORS) {
-    let filter = `SpatialDimType eq 'COUNTRY' and TimeDim ge 2000`;
-    if (ind.dim1) filter += ` and Dim1 eq '${ind.dim1}'`;
-    const rows = await gho(ind.code, filter);
-    const series = {};
-    for (const r of rows) {
-      if (!ISO.has(r.SpatialDim) || r.NumericValue == null) continue;
-      (series[r.SpatialDim] ??= []).push([r.TimeDim, round(r.NumericValue, 2)]);
-    }
-    for (const iso of Object.keys(series)) series[iso].sort((a, b) => a[0] - b[0]);
-    if (Object.keys(series).length < 10) throw new Error(`${ind.code}: only ${Object.keys(series).length} countries returned`);
-    out[ind.key] = {
-      ...ind,
-      source: 'WHO Global Health Observatory',
-      sourceUrl: `https://www.who.int/data/gho/data/indicators`,
-      api: `${GHO}/${ind.code}`,
-      series,
-    };
-    console.log(`  ${ind.key}: ${Object.keys(series).length} countries`);
+  const queue = [...INDICATORS];
+  const failed = [];
+  // A few requests at a time: quick, without leaning on the WHO service.
+  await Promise.all(
+    Array.from({ length: 5 }, async () => {
+      for (let ind; (ind = queue.shift()); ) {
+        try {
+          out[ind.key] = await fetchIndicator(ind);
+          console.log(`  ${ind.key}: ${Object.keys(out[ind.key].series).length} countries`);
+        } catch (err) {
+          failed.push(ind.key);
+          console.error(`  ✗ ${ind.key}: ${err.message}`);
+        }
+      }
+    }),
+  );
+  // If some indicators failed, carry their previous snapshot forward instead of dropping them.
+  if (failed.length) {
+    const prev = JSON.parse(await readFile(path.join(outDir, 'indicators.json'), 'utf8').catch(() => '{"indicators":{}}')).indicators;
+    for (const key of failed) if (prev[key]) out[key] = prev[key];
+    if (failed.length > INDICATORS.length / 2) throw new Error(`${failed.length} indicators failed`);
   }
-  return { indicators: out };
+  // Keep the catalogue order.
+  return { indicators: Object.fromEntries(INDICATORS.filter((i) => out[i.key]).map((i) => [i.key, out[i.key]])) };
 }
 
 async function fetchIhr() {

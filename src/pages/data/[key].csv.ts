@@ -17,8 +17,10 @@ export const GET: APIRoute = ({ params }) => {
     for (const [iso, c] of Object.entries(ihr.countries)) for (const [y, v] of c.total) lines.push([iso, q(byIso.get(iso)?.name), y, v].join(','));
   } else {
     const ind = indicators[key];
-    lines.push(`iso3,country,year,value,indicator,unit,who_gho_code`);
-    for (const [iso, s] of Object.entries(ind.series)) for (const [y, v] of s) lines.push([iso, q(byIso.get(iso)?.name), y, v, q(ind.label), q(ind.unit), ind.code].join(','));
+    const sexes: [string, Record<string, [number, number][]>][] = [['both', ind.series]];
+    if (ind.bySex) sexes.push(['female', ind.bySex.F], ['male', ind.bySex.M]);
+    lines.push(`iso3,country,year,sex,value,indicator,unit,who_gho_code`);
+    for (const [sex, series] of sexes) for (const [iso, s] of Object.entries(series)) for (const [y, v] of s) lines.push([iso, q(byIso.get(iso)?.name), y, sex, v, q(ind.label), q(ind.unit), ind.code].join(','));
   }
   return new Response(lines.join('\n') + '\n', { headers: { 'content-type': 'text/csv; charset=utf-8' } });
 };

@@ -1,10 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
+import FilterScript from '../../components/FilterScript.astro';
 import { getCollection, render } from 'astro:content';
 import { groups, site } from '../../site';
 import { u } from '../../lib/paths';
-const people = await Promise.all((await getCollection('people')).sort((a, b) => a.data.order - b.data.order).map(async (p) => ({ p, Content: (await render(p)).Content })));
+const people = (await getCollection('people')).sort((a, b) => a.data.order - b.data.order).map((p) => ({ p }));
 const seats = (await getCollection('seats', (s) => s.data.open)).sort((a, b) => a.data.order - b.data.order);
 const initials = (n: string) => n.split(' ').map((w) => w[0]).slice(0, 2).join('');
 ---
@@ -49,11 +50,18 @@ const initials = (n: string) => n.split(' ').map((w) => w[0]).slice(0, 2).join('
   </section>
 
   <section class="section" id="people">
-    <div class="wrap">
-      <div class="section-head"><div><p class="eyebrow">People</p><h2>Members</h2><p>The task force is at its founding stage. This list will grow as seats are filled.</p></div></div>
+    <div class="wrap" data-filter="m">
+      <div class="section-head"><div><p class="eyebrow">People</p><h2>Member directory</h2><p>Each member keeps their own profile: what they do, what they have built and published, and what they are open to. The task force is at its founding stage, so this list will grow as seats are filled.</p></div><a class="btn ghost" href={u('/members/')}>Member sign-in</a></div>
+      <div class="filterbar">
+        <label class="fgroup wide"><span class="flabel">Search</span><input type="search" data-f-search placeholder="Name, skill, disease or country" /></label>
+        <div class="fgroup grow"><span class="flabel">Working group</span>
+          <div class="seg" data-f-key="group"><button type="button" data-value="">All</button>{groups.map((g) => <button type="button" data-value={g.id}>{g.short} <small>{people.filter(({ p }) => p.data.group === g.id).length}</small></button>)}</div>
+        </div>
+        <div class="fmeta"><span data-f-count></span><button type="button" data-f-reset hidden>Clear filters</button></div>
+      </div>
       <div class="grid g2">
-        {people.map(({ p, Content }) => (
-          <article class="card" id={p.id}>
+        {people.map(({ p }) => (
+          <a class="card member-card" href={u(`/task-force/${p.id}/`)} id={p.id} data-f-item data-group={p.data.group} data-text={`${p.data.name} ${p.data.role} ${p.data.discipline} ${p.data.country ?? ''} ${p.data.skills.join(' ')} ${p.data.interests.join(' ')} ${p.data.headline ?? ''}`}>
             <div class="person">
               {p.data.photo ? <img class="avatar" src={u(p.data.photo)} alt={`Portrait of ${p.data.name}`} loading="lazy" /> : <div class="avatar" aria-hidden="true">{initials(p.data.name)}</div>}
               <div>
@@ -61,21 +69,28 @@ const initials = (n: string) => n.split(' ').map((w) => w[0]).slice(0, 2).join('
                 <p class="role">{p.data.role} · {p.data.discipline}{p.data.country && ` · ${p.data.country}`}</p>
               </div>
             </div>
-            {p.data.credentials && <p class="small">{p.data.credentials}</p>}
-            <div class="small muted stack"><Content /></div>
-            <div class="foot"><span class="tags"><span class="tag">{groups.find((g) => g.id === p.data.group)?.short}</span>{p.data.founder && <span class="tag brand">Founder</span>}</span><span>{p.data.links.map((l) => <a href={l.url} rel="noopener">{l.label}</a>)}</span></div>
-          </article>
+            {p.data.headline && <p>{p.data.headline}</p>}
+            {p.data.interests.length > 0 && <div class="tags">{p.data.interests.slice(0, 5).map((t) => <span class="tag">{t}</span>)}</div>}
+            <div class="foot"><span class="tags"><span class="tag">{groups.find((g) => g.id === p.data.group)?.short}</span>{p.data.founder && <span class="tag brand">Founder</span>}</span><span>View profile →</span></div>
+          </a>
         ))}
       </div>
+      <p class="empty mt1" data-f-empty hidden>No member matches. <a href={u('/join/')}>Perhaps it should be you.</a></p>
     </div>
   </section>
 
   <section class="section" id="open-seats">
-    <div class="wrap">
+    <div class="wrap" data-filter="s">
       <div class="section-head"><div><p class="eyebrow"><span class="dot alert"></span>Recruiting</p><h2>Open seats</h2><p>The founding team is being assembled now. If one of these is you, we would like to hear from you.</p></div><a class="btn" href={u('/join/')}>How to join</a></div>
+      <div class="filterbar">
+        <div class="fgroup grow"><span class="flabel">Working group</span>
+          <div class="seg" data-f-key="group"><button type="button" data-value="">All <small>{seats.length}</small></button>{groups.map((g) => <button type="button" data-value={g.id}>{g.short} <small>{seats.filter((s) => s.data.group === g.id).length}</small></button>)}</div>
+        </div>
+        <div class="fmeta"><span data-f-count></span></div>
+      </div>
       <div class="grid g3">
         {seats.map((s) => (
-          <a class="card dashed" href={u(`/join/?seat=${encodeURIComponent(s.data.title)}`)}>
+          <a class="card dashed" data-f-item data-group={s.data.group} href={u(`/join/?seat=${encodeURIComponent(s.data.title)}`)}>
             <span class="kicker">{groups.find((g) => g.id === s.data.group)?.short}</span>
             <h3>{s.data.title}</h3>
             <p>{s.body}</p>
@@ -85,4 +100,5 @@ const initials = (n: string) => n.split(' ').map((w) => w[0]).slice(0, 2).join('
       </div>
     </div>
   </section>
+  <FilterScript />
 </Base>

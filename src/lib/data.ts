@@ -24,8 +24,16 @@ export interface Indicator {
   code: string;
   label: string;
   unit: string;
+  /** Catalogue group, see `families`. */
+  group: string;
+  /** 'worse' = higher is worse; 'better' = higher is better. */
+  dir: 'worse' | 'better';
   kind: 'estimate' | 'reported';
   decimals: number;
+  sex: boolean;
+  bySex?: { F: Record<string, [number, number][]>; M: Record<string, [number, number][]> };
+  /** Date WHO last changed any value in this indicator (YYYY-MM-DD). */
+  sourceUpdated?: string;
   source: string;
   sourceUrl: string;
   api: string;
@@ -33,6 +41,59 @@ export interface Indicator {
 }
 export const indicators = indicatorsRaw.indicators as unknown as Record<string, Indicator>;
 export const indicatorsFetchedAt = indicatorsRaw.fetchedAt;
+export const indicatorList = Object.values(indicators);
+
+/** The six families every indicator and topic belongs to. `slot` picks its colour. */
+export const families = [
+  { id: 'Infectious diseases', short: 'Infectious', slot: 2, blurb: 'Malaria, tuberculosis, HIV, hepatitis and the neglected tropical diseases.' },
+  { id: 'Vaccine-preventable diseases', short: 'Vaccine-preventable', slot: 4, blurb: 'Measles, diphtheria, tetanus, rubella, yellow fever and the coverage that prevents them.' },
+  { id: 'Chronic diseases', short: 'Chronic', slot: 1, blurb: 'Heart disease, cancer, diabetes, lung disease, hypertension and mental health.' },
+  { id: 'Risk factors and environment', short: 'Risk factors', slot: 5, blurb: 'Obesity, tobacco, alcohol, air pollution, roads, water and sanitation.' },
+  { id: 'Mothers, children and nutrition', short: 'Mothers and children', slot: 6, blurb: 'Maternal, newborn and child survival, stunting and anaemia.' },
+  { id: 'Life expectancy and health systems', short: 'Health systems', slot: 3, blurb: 'How long people live, and the workforce, coverage and money behind their care.' },
+] as const;
+export const familyOf = (group: string) => families.find((f) => f.id === group) ?? families[0];
+
+/** Light catalogue entry (no series) for client-side pickers. */
+export const catalogue = indicatorList.map(({ key, label, unit, group, dir, kind, decimals, sex, code, sourceUpdated }) => ({ key, label, unit, group, dir, kind, decimals, sex, code, sourceUpdated }));
+
+/** First and last year an indicator covers. */
+export function span(key: string): [number, number] {
+  const ys = Object.values(indicators[key].series).flatMap((s) => [s[0][0], s.at(-1)![0]]);
+  return [Math.min(...ys), Math.max(...ys)];
+}
+
+/** Newest year that most of an indicator's countries have reported, so a half-reported year is not ranked. */
+export function fullYear(key: string): number {
+  const counts = new Map<number, number>();
+  for (const s of Object.values(indicators[key].series)) for (const [y] of s) counts.set(y, (counts.get(y) ?? 0) + 1);
+  const most = Math.max(...counts.values());
+  return Math.max(...[...counts.entries()].filter(([, n]) => n >= most * 0.8).map(([y]) => y));
+}
+
+/** Values for one exact year. */
+export function atYear(key: string, year: number): Record<string, { year: number; value: number }> {
+  const out: Record<string, { year: number; value: number }> = {};
+  for (const [iso, s] of Object.entries(indicators[key].series)) {
+    const hit = s.find(([y]) => y === year);
+    if (hit) out[iso] = { year, value: hit[1] };
+  }
+  return out;
+}
+
+/** True when a count (cases, deaths, people) rather than a rate: counts are summed, rates take the median. */
+export const isCount = (key: string) => /^(reported cases|estimated deaths|people)$/.test(indicators[key].unit);
+
+/** An SVG path for a tiny trend line. */
+export function sparkPath(points: [number, number][], w = 120, h = 30): string {
+  if (points.length < 2) return '';
+  const xs = points.map((p) => p[0]);
+  const ys = points.map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const px = (x: number) => 2 + ((x - x0) / (x1 - x0 || 1)) * (w - 4);
+  const py = (y: number) => h - 3 - ((y - y0) / (y1 - y0 || 1)) * (h - 6);
+  return points.map(([x, y], i) => `${i ? 'L' : 'M'}${px(x).toFixed(1)} ${py(y).toFixed(1)}`).join('');
+}
 
 /** Latest available value per country, within `maxAge` years of the newest year in the indicator. */
 export function latestMap(key: string, maxAge = 3): { year: number; values: Record<string, { year: number; value: number }> } {

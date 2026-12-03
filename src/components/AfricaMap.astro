@@ -20,9 +20,14 @@ interface Props {
   /** Highlight mode: paint these countries in the alert colour instead of a ramp. */
   highlight?: string[];
   highlightLabel?: string;
+  /** Pulse a marker on highlighted countries (home page situation map). */
+  pulse?: boolean;
+  /** Give the map an id so a page script can recolour it. */
+  id?: string;
+  legend?: boolean;
   label: string;
 }
-const { values = {}, ramp = 'burden', unit = '', decimals = 0, highlight, highlightLabel, label } = Astro.props;
+const { values = {}, ramp = 'burden', unit = '', decimals = 0, highlight, highlightLabel, pulse = false, id, legend = true, label } = Astro.props;
 
 const W = 560;
 const H = 600;
@@ -43,12 +48,10 @@ const islands = countries.filter((c) => !drawn.has(c.iso3));
 // Quantile breaks unless fixed ones are supplied.
 const nums = Object.values(values).map((v) => v.value).sort((a, b) => a - b);
 const q = (p: number) => nums[Math.min(nums.length - 1, Math.floor(p * nums.length))];
-const nice = (v: number) => {
-  if (v === 0) return 0;
-  const mag = 10 ** Math.max(0, Math.floor(Math.log10(Math.abs(v))) - 1);
-  return Math.round(v / mag) * mag;
-};
-const breaks = Astro.props.breaks ?? (nums.length ? [...new Set([q(0.2), q(0.4), q(0.6), q(0.8)].map(nice))] : []);
+const nice = (v: number) => Number(v.toPrecision(2));
+const breaks = Astro.props.breaks ?? (nums.length ? [...new Set([q(0.2), q(0.4), q(0.6), q(0.8)].map(nice))].filter((b) => b > nums[0]) : []);
+const dec = Math.max(decimals, breaks.some((b) => b % 1) ? (breaks.some((b) => (b * 10) % 1) ? 2 : 1) : 0);
+const centre = (c: (typeof countries)[number]) => projection([c.lon, c.lat])!;
 const bin = (v: number) => 1 + breaks.filter((b) => v >= b).length;
 const cls = (iso?: string) => {
   if (!iso) return 'q0';
@@ -61,14 +64,14 @@ const tipFor = (c: (typeof countries)[number]) => {
   return v ? `${c.name}|${fmtNum(v.value, decimals)} ${unit}|${v.year}` : `${c.name}|No recent data`;
 };
 const ranges = breaks.length
-  ? [`< ${fmtNum(breaks[0], decimals)}`, ...breaks.slice(0, -1).map((b, i) => `${fmtNum(b, decimals)} to ${fmtNum(breaks[i + 1], decimals)}`), `${fmtNum(breaks.at(-1)!, decimals)} +`]
+  ? [`< ${fmtNum(breaks[0], dec)}`, ...breaks.slice(0, -1).map((b, i) => `${fmtNum(b, dec)} to ${fmtNum(breaks[i + 1], dec)}`), `${fmtNum(breaks.at(-1)!, dec)} +`]
   : [];
 ---
-<div class={`map ${ramp}`}>
+<div class={`map ${ramp}`} id={id}>
   <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
     {shapes.map(({ f, c }) =>
       c ? (
-        <a href={u(`/watch/countries/${c.slug}/`)} aria-label={tipFor(c).replaceAll('|', ', ')} data-tip={tipFor(c)}>
+        <a href={u(`/watch/countries/${c.slug}/`)} aria-label={tipFor(c).replaceAll('|', ', ')} data-tip={tipFor(c)} data-iso={c.iso3}>
           <path d={path(f)} class={cls(c.iso3)} />
         </a>
       ) : (
@@ -78,13 +81,18 @@ const ranges = breaks.length
     {islands.map((c) => {
       const [x, y] = projection([c.lon, c.lat]);
       return (
-        <a href={u(`/watch/countries/${c.slug}/`)} aria-label={tipFor(c).replaceAll('|', ', ')} data-tip={tipFor(c)}>
+        <a href={u(`/watch/countries/${c.slug}/`)} aria-label={tipFor(c).replaceAll('|', ', ')} data-tip={tipFor(c)} data-iso={c.iso3}>
           <circle cx={x} cy={y} r="5" class={cls(c.iso3)} />
         </a>
       );
     })}
+    {pulse && highlight && countries.filter((c) => highlight.includes(c.iso3)).map((c, i) => (
+      <g class="ping" transform={`translate(${centre(c)[0].toFixed(1)} ${centre(c)[1].toFixed(1)})`} style={`--d:${(i % 5) * 0.45}s`}>
+        <circle r="4" class="ping-ring" /><circle r="3" class="ping-dot" />
+      </g>
+    ))}
   </svg>
-  {highlight ? (
+  {!legend ? null : highlight ? (
     <div class="legend">
       <span class="key"><i class="hl"></i>{highlightLabel}</span>
       <span class="key"><i class="q0"></i>No recent notice</span>

@@ -4,7 +4,10 @@ import PageHero from '../../../components/PageHero.astro';
 import LineChart from '../../../components/LineChart.astro';
 import Bars from '../../../components/Bars.astro';
 import Stamp from '../../../components/Stamp.astro';
-import { countries, indicators, indicatorsFetchedAt, latest, latestMap, seriesOf, continental, ihr, ihrLatest, outbreakEvents, rainSummary, rainfall, median, signals } from '../../../lib/data';
+import WatchNav from '../../../components/WatchNav.astro';
+import FilterScript from '../../../components/FilterScript.astro';
+import { countries, indicators, indicatorList, families, familyOf, sparkPath, indicatorsFetchedAt, latest, latestMap, seriesOf, continental, ihr, ihrLatest, outbreakEvents, rainSummary, rainfall, median, signals } from '../../../lib/data';
+import { topicFor } from '../../../lib/topics';
 import { fmtNum, fmtDate } from '../../../lib/format';
 import { u } from '../../../lib/paths';
 import type { ChartSpec } from '../../../lib/linechart';
@@ -39,16 +42,32 @@ const chart = (key: string, how: 'median' | 'sum' = 'median'): ChartSpec | null 
 const panels = [
   { key: 'malaria_incidence', how: 'median' as const },
   { key: 'tb_incidence', how: 'median' as const },
-  { key: 'measles_cases', how: 'sum' as const },
-  { key: 'mcv1', how: 'median' as const },
+  { key: 'hiv_prevalence', how: 'median' as const },
+  { key: 'ncd_premature', how: 'median' as const },
+  { key: 'diabetes', how: 'median' as const },
+  { key: 'under5_mortality', how: 'median' as const },
 ].map((p) => ({ ...p, ind: indicators[p.key], spec: chart(p.key, p.how), last: latest(p.key, c.iso3) }));
 
-const system = ['uhc_index', 'doctors', 'water_basic', 'sanitation_basic', 'mcv1'].map((key) => {
+const system = ['life_expectancy', 'uhc_index', 'doctors', 'nurses', 'out_of_pocket'].map((key) => {
   const ind = indicators[key];
   const mine = latest(key, c.iso3);
   const med = median(Object.values(latestMap(key).values).map((v) => v.value));
   return { ind, mine, med };
 });
+// Every indicator for this country beside the African median, with a verdict that respects direction.
+const all = indicatorList.map((ind) => {
+  const mine = latest(ind.key, c.iso3);
+  const med = median(Object.values(latestMap(ind.key).values).map((v) => v.value));
+  const count = /^(reported cases|estimated deaths|people)$/.test(ind.unit);
+  let verdict: 'good' | 'bad' | 'same' | null = null;
+  if (mine && !count && med) {
+    const rel = (mine.value - med) / med;
+    verdict = Math.abs(rel) < 0.05 ? 'same' : (rel > 0) === (ind.dir === 'better') ? 'good' : 'bad';
+  }
+  return { ind, mine, med, count, verdict, s: seriesOf(ind.key, c.iso3), topic: topicFor(ind.key) };
+});
+const better = all.filter((a) => a.verdict === 'good').length;
+const worse = all.filter((a) => a.verdict === 'bad').length;
 const caps = myIhr ? Object.entries(ihr.capacities).map(([id, name]) => ({ name, value: myIhr.caps[id] })).filter((r) => r.value != null).sort((a, b) => a.value - b.value) : [];
 const idx = countries.findIndex((x) => x.iso3 === c.iso3);
 const prev = countries[(idx - 1 + countries.length) % countries.length];
@@ -59,11 +78,13 @@ const next = countries[(idx + 1) % countries.length];
     <div class="stats mt2">
       <div class="stat"><div class="label">IHR readiness score</div><div class="value">{myIhr ? fmtNum(myIhr.total.at(-1)![1]) : 'n/a'}</div><div class="note">{myIhr ? `${myIhr.total.at(-1)![0]} · African median ${fmtNum(ihrMed)}` : 'No recent self-assessment'}</div></div>
       <div class="stat"><div class="label">Outbreak events on record</div><div class="value">{events.length}</div><div class="note">WHO notices since {fmtDate(signals.items.at(-1)!.date)}</div></div>
-      {system.slice(0, 2).map(({ ind, mine, med }) => (
+      {system.slice(0, 1).map(({ ind, mine, med }) => (
         <div class="stat"><div class="label">{ind.label}</div><div class="value">{fmtNum(mine?.value, ind.decimals)}</div><div class="note">{mine ? `${mine.year} · African median ${fmtNum(med, ind.decimals)}` : 'No data'}</div></div>
       ))}
+      <div class="stat"><div class="label">Against the African median</div><div class="value">{better} <small style="font-size:0.5em;color:var(--ink-3)">better</small> {worse} <small style="font-size:0.5em;color:var(--ink-3)">worse</small></div><div class="note">Across {better + worse + all.filter((a) => a.verdict === 'same').length} comparable indicators</div></div>
     </div>
   </PageHero>
+  <WatchNav />
 
   <section class="section tight">
     <div class="wrap grid g2">
@@ -101,17 +122,53 @@ const next = countries[(idx + 1) % countries.length];
 
   <section class="section tight">
     <div class="wrap">
-      <div class="section-head"><h2>Disease trends</h2></div>
+      <div class="section-head"><div><h2>Disease trends</h2><p>Infectious and chronic disease beside the African median.</p></div><a class="more" href={u(`/watch/explorer/?c=${c.iso3}`)}>Open {c.name} in the explorer</a></div>
       <div class="grid g2">
         {panels.map((p) => (
           <div class="figure">
             <h3>{p.ind.label}</h3>
             <p class="sub">{p.ind.unit}{p.last && ` · ${fmtNum(p.last.value, p.ind.decimals)} in ${p.last.year}`}</p>
             {p.spec ? <LineChart spec={p.spec} /> : <p class="callout">No WHO series for {c.name}. For malaria this usually means no ongoing transmission.</p>}
+            <Stamp indicator={p.key} />
           </div>
         ))}
       </div>
-      <Stamp source="WHO Global Health Observatory" sourceUrl="https://www.who.int/data/gho" fetchedAt={indicatorsFetchedAt} note="Malaria, tuberculosis and coverage are modelled estimates; measles cases are country reports" />
+    </div>
+  </section>
+
+  <section class="section tight" id="indicators">
+    <div class="wrap" data-filter>
+      <div class="section-head"><div><h2>Every indicator for {c.name}</h2><p>{all.filter((a) => a.mine).length} of {all.length} indicators have data. The comparison says whether {c.name} is doing better or worse than the middle African country, not just higher or lower.</p></div></div>
+      <div class="filterbar">
+        <label class="fgroup wide"><span class="flabel">Search</span><input type="search" data-f-search placeholder="Try HIV, vaccine, mortality" /></label>
+        <div class="fgroup grow"><span class="flabel">Topic</span>
+          <div class="seg" data-f-key="family"><button type="button" data-value="">All</button>{families.map((f) => <button type="button" data-value={f.id}><i class={`fam f${f.slot}`}></i>{f.short}</button>)}</div>
+        </div>
+        <div class="fgroup"><span class="flabel">Against the median</span>
+          <div class="seg" data-f-key="verdict"><button type="button" data-value="">All</button><button type="button" data-value="good">Better</button><button type="button" data-value="bad">Worse</button></div>
+        </div>
+        <div class="fmeta"><span data-f-count></span><button type="button" data-f-reset hidden>Clear filters</button></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th data-sort="text">Indicator</th><th class="num" data-sort="num">{c.name}</th><th class="num" data-sort="num">African median</th><th data-sort="text">Compared</th><th class="num" data-sort="num">Year</th><th>Trend</th><th data-sort="text">Source updated</th></tr></thead>
+          <tbody>
+            {all.map(({ ind, mine, med, count, verdict, s, topic }) => (
+              <tr data-f-item data-family={ind.group} data-verdict={verdict ?? ''} data-text={`${ind.label} ${ind.unit} ${ind.group} ${topic?.name ?? ''}`}>
+                <td><a href={u(`/watch/explorer/?i=${ind.key}&c=${c.iso3}`)}><i class={`fam f${familyOf(ind.group).slot}`}></i> {ind.label}</a><br /><small class="muted">{ind.unit}</small></td>
+                <td class="num" data-v={mine?.value ?? ''}><strong>{fmtNum(mine?.value, ind.decimals)}</strong></td>
+                <td class="num" data-v={count ? '' : med}>{count ? '' : fmtNum(med, ind.decimals)}</td>
+                <td>{verdict && <span class={`cmp ${verdict}`}>{verdict === 'good' ? 'Better' : verdict === 'bad' ? 'Worse' : 'About the same'}</span>}</td>
+                <td class="num">{mine?.year ?? ''}</td>
+                <td>{s.length > 2 && <svg class="spark" viewBox="0 0 90 24" role="img" aria-label={`Trend ${s[0][0]} to ${s.at(-1)![0]}`}><path d={sparkPath(s, 90, 24)} /></svg>}</td>
+                <td data-v={ind.sourceUpdated ?? ''} style="white-space:nowrap"><small>{ind.sourceUpdated ? fmtDate(ind.sourceUpdated) : ''}</small></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="empty mt1" data-f-empty hidden>No indicator matches these filters.</p>
+      <Stamp source="WHO Global Health Observatory" sourceUrl="https://www.who.int/data/gho" fetchedAt={indicatorsFetchedAt} note="Counts of cases, deaths and people are not compared with the median" />
     </div>
   </section>
 
@@ -122,7 +179,7 @@ const next = countries[(idx + 1) % countries.length];
           <h3>Emergency readiness by capacity, {myIhr.capYear}</h3>
           <p class="sub">IHR self-assessment scores, 0 to 100, weakest first</p>
           <Bars rows={caps} ramp="cover" max={100} />
-          <Stamp source={ihr.source} sourceUrl={ihr.sourceUrl} fetchedAt={ihr.fetchedAt} note="Self-assessed, not externally verified" />
+          <Stamp source={ihr.source} sourceUrl={ihr.sourceUrl} fetchedAt={ihr.fetchedAt} period={`${ihr.latestYear} self-assessment`} note="Self-assessed, not externally verified" />
         </div>
       )}
       {rain && (
@@ -132,7 +189,7 @@ const next = countries[(idx + 1) % countries.length];
           <div class="rain" style="height:120px" role="img" aria-label={`Daily rainfall in ${rain.city}`}>
             {rain.days.map(([d, v]) => <i class={d >= rainfall.today ? 'fc' : ''} style={`height:${Math.max(1, (v / rainScale) * 100).toFixed(0)}%`} data-tip={`${fmtDate(d)}|${fmtNum(v, 1)} mm${d >= rainfall.today ? '|forecast' : ''}`}></i>)}
           </div>
-          <Stamp source={rainfall.source} sourceUrl={rainfall.sourceUrl} fetchedAt={rainfall.fetchedAt} note="Pale bars recorded, solid bars forecast" />
+          <Stamp source={rainfall.source} sourceUrl={rainfall.sourceUrl} fetchedAt={rainfall.fetchedAt} period="Last 30 days and next 7" note="Pale bars recorded, solid bars forecast" />
         </div>
       )}
     </div>
@@ -145,4 +202,5 @@ const next = countries[(idx + 1) % countries.length];
       <a class="btn ghost" href={u(`/watch/countries/${next.slug}/`)}>{next.name} →</a>
     </div>
   </section>
+  <FilterScript />
 </Base>
