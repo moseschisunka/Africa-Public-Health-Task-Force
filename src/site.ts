@@ -11,7 +11,7 @@ export const site = {
    * Leave empty until the task force has its own mailbox: forms then fall back to
    * the GitHub channel below instead of exposing a personal address.
    */
-  contactEmail: '',
+  contactEmail: 'chisunkamoses69@gmail.com',
   /** Optional form backend (for example a Formspree endpoint). Empty = forms open the visitor's email app. */
   formEndpoint: '',
   founded: 2026,

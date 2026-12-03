@@ -1,6 +1,6 @@
 ---
 name: "Moses Chisunka"
-role: "Founder and Coordinator"
+role: "Founder and Managing Director"
 discipline: Epidemiology and Biostatistics
 group: surveillance
 country: Zambia
