@@ -36,7 +36,8 @@ const embed = (url?: string) => {
           <p>{i.data.description}</p>
           <div class="foot">
             <span>Published {fmtDate(i.data.date)}{i.data.updated && ` · updated ${fmtDate(i.data.updated)}`} · {i.data.licence}</span>
-            {i.data.file && <a href={u(i.data.file)} download>Download →</a>}
+            {i.data.file && <a href={u(i.data.file)} download>Download {({ docx: 'Word file', csv: 'CSV, opens in Excel', pdf: 'PDF', xlsx: 'Excel file', pptx: 'slides' } as Record<string, string>)[i.data.file.split('.').pop()!] ?? 'file'} →</a>}
+            {i.data.file?.endsWith('.docx') && <a href={u(i.data.file.replace(/\.docx$/, '.pdf'))}>View as PDF</a>}
             {!i.data.file && i.data.url && <a href={i.data.url} rel="noopener">Open →</a>}
           </div>
         </article>
