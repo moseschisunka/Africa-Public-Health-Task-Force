@@ -47,7 +47,7 @@ const initials = (n: string) => n.split(' ').map((w) => w[0]).slice(0, 2).join('
               <span class="kicker">Group {String(i + 1).padStart(2, '0')}</span>
               <h3>{g.name}</h3>
               <p>{g.blurb}</p>
-              <div class="foot"><span>{n} {n === 1 ? 'member' : 'members'}</span><span>{open} open {open === 1 ? 'seat' : 'seats'}</span></div>
+              <div class="foot"><span>{n ? `${n} ${n === 1 ? 'member' : 'members'}` : 'Recruiting founding members'}</span><span>{open} open {open === 1 ? 'seat' : 'seats'}</span></div>
             </div>
           );
         })}
@@ -58,17 +58,17 @@ const initials = (n: string) => n.split(' ').map((w) => w[0]).slice(0, 2).join('
   <section class="section" id="governance">
     <div class="wrap">
       <div class="section-head"><div><p class="eyebrow">Governance</p><h2>How the task force is run</h2><p>A small structure, written down from the first day, so that anyone can see who decides what and how our work is checked.</p></div><a class="more" href={u('/standards/')}>Standards and methods</a></div>
-      <div class="org" role="img" aria-label="Structure: an independent advisory board, to be appointed, advises the Managing Director, who coordinates six working groups.">
+      <div class="org" role="group" aria-label="Structure: an independent advisory board, to be appointed, advises the Managing Director, who coordinates six working groups.">
         <div class="org-row">
           <div class="org-box ghost"><span class="kicker">Independent advice</span><strong>Advisory Board</strong><small>To be appointed. Senior practitioners from outside the task force who review our direction and our conduct.</small></div>
           <a class="org-box lead" href={lead ? u(`/task-force/${lead.id}/`) : undefined}><span class="kicker">Executive</span>
-            <span class="org-lead">{lead?.data.photo && <img class="avatar" src={u(lead.data.photo)} alt={`Portrait of ${lead.data.name}`} loading="lazy" />}<span><strong>{lead ? lead.data.name : 'To be appointed'}</strong><em>{lead?.data.role ?? 'Managing Director'}</em></span></span>
+            <span class="org-lead">{lead?.data.photo && <img class="avatar" src={u(lead.data.photo)} alt={`Portrait of ${lead.data.name}`} />}<span><strong>{lead ? lead.data.name : 'To be appointed'}</strong><em>{lead?.data.role ?? 'Managing Director'}</em></span></span>
             <small>{lead?.data.credentials && `${lead.data.credentials.split(',')[0]}. `}Accountable for what we publish and for how we work.</small></a>
           <div class="org-box ghost"><span class="kicker">Quality</span><strong>Cross-discipline review</strong><small>Every output is checked by a member from a different working group before it is published.</small></div>
         </div>
         <div class="org-line" aria-hidden="true"></div>
         <div class="org-groups">
-          {groups.map((g, i) => <div class="org-box"><span class="kicker">Group {String(i + 1).padStart(2, '0')}</span><strong>{g.short}</strong><small>{people.filter(({ p }) => p.data.group === g.id).length} {people.filter(({ p }) => p.data.group === g.id).length === 1 ? 'member' : 'members'} · {seats.filter((s) => s.data.group === g.id).length} open</small></div>)}
+          {groups.map((g, i) => <div class="org-box"><span class="kicker">Group {String(i + 1).padStart(2, '0')}</span><strong>{g.short}</strong><small>{((n, o) => (n ? `${n} ${n === 1 ? 'member' : 'members'}` : 'Recruiting') + (o ? ` · ${o} open ${o === 1 ? 'seat' : 'seats'}` : ''))(people.filter(({ p }) => p.data.group === g.id).length, seats.filter((s) => s.data.group === g.id).length)}</small></div>)}
         </div>
       </div>
       <div class="grid g3 mt2">

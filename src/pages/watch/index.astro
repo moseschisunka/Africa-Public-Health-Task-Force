@@ -37,6 +37,20 @@ const wet = rainSummary().sort((a, b) => b.next7 - a.next7).slice(0, 3);
   <section class="section">
     <div class="wrap">
       <div class="section-head"><div><p class="eyebrow">Dashboards</p><h2>Go deeper</h2></div></div>
+      <div class="grid g2 mb2">
+        <a class="card feature" href={u('/watch/bulletin/')}>
+          <span class="kicker">Compiled automatically · printable</span>
+          <h3>Africa Health Bulletin</h3>
+          <p>This week's outbreak notices, rain watch, target progress and revised data on one dated page you can print or forward.</p>
+          <div class="foot"><span>Latest issue</span><span>→</span></div>
+        </a>
+        <a class="card feature" href={u('/watch/scorecard/')}>
+          <span class="kicker">54 countries · 13 global targets</span>
+          <h3>Africa Health Scorecard</h3>
+          <p>Every country read against published targets for mothers and children, vaccines, HIV, tuberculosis, malaria, chronic disease and health workers.</p>
+          <div class="foot"><span>Met, close or off track</span><span>→</span></div>
+        </a>
+      </div>
       <div class="grid g3">
         <a class="card" href={u('/watch/explorer/')}>
           <span class="kicker">{catalogue.length} indicators</span>

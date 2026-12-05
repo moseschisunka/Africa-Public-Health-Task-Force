@@ -208,8 +208,8 @@ function init(root: HTMLElement) {
       el.setAttribute('class', `${el.classList.contains('dim') ? 'dim ' : ''}${k >= 0 ? `sel sel${k + 1}` : ''}`.trim());
       const name = country.get(iso)!.name;
       el.dataset.tip = v == null ? `${name}|No data for ${year}` : `${name}|${withUnit(v, ind)}|${year}`;
-      el.setAttribute('aria-label', el.dataset.tip.replaceAll('|', ', '));
-      el.setAttribute('aria-pressed', String(k >= 0));
+      el.setAttribute('aria-label', el.dataset.tip.replaceAll('|', ', ') + (k >= 0 ? ', selected for comparison' : ''));
+      el.removeAttribute('aria-pressed');
     });
     const bd = breaks.some((x) => Math.abs(x * 10 - Math.round(x * 10)) > 1e-9) ? 2 : breaks.some((x) => x % 1) ? 1 : 0;
     const min = Math.min(...vals.values());

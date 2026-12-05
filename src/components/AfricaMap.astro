@@ -68,7 +68,7 @@ const ranges = breaks.length
   : [];
 ---
 <div class={`map ${ramp}`} id={id}>
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+  <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={label}>
     {shapes.map(({ f, c }) =>
       c ? (
         <a href={u(`/watch/countries/${c.slug}/`)} aria-label={tipFor(c).replaceAll('|', ', ')} data-tip={tipFor(c)} data-iso={c.iso3}>

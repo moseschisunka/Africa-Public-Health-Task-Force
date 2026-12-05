@@ -61,7 +61,7 @@ const table = countries.filter((c) => panels.some((p) => p.values[c.iso3]));
           <div class="fgroup grow">
             <span class="flabel">Measure</span>
             <div class="seg" role="tablist">
-              {panels.map((p, i) => <button type="button" role="tab" data-tab={p.key} aria-pressed={i === 0 ? 'true' : 'false'}>{p.ind.label}</button>)}
+              {panels.map((p, i) => <button type="button" role="tab" data-tab={p.key} aria-selected={i === 0 ? 'true' : 'false'}>{p.ind.label}</button>)}
             </div>
           </div>
         </div>
@@ -177,7 +177,7 @@ const table = countries.filter((c) => panels.some((p) => p.values[c.iso3]));
   document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
     const tabs = [...root.querySelectorAll<HTMLElement>('[data-tab]')];
     const show = (key: string, sync = true) => {
-      tabs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === key)));
+      tabs.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === key)));
       root.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== key));
       if (sync) {
         const q = new URLSearchParams(location.search);

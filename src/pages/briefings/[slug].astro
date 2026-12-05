@@ -12,6 +12,9 @@ const { p } = Astro.props;
 const { Content } = await render(p);
 const people = await getCollection('people');
 const who = (ids: string[]) => ids.map((id) => people.find((x) => x.id === id)?.data ?? { name: id, role: '' });
+const authors = p.data.authors.map((id) => people.find((x) => x.id === id)).filter(Boolean) as typeof people;
+const others = (await getCollection('briefings', (b) => !b.data.draft && b.id !== p.id)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 2);
+const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: p.data.title, description: p.data.summary, datePublished: p.data.date.toISOString(), dateModified: (p.data.updated ?? p.data.date).toISOString(), author: who(p.data.authors).map((a) => ({ '@type': 'Person', name: a.name })), publisher: { '@type': 'Organization', name: site.name } };
 const words = (p.body ?? '').split(/\s+/).length;
 /** Turn a YouTube or Vimeo page link into its embeddable player address. */
 const embed = (url?: string) => {
@@ -26,6 +29,7 @@ const player = embed(p.data.video);
 const isFile = p.data.video && !player;
 ---
 <Base title={p.data.title} description={p.data.summary} image={p.data.cover}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
   <article>
     <section class="page-hero">
       <div class="wrap">
@@ -33,11 +37,20 @@ const isFile = p.data.video && !player;
         <p class="eyebrow"><span class="dot"></span>{p.data.type} · {fmtDate(p.data.date)} · {Math.max(1, Math.round(words / 220))} min read</p>
         <h1 style="max-width:24ch">{p.data.title}</h1>
         <p class="lede">{p.data.summary}</p>
-        <p class="small muted mt2">
-          By {who(p.data.authors).map((a) => a.name).join(', ')}
-          {p.data.reviewers.length > 0 && <> · Reviewed by {who(p.data.reviewers).map((a) => a.name).join(', ')}</>}
-          {p.data.updated && <> · Updated {fmtDate(p.data.updated)}</>}
-        </p>
+        <div class="byline mt2">
+          {authors.map((a) => (
+            <a class="byline-who" href={u(`/task-force/${a.id}/`)}>
+              {a.data.photo ? <img class="avatar" src={u(a.data.photo)} alt="" loading="lazy" /> : <span class="avatar" aria-hidden="true">{a.data.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}</span>}
+              <span><strong>{a.data.name}</strong><small>{a.data.role}</small></span>
+            </a>
+          ))}
+          {authors.length === 0 && <span class="small muted">By {who(p.data.authors).map((a) => a.name).join(', ')}</span>}
+          <span class="small muted">
+            {p.data.reviewers.length > 0 ? <>Reviewed by {who(p.data.reviewers).map((a) => a.name).join(', ')}</> : 'Not yet reviewed by a second discipline'}
+            {p.data.updated && <> · Updated {fmtDate(p.data.updated)}</>}
+          </span>
+          <button type="button" class="btn ghost sm" data-print>Print or save as PDF</button>
+        </div>
       </div>
     </section>
     <section class="section tight">
@@ -56,6 +69,12 @@ const isFile = p.data.video && !player;
           <hr />
           <div class="tags">{p.data.tags.map((t) => <span class="tag">{t}</span>)}</div>
           <p class="small muted">Published under CC BY 4.0. Found an error? <a href={`${site.repo}/issues/new?title=${encodeURIComponent(`Correction: ${p.data.title}`)}`}>Tell us</a> and we will correct it in public. Cite as: {who(p.data.authors).map((a) => a.name).join(', ')} ({p.data.date.getUTCFullYear()}). {p.data.title}. {site.name}.</p>
+          {others.length > 0 && (
+            <div class="readnext">
+              <span class="kicker">Read next</span>
+              {others.map((o) => <a href={u(`/briefings/${o.id}/`)}><strong>{o.data.title}</strong><small>{o.data.type} · {fmtDate(o.data.date)}</small></a>)}
+            </div>
+          )}
           <p><a class="btn ghost" href={u('/briefings/')}>← All briefings</a></p>
         </div>
       </div>

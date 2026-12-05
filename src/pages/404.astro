@@ -6,7 +6,7 @@ import { u } from '../lib/paths';
   <section class="hero"><div class="wrap">
     <p class="eyebrow"><span class="dot alert"></span>404 · No signal</p>
     <h1>We could not find that page.</h1>
-    <p class="lede mt2">It may have moved. Try the surveillance desk or the latest briefings.</p>
-    <div class="btn-row mt2"><a class="btn" href={u('/')}>Home</a><a class="btn ghost" href={u('/watch/')}>Surveillance desk</a><a class="btn ghost" href={u('/briefings/')}>Briefings</a></div>
+    <p class="lede mt2">It may have moved. Search the site, or start from one of these.</p>
+    <div class="btn-row mt2"><button type="button" class="btn" data-search-open>Search the site</button><a class="btn ghost" href={u('/')}>Home</a><a class="btn ghost" href={u('/watch/')}>Surveillance desk</a><a class="btn ghost" href={u('/briefings/')}>Briefings</a></div>
   </div></section>
 </Base>

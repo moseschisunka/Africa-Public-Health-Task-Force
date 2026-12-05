@@ -47,6 +47,8 @@ const built = new Date().toISOString();
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0f2a23" />
+    <link rel="manifest" href={u('/site.webmanifest')} />
+    {path === import.meta.env.BASE_URL && <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@type': 'NGO', name: site.name, alternateName: site.short, url: Astro.site, logo: new URL(u('/brand/seal.png'), Astro.site), description: site.description, foundingDate: String(site.founded), foundingLocation: site.base, slogan: site.tagline, sameAs: [site.repo] })} />}
     <slot name="head" />
     <script is:inline>
       // Apply the reader's theme before the page paints. "auto" follows the device.
