@@ -9,7 +9,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "data": "node scripts/fetch-data.mjs",
-    "check": "astro check"
+    "check": "astro check",
+    "logo": "node scripts/build-logo.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
@@ -21,5 +22,8 @@
     "d3-geo": "^3.1.2",
     "topojson-client": "^3.1.0",
     "world-atlas": "^2.0.2"
+  },
+  "devDependencies": {
+    "opentype.js": "^2.0.0"
   }
 }

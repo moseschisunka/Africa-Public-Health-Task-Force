@@ -729,3 +729,14 @@ dialog.search::backdrop { background: rgb(10 16 14 / 0.55); backdrop-filter: blu
 .org-groups .org-box { box-shadow: 0 -0.8rem 0 -0.75rem var(--line-2); }
 @media (max-width: 900px) { .org-row { grid-template-columns: 1fr; } .org-row .lead { order: -1; } .org-groups { grid-template-columns: repeat(2, 1fr); } .org-line::after { display: none; } }
 .search-box input::-webkit-search-cancel-button { display: none; }
+
+/* ---------- Logo ---------- */
+.logo { display: block; color: var(--brand); }
+.logo .logo-accent { fill: var(--accent); }
+.brand-mark.logo { width: 38px; height: 38px; }
+.site-footer .logo { color: var(--on-deep); width: 132px; height: 132px; margin-bottom: 1.1rem; }
+.site-footer .logo .logo-accent { fill: #e0a040; }
+.brand-show { display: grid; place-items: center; padding: clamp(1.5rem, 4vw, 3rem); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.brand-show .logo { width: min(100%, 340px); height: auto; }
+.print-mark { display: none; }
+@media print { .print-head .print-mark { display: block; width: 26px; height: 26px; color: #0e5a48; } .print-head { align-items: center; } }

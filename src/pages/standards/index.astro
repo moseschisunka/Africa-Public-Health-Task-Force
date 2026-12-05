@@ -1,4 +1,5 @@
 ---
+import Logo from '../../components/Logo.astro';
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import { indicators, ihr, signals, rainfall } from '../../lib/data';
@@ -74,6 +75,24 @@ const sources = [
       <div>
         <h2>Licence</h2>
         <p class="muted">Our text, charts and templates are published under Creative Commons Attribution 4.0: reuse them freely with credit. Our code is open source under the MIT licence. Third-party data keep their own licences, shown above.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="brand">
+    <div class="wrap split even" style="align-items:center">
+      <div class="brand-show"><Logo variant="seal" id="logo-brand" label={`Seal of the ${site.name}`} /></div>
+      <div>
+        <p class="eyebrow">Identity</p>
+        <h2>Our seal</h2>
+        <p class="muted">Africa, with signal rings spreading from one watched point: the Copperbelt of Zambia, where the task force was founded in {site.founded}. The rings stand for what we do, which is to notice early and tell others.</p>
+        <p class="muted">Partners and the press may use the seal to refer to the task force. Please do not alter it, recolour it or use it to suggest we endorse something we have not reviewed.</p>
+        <div class="btn-row mt2">
+          <a class="btn ghost sm" href={u('/brand/seal.svg')} download>Seal (SVG)</a>
+          <a class="btn ghost sm" href={u('/brand/seal.png')} download>Seal (PNG)</a>
+          <a class="btn ghost sm" href={u('/brand/seal-on-dark.svg')} download>Seal for dark backgrounds</a>
+          <a class="btn ghost sm" href={u('/brand/seal-one-colour.svg')} download>One colour</a>
+          <a class="btn ghost sm" href={u('/brand/mark.svg')} download>Small mark</a>
+        </div>
       </div>
     </div>
   </section>

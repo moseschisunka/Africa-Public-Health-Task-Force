@@ -8,6 +8,7 @@ import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import '../styles/global.css';
 import { site, nav } from '../site';
+import Logo from '../components/Logo.astro';
 import { u, isActive } from '../lib/paths';
 import { fmtDate } from '../lib/format';
 import { signals, recentEvents, indicatorsFetchedAt } from '../lib/data';
@@ -34,6 +35,7 @@ const built = new Date().toISOString();
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={u('/favicon.svg')} />
+    <link rel="apple-touch-icon" href={u('/apple-touch-icon.png')} />
     <link rel="alternate" type="application/rss+xml" title={`${site.name} briefings`} href={u('/rss.xml')} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title ?? site.name} />
@@ -69,11 +71,7 @@ const built = new Date().toISOString();
     <header class="site-header">
       <div class="wrap">
         <a class="brand" href={u('/')} aria-label={`${site.name} home`}>
-          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-            <circle cx="16" cy="16" r="14.5" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.35"></circle>
-            <circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.65"></circle>
-            <circle cx="16" cy="16" r="3.6" fill="var(--brand)"></circle>
-          </svg>
+          <Logo id="logo-head" class="brand-mark" />
           <span class="brand-name">Africa Public Health<span>Task Force</span></span>
         </a>
         <nav class="nav desktop" aria-label="Main">
@@ -100,7 +98,7 @@ const built = new Date().toISOString();
         </div>
       </div>
     </header>
-    <div class="print-head" aria-hidden="true"><strong>{site.name}</strong><span>{canonical.href}</span><span>Data refreshed {fmtDate(refreshed)} · Printed from the site published {fmtDate(built)}</span></div>
+    <div class="print-head" aria-hidden="true"><Logo id="logo-print" class="print-mark" /><strong>{site.name}</strong><span>{canonical.href}</span><span>Data refreshed {fmtDate(refreshed)} · Printed from the site published {fmtDate(built)}</span></div>
     <main id="main"><slot /></main>
     <dialog id="search" class="search" aria-label="Search the site" data-index={u('/search.json')}>
       <div class="search-box"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.25" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M12.6 12.6 17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg><input type="search" placeholder="Search countries, diseases, indicators, briefings and people" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list" /><form method="dialog"><button aria-label="Close search">Esc</button></form></div>
@@ -111,6 +109,7 @@ const built = new Date().toISOString();
       <div class="wrap">
         <div class="foot-grid">
           <div>
+            <Logo variant="seal" id="logo-foot" class="foot-seal" label={`Seal of the ${site.name}`} />
             <div class="foot-name">{site.name}</div>
             <p>{site.tagline} An independent, practitioner-led task force. Founded {site.founded}, {site.base}.</p>
           </div>
@@ -150,6 +149,7 @@ const built = new Date().toISOString();
               <li><a href={u('/roadmap/')}>Roadmap</a></li>
               <li><a href={site.repo}>Source on GitHub</a></li>
               <li><a href={u('/rss.xml')}>RSS feed</a></li>
+              <li><a href={u('/standards/#brand')}>Logo and seal</a></li>
               <li><a href={u('/members/')}>Member sign-in</a></li>
             </ul>
           </div>

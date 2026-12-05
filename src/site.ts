@@ -15,7 +15,7 @@ export const site = {
   /** Optional form backend (for example a Formspree endpoint). Empty = forms open the visitor's email app. */
   formEndpoint: '',
   founded: 2026,
-  base: 'Lusaka, Zambia',
+  base: 'Copperbelt, Zambia',
 };
 
 /** Who we are and what we stand for. Shown on the home page and on /task-force/. */
