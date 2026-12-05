@@ -740,3 +740,8 @@ dialog.search::backdrop { background: rgb(10 16 14 / 0.55); backdrop-filter: blu
 .brand-show .logo { width: min(100%, 340px); height: auto; }
 .print-mark { display: none; }
 @media print { .print-head .print-mark { display: block; width: 26px; height: 26px; color: #0e5a48; } .print-head { align-items: center; } }
+a.org-box { text-decoration: none; }
+.org-lead { display: flex; align-items: center; gap: 0.75rem; margin: 0.25rem 0 0.35rem; }
+.org-lead .avatar { width: 58px; height: 58px; flex: none; border-color: rgb(255 255 255 / 0.3); }
+.org-lead strong { display: block; color: var(--on-deep); }
+.org-lead em { display: block; font-style: normal; font-size: 0.82rem; color: var(--on-deep-2); }

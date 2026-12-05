@@ -4,6 +4,7 @@ role: "Founder and Managing Director"
 discipline: Epidemiology and Biostatistics
 group: surveillance
 country: Zambia
+photo: /uploads/people/moses-chisunka.jpg
 credentials: "BSc Epidemiology and Biostatistics (Cum Laude), United States International University-Africa"
 founder: true
 order: 1
