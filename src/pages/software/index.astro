@@ -5,6 +5,8 @@ import { getCollection, render } from 'astro:content';
 import { u } from '../../lib/paths';
 const items = await Promise.all((await getCollection('software')).sort((a, b) => a.data.order - b.data.order).map(async (s) => ({ s, Content: (await render(s)).Content })));
 const stageTag: Record<string, string> = { Concept: 'tag', Prototype: 'tag warn', Pilot: 'tag brand', 'In use': 'tag solid' };
+import Logo from '../../components/Logo.astro';
+import { site } from '../../site';
 ---
 <Base title="Software" description="Disease surveillance, outbreak management and facility records software built by the Africa Public Health Task Force for low-bandwidth, real-world health systems.">
   <PageHero eyebrow="Software" title="Tools that make good public health the easy path" lede="We build software for surveillance, outbreak response and facility records. It is designed with the people who will use it, for the connectivity and power they really have." crumbs={[{ href: '/software/', label: 'Software' }]} />
@@ -19,11 +21,15 @@ const stageTag: Record<string, string> = { Concept: 'tag', Prototype: 'tag warn'
               <p class="lede" style="font-size:1.1rem">{s.data.summary}</p>
               <div class="prose" style="font-size:1rem"><Content /></div>
               <div class="btn-row">
-                {s.data.repo && <a class="btn sm" href={s.data.repo} rel="noopener">View the code</a>}
-                {s.data.demo && <a class="btn ghost sm" href={s.data.demo} rel="noopener">Open the demo</a>}
+                {s.data.home && <a class="btn sm" href={s.data.home} rel="noopener">Go to {s.data.name} ↗</a>}
+                {s.data.repo && <a class={s.data.home ? 'btn ghost sm' : 'btn sm'} href={s.data.repo} rel="noopener">{s.data.home ? 'View the code' : `Find ${s.data.name} on GitHub`} ↗</a>}
+                {s.data.demo && <a class="btn ghost sm" href={s.data.demo} rel="noopener">Open the demo ↗</a>}
                 {s.data.stage === 'Concept' && <a class="btn ghost sm" href={u('/join/')}>Help design it</a>}
                 {s.data.stage === 'Prototype' && <a class="btn ghost sm" href={u('/advisory/')}>Pilot it with us</a>}
               </div>
+              {(s.data.home || s.data.repo || s.data.demo) && (
+                <p class="leaving"><Logo id={`logo-sw-${s.id}`} /><span><strong>{s.data.name} lives on its own site.</strong> These links take you there. It is owned and maintained by the {site.name}, and carries our name where you arrive.</span></p>
+              )}
             </div>
             <div class="stack">
               <div><span class="kicker">Built for</span><p class="mb0">{s.data.users}</p></div>

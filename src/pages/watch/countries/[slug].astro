@@ -87,7 +87,7 @@ const next = countries[(idx + 1) % countries.length];
       ))}
       <div class="stat"><div class="label">Against the African median</div><div class="value">{better} <small style="font-size:0.5em;color:var(--ink-3)">better</small> {worse} <small style="font-size:0.5em;color:var(--ink-3)">worse</small></div><div class="note">Across {better + worse + all.filter((a) => a.verdict === 'same').length} comparable indicators</div></div>
     </div>
-    <div class="btn-row mt2"><button type="button" class="btn ghost sm" data-print>Print this country brief</button><a class="btn ghost sm" href={u(`/watch/explorer/?c=${c.iso3}`)}>Open in the data explorer</a></div>
+    <div class="btn-row mt2"><a class="btn sm" href={u(`/watch/countries/${c.slug}/brief/`)}>Two-page brief (PDF)</a><a class="btn ghost sm" href={u(`/watch/explorer/?c=${c.iso3}`)}>Open in the data explorer</a></div>
   </PageHero>
   <WatchNav />
 

@@ -95,6 +95,20 @@ save('seal-on-dark.svg', seal(PAPER, AMBER_L));
 save('seal-one-colour.svg', seal(INK, INK));
 save('mark.svg', mark(GREEN, AMBER));
 save('mark-on-dark.svg', mark(PAPER, AMBER_L));
+/** A badge for our products to carry on their own sites: "A product of the Africa Public Health Task Force". */
+const badge = (fg, ac, bg, line) => {
+  const [px, py] = brand.mark.point;
+  const small = outline(font.getPath('A PRODUCT OF THE', 0, 0, 9.5, { letterSpacing: 0.16 }));
+  const big = outline(font.getPath('Africa Public Health Task Force', 0, 0, 15.5, { letterSpacing: -0.01 }));
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 372 64" role="img" aria-label="A product of the Africa Public Health Task Force">
+<rect x="0.75" y="0.75" width="370.5" height="62.5" rx="31.25" fill="${bg}" stroke="${line}" stroke-width="1.5"/>
+<g transform="translate(9 9) scale(0.46)"><mask id="b"><path d="${africa}" transform="${brand.mark.africa}" fill="#fff"/><g fill="none" stroke="#000" stroke-width="3.4">${[12, 24, 36].map((r) => `<circle cx="${px}" cy="${py}" r="${r}"/>`).join('')}</g></mask>
+<circle cx="50" cy="50" r="46.5" fill="none" stroke="${fg}" stroke-width="4"/><rect width="100" height="100" fill="${fg}" mask="url(#b)"/><circle cx="${px}" cy="${py}" r="5" fill="${ac}"/></g>
+<path transform="translate(68 26)" d="${small}" fill="${fg}" opacity="0.7"/><path transform="translate(68 46)" d="${big}" fill="${fg}"/>
+</svg>`;
+};
+save('product-badge.svg', badge(GREEN, AMBER, '#fffdf9', '#c9c2b1'));
+save('product-badge-on-dark.svg', badge(PAPER, AMBER_L, DEEP, '#37473f'));
 writeFileSync(at('../public/favicon.svg'), mark(PAPER, AMBER_L, 'm', `<rect width="100" height="100" rx="22" fill="${DEEP}"/>`));
 writeFileSync(at('../src/data/brand.json'), JSON.stringify(brand));
 console.log('Seal and mark written to public/brand/, favicon and src/data/brand.json. Home point at', brand.home);

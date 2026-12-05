@@ -159,6 +159,7 @@ collections:
       - { name: users, label: Built for, widget: string }
       - { name: features, label: What it does, widget: list }
       - { name: stack, label: Technology, widget: list, required: false }
+      - { name: home, label: "Product website (where users go to use it)", widget: string, required: false }
       - { name: repo, label: Code repository, widget: string, required: false }
       - { name: demo, label: Demo link, widget: string, required: false }
       - { name: order, label: Order on the page, widget: number, value_type: int, default: 100 }

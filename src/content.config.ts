@@ -172,6 +172,8 @@ const software = defineCollection({
     users: z.string(),
     features: z.array(z.string()).default([]),
     stack: z.array(z.string()).default([]),
+    /** Where the product itself lives (its own website or app). We link out; we do not host products on this site. */
+    home: z.string().url().optional(),
     repo: z.string().url().optional(),
     demo: z.string().url().optional(),
     updated: z.coerce.date().optional(),
