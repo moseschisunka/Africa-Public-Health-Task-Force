@@ -1,22 +1,22 @@
 {
   "indicators": {
-    "lastSuccess": "2026-12-03T09:41:53.540Z",
-    "lastAttempt": "2026-12-03T09:41:53.540Z",
+    "lastSuccess": "2026-12-05T16:01:39.754Z",
+    "lastAttempt": "2026-12-05T16:01:39.754Z",
     "ok": true
   },
   "ihr": {
-    "lastSuccess": "2026-12-03T08:33:21.951Z",
-    "lastAttempt": "2026-12-03T08:33:21.951Z",
+    "lastSuccess": "2026-12-05T16:01:44.614Z",
+    "lastAttempt": "2026-12-05T16:01:44.614Z",
     "ok": true
   },
   "signals": {
-    "lastSuccess": "2026-12-03T08:55:01.265Z",
-    "lastAttempt": "2026-12-03T08:55:01.265Z",
+    "lastSuccess": "2026-12-05T16:01:46.869Z",
+    "lastAttempt": "2026-12-05T16:01:46.869Z",
     "ok": true
   },
   "rainfall": {
-    "lastSuccess": "2026-12-03T08:33:35.282Z",
-    "lastAttempt": "2026-12-03T08:33:35.282Z",
+    "lastSuccess": "2026-12-05T16:01:47.005Z",
+    "lastAttempt": "2026-12-05T16:01:47.005Z",
     "ok": true
   }
 }
