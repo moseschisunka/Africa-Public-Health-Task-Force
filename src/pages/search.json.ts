@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import { countries, indicatorList, familyOf } from '../lib/data';
 import { topics } from '../lib/topics';
 import { u } from '../lib/paths';
+import { glossary, slugify } from '../data/glossary';
 
 /** Build-time index for the search box: [title, kind, address, extra words]. */
 export const GET: APIRoute = async () => {
@@ -29,6 +30,8 @@ export const GET: APIRoute = async () => {
     ['Standards and methods', '/standards/', 'sources methodology corrections'],
     ['Roadmap', '/roadmap/', 'plans'],
     ['Member notes', '/notes/', 'blog members'],
+    ['Glossary', '/glossary/', 'definitions terms meaning dictionary'],
+    ['Press and media', '/press/', 'journalists boilerplate logo seal contact interview'],
   ] as const) add(t, 'Page', h, x);
   for (const c of countries) add(c.name, 'Country', `/watch/countries/${c.slug}/`, `${c.iso3} ${c.city} ${c.aliases.join(' ')} ${c.region} Africa`);
   for (const t of topics) add(t.name, 'Disease topic', `/watch/diseases/${t.slug}/`, `${t.family} ${t.lede}`);
@@ -40,5 +43,6 @@ export const GET: APIRoute = async () => {
   for (const r of await getCollection('programmes')) add(r.data.title, 'Research programme', '/research/', r.data.question);
   for (const s of await getCollection('seats', (x) => x.data.open)) add((s.data as any).title, 'Open seat', '/join/', '');
   for (const n of await getCollection('notes', (x) => !x.data.draft)) add(n.data.title, 'Member note', `/notes/${n.id}/`, n.data.summary ?? '');
+  for (const g of glossary) add(g.term, 'Definition', `/glossary/#${slugify(g.term)}`, `${g.also ?? ''} ${g.text}`);
   return new Response(JSON.stringify(rows), { headers: { 'Content-Type': 'application/json' } });
 };

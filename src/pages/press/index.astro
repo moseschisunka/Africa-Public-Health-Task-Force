@@ -1,0 +1,106 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Logo from '../../components/Logo.astro';
+import { getCollection } from 'astro:content';
+import { site, purpose, groups } from '../../site';
+import { countries, indicatorList, indicatorsFetchedAt } from '../../lib/data';
+import { topics } from '../../lib/topics';
+import { fmtDate } from '../../lib/format';
+import { u } from '../../lib/paths';
+
+const people = await getCollection('people');
+const founder = people.find((p) => p.data.founder);
+const briefings = await getCollection('briefings', (b) => !b.data.draft);
+const models = await getCollection('models');
+const seats = await getCollection('seats', (s) => s.data.open);
+
+const short = `The ${site.name} is an independent, practitioner-led group founded in ${site.founded} in the ${site.base.replace(', ', ' Province of ')}. It publishes open data, models and analysis on infectious and chronic disease across all ${countries.length} African countries.`;
+const long = `${short} Its public platform tracks ${indicatorList.length} health indicators from the World Health Organization, reads WHO Disease Outbreak News daily, and measures every country against internationally agreed health targets. The task force is organised into ${groups.length} working groups covering surveillance, modelling, clinical practice, environment and climate, digital health engineering and policy. It is in its founding phase and is recruiting members. It is not a government body and is not affiliated with the World Health Organization or Africa CDC.`;
+
+const facts = [
+  ['Name', site.name],
+  ['Founded', `${site.founded}, ${site.base}`],
+  ['Status', 'Independent and voluntary. In its founding phase; not yet a registered legal entity.'],
+  ['Founder', founder ? `${founder.data.name}, ${founder.data.role}` : 'To be announced'],
+  ['Members listed', `${people.length}, with ${seats.length} founding seats open`],
+  ['Coverage', `${countries.length} countries, ${indicatorList.length} indicators, ${topics.length} disease topics`],
+  ['Published so far', `${briefings.length} briefings and ${models.length} experimental models`],
+  ['Funding', 'None declared. Any future funding will be listed publicly.'],
+  ['Licence', 'Text and charts CC BY 4.0. Free to reuse with credit.'],
+];
+---
+<Base title="Press and media" description={`Facts, approved wording, the seal and a contact for journalists and partners writing about the ${site.name}.`}>
+  <PageHero eyebrow="Press and media" title="For journalists and partners" lede="Approved wording, the facts as they stand today, and how to credit our data. If you are on a deadline, write to us and say so." crumbs={[{ href: '/press/', label: 'Press' }]} />
+
+  <section class="section tight">
+    <div class="wrap split">
+      <div>
+        <h2>About the task force</h2>
+        <div class="boiler">
+          <div class="boiler-head"><b>In one paragraph</b><button type="button" class="btn ghost sm" data-copy="#boiler-short">Copy</button></div>
+          <p id="boiler-short">{short}</p>
+        </div>
+        <div class="boiler">
+          <div class="boiler-head"><b>In full</b><button type="button" class="btn ghost sm" data-copy="#boiler-long">Copy</button></div>
+          <p id="boiler-long">{long}</p>
+        </div>
+        <div class="boiler">
+          <div class="boiler-head"><b>Mission</b><button type="button" class="btn ghost sm" data-copy="#boiler-mission">Copy</button></div>
+          <p id="boiler-mission">{purpose.mission}</p>
+        </div>
+        <p class="callout mt2"><strong>Please get these right.</strong> We are a task force, not an agency: we advise and publish, and we do not declare outbreaks or issue official figures. Numbers on this site come from the sources named beside them, most often the World Health Organization, and should be credited to that source as well as to us.</p>
+      </div>
+      <aside>
+        <div class="card flat">
+          <span class="kicker">Facts at a glance</span>
+          <dl class="facts mt1">
+            {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+          <p class="small muted" style="margin-bottom:0">Counts are generated from the site itself. Data last refreshed {fmtDate(indicatorsFetchedAt)}.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid g3">
+      <div class="card">
+        <span class="kicker">Using our numbers</span>
+        <h3>Cite the view you used</h3>
+        <p>Every chart in the <a href={u('/watch/explorer/')}>data explorer</a> has a ready citation and a link that reopens the same view. Country pages offer a <a href={u('/watch/countries/')}>two-page brief</a> you can print or attach.</p>
+        <p class="small muted">Suggested credit: “Source: {site.name}, from WHO Global Health Observatory data.”</p>
+      </div>
+      <div class="card">
+        <span class="kicker">Before you quote</span>
+        <h3>Know what the number is</h3>
+        <p>Most indicators are modelled estimates that are revised every year, and a low case count can mean little disease or little looking. The <a href={u('/glossary/')}>glossary</a> explains each term in plain language, and <a href={u('/standards/')}>our standards</a> set out the limits.</p>
+      </div>
+      <div class="card">
+        <span class="kicker">Interviews and comment</span>
+        <h3>Talk to a practitioner</h3>
+        {founder && <p>For comment on outbreaks, disease data or modelling in Africa, ask for <a href={u(`/task-force/${founder.id}/`)}>{founder.data.name}</a>, {founder.data.role}.</p>}
+        {site.contactEmail && <p><a class="btn sm" href={`mailto:${site.contactEmail}?subject=${encodeURIComponent('Press enquiry')}`}>Email the press contact</a></p>}
+        <p class="small muted">We will say so when a question is outside what we know.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap split even" style="align-items:center">
+      <div class="brand-show"><Logo variant="seal" id="logo-press" label={`Seal of the ${site.name}`} /></div>
+      <div>
+        <p class="eyebrow">Identity</p>
+        <h2>Seal and name</h2>
+        <p class="muted">Write the name in full on first mention: “{site.name}”. After that, “the task force” is preferred to an abbreviation. Use the seal unaltered, with clear space around it.</p>
+        <div class="btn-row mt2">
+          <a class="btn ghost sm" href={u('/brand/seal.svg')} download>Seal (SVG)</a>
+          <a class="btn ghost sm" href={u('/brand/seal.png')} download>Seal (PNG)</a>
+          <a class="btn ghost sm" href={u('/brand/seal-on-dark.png')} download>For dark backgrounds (PNG)</a>
+          <a class="btn ghost sm" href={u('/brand/seal-one-colour.svg')} download>One colour</a>
+          <a class="btn ghost sm" href={u('/standards/#brand')}>All versions</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

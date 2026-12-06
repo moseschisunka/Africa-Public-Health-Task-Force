@@ -96,3 +96,22 @@ if (dlg) {
 document.addEventListener('click', (e) => {
   if ((e.target as Element).closest?.('[data-print]')) window.print();
 });
+// Copy buttons: data-copy holds a selector for the element whose text is copied.
+document.addEventListener('click', async (e) => {
+  const b = (e.target as Element).closest?.('[data-copy]') as HTMLElement | null;
+  if (!b) return;
+  const src = document.querySelector(b.dataset.copy!);
+  if (!src) return;
+  try {
+    await navigator.clipboard.writeText((src.textContent ?? '').trim());
+    const old = b.textContent;
+    b.textContent = 'Copied';
+    setTimeout(() => (b.textContent = old), 1600);
+  } catch {
+    const r = document.createRange();
+    r.selectNodeContents(src);
+    const s = getSelection();
+    s?.removeAllRanges();
+    s?.addRange(r);
+  }
+});

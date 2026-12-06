@@ -127,7 +127,7 @@ const spec = { x: cont.map(([y]) => y), xFmt: 'year' as const, decimals: initial
       </details>
 
       <noscript><p class="callout">The explorer needs JavaScript. Every indicator is also available as a plain <a href={u('/library/#open-data')}>CSV download</a>.</p></noscript>
-      <p class="callout info mt2"><strong>Before you quote a number.</strong> Most indicators here are modelled estimates that WHO revises every year; reported cases depend on how hard a country looks. The median is the middle country, not a population average. <a href={u('/standards/#data')}>How we handle data</a>.</p>
+      <p class="callout info mt2"><strong>Before you quote a number.</strong> Most indicators here are modelled estimates that WHO revises every year; reported cases depend on how hard a country looks. The median is the middle country, not a population average. <a href={u('/standards/#data')}>How we handle data</a> · <a href={u('/glossary/')}>Glossary of terms</a>.</p>
     </div>
   </section>
   <script id="explorer-data" type="application/json" set:html={JSON.stringify(cfg).replace(/</g, '\\u003c')} />
