@@ -46,7 +46,7 @@ Not yet: current cholera and mpox case counts (not published as open machine-rea
 ## Growth path
 
 1. **A living platform** (this build).
-2. **A working team:** fill the seats, publish a regular signals reading, review the models, register the organisation.
+2. **A working team:** fill the seats, publish a regular signals reading, review the models.
 3. **In the field:** first advisory engagements, EpiSphere pilot, training.
 4. **A continental bench:** members in every African Union region and standing agreements with ministries and public health institutes.
 
