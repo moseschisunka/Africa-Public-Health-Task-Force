@@ -31,4 +31,4 @@ Health units miss weeks. In many districts the clinic then sends the missed week
 
 Trial T2 tested the second change: leaving catch-up reports out of what the method learns. With it, an ordinary week crossed the line about 1.1% of the time, close to the promised 1%. Without it, only 0.6% did, so the line was stricter than intended and found fewer outbreaks.
 
-**What it cannot tell you yet.** These are simulated reports. We are testing the rule with partners on real district reports. It becomes confirmed only when a body outside the task force has done the same and says so.
+**What it cannot tell you yet.** These are simulated reports. Testing on real district reports, with partners, follows a [protocol frozen before any partner's data are seen](https://github.com/moseschisunka/EpiSphere/blob/main/research/PARTNER_TRIAL.md). It becomes confirmed only when a body outside the task force has done the same and says so.
