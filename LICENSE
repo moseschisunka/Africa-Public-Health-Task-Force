@@ -1,26 +1,149 @@
-MIT License
+AFRICA PUBLIC HEALTH TASK FORCE
+SOURCE-AVAILABLE LICENCE, VERSION 1.0
+9 December 2026
 
-Copyright (c) 2026 Africa Public Health Task Force
+Copyright (c) 2026 Moses Chisunka and the Africa Public Health Task Force.
+All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+THIS IS NOT AN OPEN SOURCE LICENCE. The code in this repository is public so
+that anyone can read it and check our work. It is not free to copy, reuse or
+change. If you want to do any of those things, you must ask first and receive
+permission in writing.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+1. WHAT THIS LICENCE COVERS
 
----
-The MIT licence above covers the code. Text, charts and templates published on
-the site are licensed CC BY 4.0. Third-party data (WHO, Open-Meteo, Natural
-Earth) keep their own licences; see /standards/ on the site.
+"The Software" means everything in this repository that is not listed in
+section 6, including:
+
+  a. all source code, scripts, stylesheets, page templates and components;
+  b. the code that fetches, checks, matches and processes data;
+  c. the code of every model, calculator and interactive tool;
+  d. the design of the website: its layout, visual style, interface and the
+     way its pages, maps and charts are arranged and behave;
+  e. the configuration, build and deployment files;
+  f. the documentation of how the Software works.
+
+"The Licensor" means Moses Chisunka, Founder and Managing Director of the
+Africa Public Health Task Force.
+
+"You" means any person or organisation that reads, receives or obtains the
+Software.
+
+
+2. WHAT YOU MAY DO WITHOUT ASKING
+
+You may:
+
+  a. visit and use the published website in the ordinary way;
+  b. read the Software on GitHub or on the website, in order to understand
+     it, check our methods, or decide whether to ask for permission;
+  c. report an error or a security problem to the Licensor in good faith;
+  d. do what the GitHub Terms of Service require every public repository to
+     allow, namely to view the repository and to fork it within GitHub. A
+     fork made on that basis gives You no right to do anything listed in
+     section 3.
+
+Nothing else is permitted.
+
+
+3. WHAT YOU MAY NOT DO WITHOUT WRITTEN PERMISSION
+
+Unless You hold written permission under section 4, You may not:
+
+  a. copy, download or reproduce the Software, in whole or in part, for any
+     purpose other than reading it under section 2;
+  b. use, run, install, host or deploy the Software, in whole or in part;
+  c. modify, adapt, translate, port or rearrange the Software, or create any
+     work derived from it or based on it;
+  d. merge the Software, or any part of it, into other software, a website,
+     a product or a service;
+  e. use the Software, its design or its structure to build a website, tool
+     or service that is the same as, similar to, or competes with the
+     website of the Africa Public Health Task Force;
+  f. distribute, publish, share, sublicense, sell, rent or lend the
+     Software, or any copy or modified version of it;
+  g. use the Software to train, fine-tune, test or improve any machine
+     learning or artificial intelligence system, or include it in a dataset
+     made for that purpose;
+  h. remove, hide or change any copyright notice, licence notice or
+     statement of authorship;
+  i. present the Software, or anything derived from it, as your own work or
+     as endorsed by the Africa Public Health Task Force.
+
+
+4. HOW TO ASK FOR PERMISSION
+
+  a. Write to the Licensor at chisunkamoses69@gmail.com. Say who You are,
+     which parts of the Software You want to use, what You want to do with
+     them, and for how long.
+  b. Permission is valid only if it is given in writing by the Licensor and
+     names You, the parts covered and the use allowed.
+  c. Permission covers only what it names. It is personal to You, cannot be
+     passed on to anyone else, and can carry conditions, including credit,
+     payment or a time limit.
+  d. No reply is not permission. Nothing on the website, in this repository
+     or in any conversation gives permission by implication.
+  e. The Licensor may refuse any request without giving a reason.
+
+
+5. CONTRIBUTIONS
+
+If You send the Licensor a correction, suggestion, piece of code or other
+contribution, You confirm that You have the right to send it, and You give
+the Licensor a permanent, worldwide, free and irrevocable right to use,
+change, publish and license it as part of the Software, without payment and
+without any obligation to You. You keep any copyright You hold in what You
+sent.
+
+
+6. WHAT THIS LICENCE DOES NOT COVER
+
+The following are not part of the Software. Each keeps its own terms.
+
+  a. Published content. The text, briefings, charts and downloadable files
+     published on the website are licensed under Creative Commons
+     Attribution 4.0 International (CC BY 4.0), unless a page or file says
+     otherwise. That licence covers the published words and pictures. It
+     does not cover the code or design that produced them.
+  b. Third-party data. Data from the World Health Organization, the World
+     Bank, the DHS Program, Open-Meteo, Natural Earth, geoBoundaries and any
+     other named source belong to their publishers and stay under their
+     publishers' terms, which are listed on the website's standards page.
+  c. Third-party software and fonts. Libraries, tools and fonts made by
+     others stay under the licences their authors gave them.
+  d. Name and marks. The name "Africa Public Health Task Force", its logo
+     and its seal may be used only to refer to the task force, as the
+     website's standards page describes. No other use is permitted.
+
+
+7. IF YOU BREAK THESE TERMS
+
+  a. Any right You have under this licence, and any permission given under
+     section 4, ends at once and without notice if You break these terms.
+  b. You must then stop all use of the Software and delete every copy and
+     every work derived from it that is in your possession or control.
+  c. The Licensor may take any action the law allows, including a claim for
+     an order to stop the use and for damages.
+
+
+8. NO WARRANTY
+
+The Software is provided as it is, without any warranty of any kind. To the
+fullest extent the law allows, the Licensor and the Africa Public Health Task
+Force are not liable for any loss or damage arising from the Software or
+from its use, whether or not that use was permitted. Nothing in the Software
+or on the website is clinical advice.
+
+
+9. GENERAL
+
+  a. All rights not expressly given to You in this licence are reserved to
+     the Licensor.
+  b. This licence is governed by the laws of the Republic of Zambia, and the
+     courts of Zambia have jurisdiction over any dispute about it. Nothing
+     here limits any right You have under law that cannot be excluded.
+  c. If a court finds part of this licence unenforceable, the rest stays in
+     force.
+  d. The Licensor may publish a new version of this licence. Each version of
+     the Software is governed by the licence published with it.

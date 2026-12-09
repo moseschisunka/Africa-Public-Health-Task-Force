@@ -2,6 +2,7 @@
   "name": "africa-public-health-task-force",
   "version": "0.1.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "description": "Website of the Africa Public Health Task Force: surveillance desk, model lab, briefings, software and advisory.",
   "scripts": {

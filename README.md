@@ -70,4 +70,6 @@ A custom domain can be added later in the same Pages settings; no code changes a
 
 ## Licence
 
-Code: MIT. Text, charts and templates: CC BY 4.0. Third-party data keep their own licences (see `/standards/`).
+**The code is not open source.** It is public so that anyone can read it and check our work, but all rights are reserved. You may not copy, reuse, run, modify or redistribute any part of the code or the site's design without written permission from the founder. See [LICENSE](LICENSE) for the full terms and how to ask.
+
+Published text, charts and downloadable files: CC BY 4.0, reusable with credit. Third-party data, software and fonts keep their own licences (see `/standards/`).
