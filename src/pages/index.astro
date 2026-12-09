@@ -301,7 +301,7 @@ const sc = { met: scRows.reduce((n, r) => n + r.met, 0), pairs: scRows.reduce((n
       <div class="grid g3">
         {software.map((s) => (
           <a class="card" href={u(`/software/#${s.id}`)}>
-            <div class="tags"><span class={`tag ${s.data.stage === 'Concept' ? '' : 'warn'}`}>{s.data.stage}</span><span class="tag">{s.data.category}</span></div>
+            <div class="tags"><span class={`tag ${s.data.stage === 'Concept' ? '' : 'warn'}`}>{s.data.stage}</span><span class="tag">{s.data.category}</span>{s.data.demo && <span class="tag brand">Live demonstration</span>}</div>
             <h3>{s.data.name}</h3>
             <p>{s.data.summary}</p>
           </a>
