@@ -43,7 +43,7 @@ const YEAR = now.getUTCFullYear();
 const days = (iso) => Math.floor((now - new Date(iso)) / 864e5);
 const memory = previous?.memory ?? {};
 const checks = [];
-const add = (group, level, title, detail, items = []) => checks.push({ id: `${group}-${checks.length + 1}`, group, level, title, detail, items: items.slice(0, 40), more: Math.max(0, items.length - 40) });
+const add = (group, level, title, detail, items = []) => checks.push({ id: `${group}-${checks.length + 1}`, group, level, title, detail, items: items.slice(0, 2000), more: Math.max(0, items.length - 2000) });
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 const getJson = async (url) => { const r = await fetch(url, { signal: AbortSignal.timeout(60000) }); if (!r.ok) throw new Error(`${r.status} ${url}`); return r.json(); };
 

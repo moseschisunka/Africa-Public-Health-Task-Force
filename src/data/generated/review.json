@@ -1,6 +1,6 @@
 {
- "checkedAt": "2026-12-09T12:36:15.636Z",
- "fullCheckedAt": "2026-12-09T12:29:37.474Z",
+ "checkedAt": "2026-12-09T13:15:05.216Z",
+ "fullCheckedAt": "2026-12-09T13:15:05.216Z",
  "totals": {
   "flag": 0,
   "note": 8,
@@ -229,7 +229,7 @@
     "Tuberculosis incidence, Zimbabwe, 2024: WHO 161, World Bank 203"
    ],
    "more": 0,
-   "fullAt": "2026-12-09T12:29:37.474Z"
+   "fullAt": "2026-12-09T13:15:05.216Z"
   },
   {
    "id": "Sources-1",
@@ -302,7 +302,7 @@
    "detail": "Checked 54 countries against geoBoundaries.",
    "items": [],
    "more": 0,
-   "fullAt": "2026-12-09T12:29:37.474Z"
+   "fullAt": "2026-12-09T13:15:05.216Z"
   }
  ],
  "boundaries": {
