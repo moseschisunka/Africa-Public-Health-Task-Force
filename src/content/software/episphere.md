@@ -12,14 +12,19 @@ features:
   - "A two-year chart for every unit and disease, with the usual range behind it"
   - "Runs offline on one computer and stores weekly counts only, with no patient records"
 stack: [Python, SQLite]
+home: https://moseschisunka.github.io/EpiSphere/
+try: https://moseschisunka.github.io/EpiSphere/try/
+demo: https://moseschisunka.github.io/EpiSphere/demo/
 repo: https://github.com/moseschisunka/EpiSphere
-demo: https://moseschisunka.github.io/EpiSphere/
+urgent: "A health system has 7 days to detect a suspected outbreak under the 7-1-7 target. In a study of 41 events in five countries, nearly half were not detected in that time."
+important: "An outbreak that doubles every week is 8 times larger after three weeks unnoticed. The counts that would show it are already collected. They need to be read the day they arrive."
+needSource: { label: "Resolve to Save Lives, 7-1-7 target", url: "https://resolvetosavelives.org/epidemic-prevention/7-1-7" }
 updated: 2026-12-09
 order: 1
 ---
 EpiSphere is where the task force's surveillance thinking becomes software. It does one job: each week it shows a district surveillance officer which counts need a call.
 
-You can try it now. The live demonstration uses made-up data, and nothing can be saved there. To use it with real reports, an officer runs it on their own computer, where the data stays.
+Try it on your own data. It runs inside your browser, there is nothing to install, and your reports stay on your computer: nothing is sent to us or to anyone else. Then tell us whether it worked and what we can improve, using the form at the bottom of this page.
 
 Its method has been tested on simulated reports, where it found 82% to 88% of outbreaks at about two to three false flags a week across a district.
 

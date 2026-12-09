@@ -191,6 +191,12 @@ const software = defineCollection({
     home: z.string().url().optional(),
     repo: z.string().url().optional(),
     demo: z.string().url().optional(),
+    /** Where a visitor can run the tool on their own data. */
+    try: z.string().url().optional(),
+    /** Why the tool is needed: what makes it urgent, and what is at stake. Shown at the top of its card. */
+    urgent: z.string().optional(),
+    important: z.string().optional(),
+    needSource: z.object({ label: z.string(), url: z.string().url() }).optional(),
     updated: z.coerce.date().optional(),
     order: z.number().default(100),
   }),

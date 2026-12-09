@@ -7,9 +7,10 @@ const items = await Promise.all((await getCollection('software')).sort((a, b) =>
 const stageTag: Record<string, string> = { Concept: 'tag', Prototype: 'tag warn', Pilot: 'tag brand', 'In use': 'tag solid' };
 import Logo from '../../components/Logo.astro';
 import { site } from '../../site';
+import ContactForm from '../../components/ContactForm.astro';
 ---
 <Base title="Software" description="Disease surveillance, outbreak management and facility records software built by the Africa Public Health Task Force for low-bandwidth, real-world health systems.">
-  <PageHero eyebrow="Software" title="Tools that make good public health the easy path" lede="We build software for surveillance, outbreak response and facility records. It is designed with the people who will use it, for the connectivity and power they really have." crumbs={[{ href: '/software/', label: 'Software' }]} />
+  <PageHero eyebrow="Software" title="Tools that make good public health the easy path" lede="We build software for surveillance, outbreak response and facility records, for the connectivity and power health workers really have. Each tool below says why it is needed now, and what is at stake." crumbs={[{ href: '/software/', label: 'Software' }]} />
   <section class="section tight">
     <div class="wrap stack">
       {items.map(({ s, Content }) => (
@@ -19,15 +20,24 @@ import { site } from '../../site';
               <div class="tags"><span class={stageTag[s.data.stage]}>{s.data.stage}</span><span class="tag">{s.data.category}</span></div>
               <h2 class="mb0">{s.data.name}</h2>
               <p class="lede" style="font-size:1.1rem">{s.data.summary}</p>
+              {(s.data.urgent || s.data.important) && (
+                <div class="need">
+                  {s.data.urgent && <div><span class="kicker"><i class="dot alert"></i>Why now</span><p>{s.data.urgent}</p></div>}
+                  {s.data.important && <div><span class="kicker">Why it matters</span><p>{s.data.important}</p></div>}
+                  {s.data.needSource && <p class="src">Source: <a href={s.data.needSource.url} rel="noopener">{s.data.needSource.label}</a></p>}
+                </div>
+              )}
               <div class="prose" style="font-size:1rem"><Content /></div>
               <div class="btn-row">
-                {s.data.home && <a class="btn sm" href={s.data.home} rel="noopener">Go to {s.data.name} ↗</a>}
-                {s.data.demo && <a class={s.data.home ? 'btn ghost sm' : 'btn sm'} href={s.data.demo} rel="noopener">Try the live demonstration ↗</a>}
-                {s.data.repo && <a class={s.data.home || s.data.demo ? 'btn ghost sm' : 'btn sm'} href={s.data.repo} rel="noopener">{s.data.home || s.data.demo ? 'View the code' : `Find ${s.data.name} on GitHub`} ↗</a>}
+                {s.data.try && <a class="btn sm" href={s.data.try} rel="noopener">Try it on your own data ↗</a>}
+                {s.data.try && <a class="btn ghost sm" href="#feedback">Tell us how it went</a>}
+                {s.data.home && <a class={s.data.try ? 'btn ghost sm' : 'btn sm'} href={s.data.home} rel="noopener">Go to {s.data.name} ↗</a>}
+                {s.data.demo && <a class={s.data.home || s.data.try ? 'btn ghost sm' : 'btn sm'} href={s.data.demo} rel="noopener">See it with made-up data ↗</a>}
+                {s.data.repo && <a class={s.data.home || s.data.demo || s.data.try ? 'btn ghost sm' : 'btn sm'} href={s.data.repo} rel="noopener">{s.data.home || s.data.demo || s.data.try ? 'View the code' : `Find ${s.data.name} on GitHub`} ↗</a>}
                 {s.data.stage === 'Concept' && <a class="btn ghost sm" href={u('/join/')}>Help design it</a>}
                 {s.data.stage === 'Prototype' && <a class="btn ghost sm" href={u('/advisory/')}>Pilot it with us</a>}
               </div>
-              {(s.data.home || s.data.repo || s.data.demo) && (
+              {(s.data.home || s.data.repo || s.data.demo || s.data.try) && (
                 <p class="leaving"><Logo id={`logo-sw-${s.id}`} /><span><strong>{s.data.name} lives on its own site.</strong> These links take you there. It is owned and maintained by the {site.name}, and carries our name where you arrive.</span></p>
               )}
             </div>
@@ -39,6 +49,31 @@ import { site } from '../../site';
           </div>
         </article>
       ))}
+    </div>
+  </section>
+  <section class="section" id="feedback">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">We need your help</p>
+        <h2>Tried EpiSphere on your own data? Tell us how it went.</h2>
+        <p class="lede">Our tools get better only when the people who do this work tell us what happened. Three answers are enough.</p>
+        <ol class="steps">
+          <li><div><strong>Did it match?</strong><span>Did the signals agree with what you already knew about those weeks?</span></div></li>
+          <li><div><strong>What was wrong?</strong><span>What did it miss, and what did it flag that turned out to be nothing?</span></div></li>
+          <li><div><strong>What should change?</strong><span>What was hard, and what would you do differently?</span></div></li>
+        </ol>
+        <p class="small muted">Tell us in words. Please do not send your data file or any patient details.</p>
+      </div>
+      <ContactForm subject="EpiSphere: how it went" submit="Send to the task force" fields={[
+        { name: 'name', label: 'Your name', half: true, required: true },
+        { name: 'role', label: 'Your role and district or organisation', half: true },
+        { name: 'email', label: 'Email, if you would like a reply', type: 'email', half: true },
+        { name: 'where', label: 'Where did you run it?', type: 'select', options: ['In my browser', 'On my own computer'], half: true },
+        { name: 'size', label: 'Roughly how much did you give it?', hint: 'For example, 24 health units, 8 diseases, 3 years of weekly counts.' },
+        { name: 'matched', label: 'Did the signals match what you already knew?', type: 'textarea', required: true },
+        { name: 'wrong', label: 'What did it miss, or flag wrongly?', type: 'textarea' },
+        { name: 'change', label: 'What was hard, and what would you change?', type: 'textarea' },
+      ]} />
     </div>
   </section>
   <section class="section band">

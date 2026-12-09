@@ -1096,3 +1096,22 @@ body.wide .section.tight { padding-block: clamp(1rem, 2.2vw, 1.5rem); }
 .review-item .limits-list { font-size: 0.86rem; color: var(--ink-2); line-height: 1.45; overflow-wrap: anywhere; }
 .review-empty { border: 1px dashed var(--line-2); border-radius: var(--radius); padding: 1rem 1.1rem; color: var(--ink-2); margin: 0; }
 .review-group { scroll-margin-top: 130px; }
+
+/* Why the work is needed: urgency and importance, stated with their sources */
+.whynow { display: grid; gap: 1.2rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.whynow > div { border-top: 3px solid var(--alert); padding-top: 0.85rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.whynow b { font: 560 clamp(1.8rem, 3.2vw, 2.5rem)/1.05 var(--font-display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.whynow p { margin: 0; color: var(--ink-2); font-size: 0.97rem; }
+.whynow a { margin-top: auto; font-size: 0.8rem; color: var(--ink-3); }
+.cost { margin: 1.6rem 0 0; padding: 0.9rem 1.1rem; border-left: 3px solid var(--alert); background: var(--alert-bg); border-radius: 0 var(--radius) var(--radius) 0; max-width: 78ch; }
+.card.who { display: flex; flex-direction: column; gap: 0.6rem; }
+.card.who h3 { font-size: 1.15rem; line-height: 1.3; }
+.card.who .foot { margin-top: auto; padding-top: 0.6rem; border-top: 0; }
+.need { display: grid; gap: 0.9rem 1.4rem; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 1rem 1.1rem; border: 1px solid var(--line); border-left: 3px solid var(--alert); border-radius: var(--radius); background: var(--bg); }
+.need .kicker { display: inline-flex; align-items: center; gap: 0.5em; margin-bottom: 0.3rem; }
+.need .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.need .dot.alert { background: var(--alert); }
+.need p { margin: 0; font-size: 0.95rem; color: var(--ink); }
+.need .src { grid-column: 1 / -1; font-size: 0.8rem; color: var(--ink-3); }
+@media (max-width: 900px) { .whynow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .whynow, .need { grid-template-columns: minmax(0, 1fr); } }

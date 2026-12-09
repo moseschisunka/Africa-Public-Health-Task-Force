@@ -37,6 +37,14 @@ const teaser = {
     { name: 'Response from day 14', values: early.spec.series[1].values, slot: 3 as const },
   ],
 };
+const episphere = software.find((x) => x.id === 'episphere');
+const tryUrl = episphere?.data.try ?? u('/software/#episphere');
+const delay = Math.round(num(late.readouts[1].value) / num(early.readouts[1].value));
+const who = [
+  { tag: 'District and provincial health teams', pain: 'You hold the weekly counts, but nobody on the team has the hours to analyse them.', give: 'Free tools that read your own data and show what needs a call this week, with the reason in plain words.', href: tryUrl, go: 'Try EpiSphere on your own data', out: true },
+  { tag: 'Ministries, institutes and partners', pain: 'You have to decide quickly, and you need analysis you can check.', give: 'Outbreak analytics, scenario models and surveillance reviews from practitioners, with methods and limits stated.', href: u('/advisory/#request'), go: 'Request a consultation', out: false },
+  { tag: 'Practitioners and students', pain: 'You have the skills, and want them used on real problems with your name on the work.', give: 'A working group, a few hours a week, and public credit for what you build and publish.', href: u('/join/'), go: 'Join the task force', out: false },
+];
 const programmes = (await getCollection('programmes')).sort((a, b) => a.data.order - b.data.order);
 const recentEv = recentEvents(120);
 const affected = recentCountries(120);
@@ -72,12 +80,13 @@ const sc = { met: scRows.reduce((n, r) => n + r.met, 0), pairs: scRows.reduce((n
     <div class="wrap split wide-left" style="align-items:center">
       <div>
         <p class="eyebrow"><span class="dot"></span>Independent · Practitioner-led · Founded {site.founded} in Zambia</p>
-        <h1>So the next pandemic finds Africa <em>ready.</em></h1>
-        <p class="lede mt2">We are a task force of epidemiologists, biostatisticians, clinicians, environmental health specialists and engineers. We watch for outbreaks, model how to contain them, advise the people who must decide, and build the software that makes it work.</p>
+        <h1>See the outbreak sooner. <em>Act the same week.</em></h1>
+        <p class="lede mt2">We give district and national health teams in Africa free tools to read their own surveillance data, open models to test a response before it is needed, and practitioners to ask. Built in Africa and tested in the open, so the next pandemic finds Africa ready.</p>
         <div class="btn-row mt2">
-          <a class="btn" href={u('/watch/')}>Open the surveillance desk</a>
-          <a class="btn ghost" href={u('/join/')}>Join the task force</a>
+          <a class="btn" href={tryUrl} rel="noopener">Try EpiSphere on your own data</a>
+          <a class="btn ghost" href={u('/watch/')}>Open the surveillance desk</a>
         </div>
+        <p class="small mt1"><a class="more" href={u('/advisory/#request')}>For ministries and partners: request help</a></p>
       </div>
       <div class="situation">
         <div class="situation-map">
@@ -89,6 +98,35 @@ const sc = { met: scRows.reduce((n, r) => n + r.met, 0), pairs: scRows.reduce((n
           </div>
         </div>
         <SignalBoard limit={3} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight" id="why-now" style="border-top:0;padding-top:0">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow"><span class="dot alert"></span>Why this cannot wait</p><h2>An outbreak does not wait for a report to be read</h2><p>The data to see most outbreaks early already exist. What is missing in many districts is someone, or something, that reads them in time.</p></div></div>
+      <div class="whynow">
+        <div><b>{outbreakEvents().length}</b><p>outbreak events in Africa have had a WHO notice since {fmtDate(signals.items.at(-1)!.date)}. Every one began as a handful of cases in one place.</p><a href={u('/watch/')}>Our surveillance desk, from WHO notices</a></div>
+        <div><b>Over 100</b><p>public health emergencies are recorded in the WHO African Region every year. Most of them are disease outbreaks.</p><a href="https://afro.who.int/health-topics/emergencies" rel="noopener">WHO Regional Office for Africa</a></div>
+        <div><b>7 days</b><p>is the target for detecting a suspected outbreak. In a study of 41 events in five countries, 54% met it. Nearly half did not.</p><a href="https://resolvetosavelives.org/epidemic-prevention/7-1-7" rel="noopener">Resolve to Save Lives, 7-1-7 target</a></div>
+        <div><b>{below} of {scores.length}</b><p>African countries score below 60 out of 100 on their own assessment of readiness for a health emergency.</p><a href={u('/watch/readiness/')}>WHO self-assessments, {ihr.latestYear}</a></div>
+      </div>
+      <p class="cost"><strong>What the delay costs.</strong> In our simple model of a city, an identical response started on day 60 instead of day 14 ends with about {delay} times as many people infected. <a href={u('/models/seir-response-timing/')}>Try the model</a>. It is a teaching model, not a forecast.</p>
+    </div>
+  </section>
+
+  <section class="section tight" id="who" style="border-top:0;padding-top:0">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">Who we work for</p><h2>Three groups, one promise: something you can act on this week</h2><p>Built for the district as well as the capital. Tested in public, with the limits stated. Free to use.</p></div></div>
+      <div class="grid g3">
+        {who.map((w) => (
+          <div class="card who">
+            <span class="kicker">{w.tag}</span>
+            <h3>{w.pain}</h3>
+            <p>{w.give}</p>
+            <div class="foot"><a class="btn sm" href={w.href} rel={w.out ? 'noopener' : undefined}>{w.go}{w.out ? ' ↗' : ''}</a></div>
+          </div>
+        ))}
       </div>
     </div>
   </section>
