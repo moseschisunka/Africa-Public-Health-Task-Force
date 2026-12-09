@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-09T13:15:05.216Z",
+ "checkedAt": "2026-12-09T13:18:31.791Z",
  "fullCheckedAt": "2026-12-09T13:15:05.216Z",
  "totals": {
   "flag": 0,
@@ -11,7 +11,7 @@
    "key": "indicators",
    "publisher": "WHO Global Health Observatory",
    "what": "Health indicators for every country",
-   "lastSuccess": "2026-12-09T12:36:05.501Z",
+   "lastSuccess": "2026-12-09T13:18:18.319Z",
    "ok": true,
    "ageDays": 0,
    "error": null
@@ -20,7 +20,7 @@
    "key": "ihr",
    "publisher": "WHO e-SPAR",
    "what": "Emergency readiness scores",
-   "lastSuccess": "2026-12-09T12:36:08.622Z",
+   "lastSuccess": "2026-12-09T13:18:22.687Z",
    "ok": true,
    "ageDays": 0,
    "error": null
@@ -29,7 +29,7 @@
    "key": "signals",
    "publisher": "WHO Disease Outbreak News",
    "what": "Outbreak notices",
-   "lastSuccess": "2026-12-09T12:36:10.686Z",
+   "lastSuccess": "2026-12-09T13:18:24.516Z",
    "ok": true,
    "ageDays": 0,
    "error": null
@@ -38,7 +38,7 @@
    "key": "rainfall",
    "publisher": "Open-Meteo",
    "what": "Rainfall for each capital",
-   "lastSuccess": "2026-12-09T12:36:10.860Z",
+   "lastSuccess": "2026-12-09T13:18:24.772Z",
    "ok": true,
    "ageDays": 0,
    "error": null
@@ -47,7 +47,7 @@
    "key": "demographics",
    "publisher": "World Bank World Development Indicators",
    "what": "Population and age structure",
-   "lastSuccess": "2026-12-09T12:36:11.567Z",
+   "lastSuccess": "2026-12-09T13:18:25.501Z",
    "ok": true,
    "ageDays": 0,
    "error": null
@@ -56,7 +56,7 @@
    "key": "subnational",
    "publisher": "The DHS Program",
    "what": "Survey results by province and county",
-   "lastSuccess": "2026-12-09T12:36:15.528Z",
+   "lastSuccess": "2026-12-09T13:18:31.694Z",
    "ok": true,
    "ageDays": 0,
    "error": null
