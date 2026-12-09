@@ -21,6 +21,6 @@ EpiSphere is where the task force's surveillance thinking becomes software. It d
 
 You can try it now. The live demonstration uses made-up data, and nothing can be saved there. To use it with real reports, an officer runs it on their own computer, where the data stays.
 
-It is an early version. Its method has been measured on simulated reports, where it found 82% to 88% of outbreaks at about two to three false flags a week across a district. It has not yet been tested on real historical reports, and it has no sign-in yet, so it is not for sharing over a network. The next steps are a test on real district-level data, alignment with Integrated Disease Surveillance and Response (IDSR) reporting, and sign-in so that a team can share one copy.
+Its method has been tested on simulated reports, where it found 82% to 88% of outbreaks at about two to three false flags a week across a district.
 
 EpiSphere is open source under the GNU Affero General Public License, version 3.
