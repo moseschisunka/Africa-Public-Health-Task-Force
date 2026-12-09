@@ -83,9 +83,9 @@ const wet = rainSummary().sort((a, b) => b.next7 - a.next7).slice(0, 3);
           <div class="foot"><span>Wettest week ahead: {wet.map((w) => w.city).join(', ')}</span><span>→</span></div>
         </a>
         <a class="card" href={u('/watch/countries/')}>
-          <span class="kicker">54 profiles</span>
-          <h3>Country profiles</h3>
-          <p>One page per country: outbreak notices, disease trends, health system capacity and readiness, side by side with the continental median.</p>
+          <span class="kicker">54 countries · provinces and regions</span>
+          <h3>Country atlas</h3>
+          <p>Zoom from the continent into any country and its provinces: people, chronic and infectious disease in plain words, survey results by area, notices and our own analysis.</p>
           <div class="foot"><span>From Algeria to Zimbabwe</span><span>→</span></div>
         </a>
       </div>

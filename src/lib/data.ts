@@ -245,3 +245,38 @@ export function rainSummary() {
     return { ...c, country: byIso.get(c.iso3)!, past30: sum(past), last7: sum(past.slice(-7)), next7: sum(next), wettest: Math.max(...c.days.map(([, v]) => v)) };
   });
 }
+
+// ---- Demographics (World Bank) -------------------------------------------
+import demographicsRaw from '../data/generated/demographics.json';
+import subnationalRaw from '../data/generated/subnational.json';
+import areasRaw from '../data/areas.json';
+
+export interface Measure { code: string; label: string; unit: string; decimals: number; series: Record<string, [number, number][]> }
+export const demographics = demographicsRaw as unknown as { fetchedAt: string; source: string; sourceUrl: string; sourceUpdated: string; measures: Record<string, Measure> };
+/** Latest value of a demographic measure for one country. */
+export function demo(key: string, iso: string): { year: number; value: number } | null {
+  const s = demographics.measures[key]?.series[iso];
+  return s?.length ? { year: s.at(-1)![0], value: s.at(-1)![1] } : null;
+}
+export const africaPopulation = () => countries.reduce((t, c) => t + (demo('population', c.iso3)?.value ?? 0), 0);
+
+// ---- Provinces, regions and counties -------------------------------------
+export interface Area { id: string; name: string; type: string; alt: string[] }
+export const areas = areasRaw as unknown as Record<string, { box: number[]; areas: Area[] }>;
+export const areaKey = (s: string) =>
+  String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and')
+    .replace(/\b(province|region|state|county|district|governorate|city)\b/g, '').replace(/[^a-z0-9]/g, '');
+/** Find an area of a country by any of its names. */
+export function findArea(iso: string, name: string): Area | undefined {
+  const k = areaKey(name);
+  const list = areas[iso]?.areas ?? [];
+  return list.find((a) => areaKey(a.name) === k) ?? list.find((a) => a.alt.some((n) => areaKey(n) === k));
+}
+
+/** Survey results below national level (DHS Program). Rows are [name, value, area id or null, low?, high?]. */
+export type SubRow = [string, number, string | null, number?, number?];
+export interface SubMeasure { key: string; label: string; unit: string; group: string; dir: 'worse' | 'better' | 'neutral'; decimals: number; code: string }
+export const subnational = subnationalRaw as unknown as {
+  fetchedAt: string; source: string; sourceUrl: string; catalogue: SubMeasure[];
+  countries: Record<string, { surveys: Record<string, { year: number; label: string }>; measures: Record<string, { survey: string; rows: SubRow[] }[]> }>;
+};

@@ -4,6 +4,7 @@ summary: "Outbreaks are detected by people, modelled by people and stopped by pe
 date: 2026-12-03
 type: Announcement
 authors: [moses-chisunka]
+scope: Africa-wide
 tags: [preparedness, task force]
 featured: true
 ---

@@ -55,3 +55,25 @@ Fix the page, add a dated note saying what changed, and commit. The repository h
 - Research programmes are edited by admins in the Research programmes collection. Update the "Last updated" date whenever the text changes.
 - Every chart and table prints the years its data cover, when the source last changed it and when the site retrieved it. These come from the data itself; nothing needs to be typed. `/library/#open-data` lists the status of every dataset.
 - To add an indicator, add one line to `INDICATORS` in `scripts/fetch-data.mjs` and list its key under a topic in `src/lib/topics.ts`.
+
+## Saying where a briefing applies
+
+Every briefing and member note carries three fields that place it on the country atlas:
+
+- **Where does this apply?** Choose *Africa-wide* or *Country-specific*.
+- **Countries.** Required when the piece is country-specific. It then appears on each of those countries in the atlas, on the country profile, and under the "About" filter on the briefings page.
+- **Provinces, regions or counties.** Optional. Write the names as the atlas shows them (for example `Copperbelt`). A name the atlas recognises becomes a link that opens the map on that area; any other name is shown as a plain label.
+
+In a Markdown file the same fields look like this:
+
+```yaml
+scope: Country-specific
+countries: [ZMB]
+areas: [Copperbelt, Lusaka]
+```
+
+## The country atlas and its data
+
+- Boundaries come from Natural Earth and are rebuilt by hand with `node scripts/build-geo.mjs`. Some countries have reorganised their provinces since that map was drawn.
+- Population figures come from the World Bank; province-level figures come from Demographic and Health Surveys. Both refresh with `npm run data`.
+- The sentences under "In plain words" and the "out of every 100" pictures are generated from those figures in `src/lib/story.ts`. Change the wording there, never by hand on a page.

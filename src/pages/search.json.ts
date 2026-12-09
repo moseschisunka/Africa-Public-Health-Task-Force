@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { countries, indicatorList, familyOf } from '../lib/data';
+import { countries, indicatorList, familyOf, areas } from '../lib/data';
 import { topics } from '../lib/topics';
 import { u } from '../lib/paths';
 import { glossary, slugify } from '../data/glossary';
@@ -18,7 +18,7 @@ export const GET: APIRoute = async () => {
     ['Outbreak signals', '/watch/signals/', 'who disease outbreak news alerts'],
     ['Emergency readiness', '/watch/readiness/', 'ihr spar capacity preparedness'],
     ['Climate and rainfall', '/watch/climate/', 'rain weather flood forecast'],
-    ['All countries', '/watch/countries/', 'profiles'],
+    ['Country atlas', '/watch/countries/', 'map zoom provinces regions counties profiles demographics population'],
     ['Model Lab', '/models/', 'simulation seir forecast'],
     ['Research and publications', '/research/', 'papers programmes register'],
     ['Briefings', '/briefings/', 'blog analysis articles'],
@@ -34,6 +34,7 @@ export const GET: APIRoute = async () => {
     ['Press and media', '/press/', 'journalists boilerplate logo seal contact interview'],
   ] as const) add(t, 'Page', h, x);
   for (const c of countries) add(c.name, 'Country', `/watch/countries/${c.slug}/`, `${c.iso3} ${c.city} ${c.aliases.join(' ')} ${c.region} Africa`);
+  for (const c of countries) for (const a of areas[c.iso3]?.areas ?? []) add(`${a.name}, ${c.name}`, a.type, `/watch/countries/?c=${c.slug}&a=${a.id}`, a.alt.join(' '));
   for (const t of topics) add(t.name, 'Disease topic', `/watch/diseases/${t.slug}/`, `${t.family} ${t.lede}`);
   for (const i of indicatorList) add(i.label, 'Indicator', `/watch/explorer/?i=${i.key}`, `${familyOf(i.group).short} ${i.unit} ${i.code}`);
   for (const b of await getCollection('briefings', (x) => !x.data.draft)) add(b.data.title, b.data.type, `/briefings/${b.id}/`, `${b.data.summary} ${b.data.tags.join(' ')}`);

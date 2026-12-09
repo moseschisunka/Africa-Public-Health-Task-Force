@@ -12,11 +12,19 @@ import { fmtNum, fmtDate } from '../../../lib/format';
 import { u } from '../../../lib/paths';
 import { targets, read, statusLabel, statusMark } from '../../../lib/targets';
 import type { ChartSpec } from '../../../lib/linechart';
+import { getCollection } from 'astro:content';
+import { countryStory } from '../../../lib/story';
+import { coverageOf, atlasHref } from '../../../lib/coverage';
+import { areas, subnational } from '../../../lib/data';
 
 export function getStaticPaths() {
   return countries.map((c) => ({ params: { slug: c.slug }, props: { c } }));
 }
 const { c } = Astro.props;
+const story = countryStory(c.iso3);
+const myAreas = areas[c.iso3]?.areas ?? [];
+const hasSurvey = Boolean(subnational.countries[c.iso3]);
+const writing = (await getCollection('briefings', (b) => !b.data.draft)).filter((b) => coverageOf(b.data).countries.some((x) => x.iso3 === c.iso3)).sort((a, b) => +b.data.date - +a.data.date);
 const card = targets.map((t) => ({ t, r: read(t, c.iso3) }));
 const cardMet = card.filter((x) => x.r.status === 'met').length;
 const cardRated = card.filter((x) => x.r.status !== 'none').length;
@@ -87,8 +95,27 @@ const next = countries[(idx + 1) % countries.length];
       ))}
       <div class="stat"><div class="label">Against the African median</div><div class="value">{better} <small style="font-size:0.5em;color:var(--ink-3)">better</small> {worse} <small style="font-size:0.5em;color:var(--ink-3)">worse</small></div><div class="note">Across {better + worse + all.filter((a) => a.verdict === 'same').length} comparable indicators</div></div>
     </div>
-    <div class="btn-row mt2"><a class="btn sm" href={u(`/watch/countries/${c.slug}/brief/`)}>Two-page brief (PDF)</a><a class="btn ghost sm" href={u(`/watch/explorer/?c=${c.iso3}`)}>Open in the data explorer</a></div>
+    <div class="btn-row mt2"><a class="btn sm" href={u(`/watch/countries/${c.slug}/brief/`)}>Two-page brief (PDF)</a><a class="btn ghost sm" href={u(atlasHref(c.slug))}>Open on the atlas map</a><a class="btn ghost sm" href={u(`/watch/explorer/?c=${c.iso3}`)}>Open in the data explorer</a></div>
   </PageHero>
+
+  <section class="section tight" id="plain">
+    <div class="wrap split">
+      <div class="atlas-story">
+        <p class="kicker">In plain words</p>
+        {story.map((t) => <p>{t}</p>)}
+      </div>
+      <aside class="card flat">
+        <span class="kicker">Inside {c.name}</span>
+        <h3>{myAreas.length} {myAreas.length === 1 ? 'area' : 'areas'} on the atlas</h3>
+        <p class="small">{hasSurvey ? `Survey results by ${(myAreas[0]?.type ?? 'area').toLowerCase()} for HIV, malaria, vaccination, nutrition, chronic disease risks and living conditions.` : 'No recent survey results below national level in our sources; areas are mapped so that writing can be tagged to them.'}</p>
+        <p><a class="btn sm" href={u(`${atlasHref(c.slug)}&t=inside`)}>Zoom into {c.name}</a></p>
+        {writing.length > 0 && <>
+          <span class="kicker">Our writing about {c.name}</span>
+          <ul class="atlas-list">{writing.slice(0, 4).map((b) => <li><a href={u(`/briefings/${b.id}/`)}>{b.data.title}</a><span>{b.data.type} · {fmtDate(b.data.date)}</span></li>)}</ul>
+        </>}
+      </aside>
+    </div>
+  </section>
   <WatchNav />
 
   <section class="section tight" id="targets">

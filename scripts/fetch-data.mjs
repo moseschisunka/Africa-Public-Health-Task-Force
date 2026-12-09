@@ -11,9 +11,11 @@
  *   - WHO Global Health Observatory OData API  (annual indicators)
  *   - WHO Disease Outbreak News API            (outbreak signals)
  *   - Open-Meteo forecast API                  (daily rainfall, CC BY 4.0)
+ *   - World Bank Open Data API                 (population and demographics, CC BY 4.0)
+ *   - DHS Program API                          (survey results by province or region)
  *
  * Run:  npm run data            (all sources)
- *       npm run data -- signals (one source: indicators | ihr | signals | rainfall)
+ *       npm run data -- signals (one source: indicators | ihr | signals | rainfall | demographics | subnational)
  */
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -346,7 +348,144 @@ async function fetchRainfall() {
   };
 }
 
-const SOURCES = { indicators: fetchIndicators, ihr: fetchIhr, signals: fetchSignals, rainfall: fetchRainfall };
+/** Population and demographics, from the World Bank's World Development Indicators. */
+const WB = [
+  ['population', 'SP.POP.TOTL', 'Population', 'people', 0],
+  ['pop_growth', 'SP.POP.GROW', 'Population growth', '% a year', 1],
+  ['urban', 'SP.URB.TOTL.IN.ZS', 'Living in towns and cities', '% of population', 0],
+  ['under15', 'SP.POP.0014.TO.ZS', 'Aged under 15', '% of population', 0],
+  ['working_age', 'SP.POP.1564.TO.ZS', 'Aged 15 to 64', '% of population', 0],
+  ['over65', 'SP.POP.65UP.TO.ZS', 'Aged 65 and over', '% of population', 1],
+  ['fertility', 'SP.DYN.TFRT.IN', 'Births per woman', 'total fertility rate', 1],
+  ['birth_rate', 'SP.DYN.CBRT.IN', 'Births', 'per 1,000 people a year', 0],
+  ['death_rate', 'SP.DYN.CDRT.IN', 'Deaths', 'per 1,000 people a year', 1],
+  ['density', 'EN.POP.DNST', 'Population density', 'people per sq km', 0],
+  ['gdp_per_head', 'NY.GDP.PCAP.CD', 'Income per person', 'US$ a year (GDP per head)', 0],
+];
+async function fetchDemographics() {
+  const measures = {};
+  let updated = '';
+  for (const [key, code, label, unit, decimals] of WB) {
+    const res = await getJson(`https://api.worldbank.org/v2/country/all/indicator/${code}?format=json&per_page=20000&date=2000:2030`);
+    if (!Array.isArray(res) || !Array.isArray(res[1])) throw new Error(`World Bank ${code}: unexpected reply`);
+    updated = res[0].lastupdated > updated ? res[0].lastupdated : updated;
+    const series = {};
+    for (const r of res[1]) {
+      if (!ISO.has(r.countryiso3code) || r.value == null) continue;
+      (series[r.countryiso3code] ??= []).push([Number(r.date), Number(Number(r.value).toFixed(decimals + 1))]);
+    }
+    for (const k of Object.keys(series)) series[k].sort((a, b) => a[0] - b[0]);
+    measures[key] = { code, label, unit, decimals, series };
+    console.log(`  ${key}: ${Object.keys(series).length} countries`);
+  }
+  if (Object.keys(measures.population.series).length < 45) throw new Error('population series too thin');
+  return { source: 'World Bank, World Development Indicators (CC BY 4.0)', sourceUrl: 'https://data.worldbank.org/', sourceUpdated: updated, measures };
+}
+
+/**
+ * Survey results by province or region, from the Demographic and Health Surveys
+ * (DHS) Program. Each figure is a survey estimate with a margin of error, for the
+ * year the survey was done; countries are surveyed every few years, not annually.
+ */
+const D = (id, key, label, unit, group, dir, decimals = 1) => ({ id, key, label, unit, group, dir, decimals });
+export const SUBNATIONAL = [
+  D('HA_HIVP_B_HIV', 'hiv', 'HIV prevalence', '% of adults tested', 'Infectious diseases', 'worse'),
+  D('ML_PMAL_C_RDT', 'malaria_children', 'Malaria in young children', '% of children 6 to 59 months positive on a rapid test', 'Infectious diseases', 'worse'),
+  D('ML_NETC_C_ITN', 'itn_children', 'Children sleeping under a treated net', '% of children under 5', 'Infectious diseases', 'better'),
+  D('CH_DIAR_C_DIA', 'diarrhoea', 'Children with recent diarrhoea', '% of young children, last two weeks', 'Infectious diseases', 'worse'),
+  D('CH_ARIS_C_ARI', 'ari', 'Children with signs of chest infection', '% of young children, last two weeks', 'Infectious diseases', 'worse'),
+  D('CH_FEVR_C_FEV', 'fever', 'Children with recent fever', '% of young children, last two weeks', 'Infectious diseases', 'worse'),
+  D('CH_VACC_C_BAS', 'vacc_basic', 'Children with all basic vaccinations', '% of children 12 to 23 months', 'Vaccination', 'better'),
+  D('CH_VACC_C_MSL', 'vacc_measles', 'Measles vaccination', '% of children 12 to 23 months', 'Vaccination', 'better'),
+  D('CH_VACC_C_DP3', 'vacc_dtp3', 'DTP3 vaccination', '% of children 12 to 23 months', 'Vaccination', 'better'),
+  D('CH_VACC_C_NON', 'vacc_none', 'Children with no vaccinations', '% of children 12 to 23 months', 'Vaccination', 'worse'),
+  D('AN_NUTS_W_OWT', 'overweight_women', 'Women overweight or obese', '% of women 15 to 49', 'Chronic disease risks', 'worse'),
+  D('AN_NUTS_W_OBS', 'obese_women', 'Women with obesity', '% of women 15 to 49', 'Chronic disease risks', 'worse'),
+  D('AH_TOBC_M_ANY', 'smoking_men', 'Men who smoke', '% of men 15 to 49', 'Chronic disease risks', 'worse'),
+  D('AN_ANEM_W_ANY', 'anaemia_women', 'Women with anaemia', '% of women 15 to 49', 'Chronic disease risks', 'worse'),
+  D('CM_ECMR_C_U5M', 'under5', 'Under-five mortality', 'deaths per 1,000 live births', 'Mothers and children', 'worse', 0),
+  D('CN_NUTS_C_HA2', 'stunting', 'Children stunted', '% of children under 5', 'Mothers and children', 'worse'),
+  D('CN_NUTS_C_WH2', 'wasting', 'Children wasted', '% of children under 5', 'Mothers and children', 'worse'),
+  D('RH_DELA_C_SKP', 'skilled_birth', 'Births with a skilled attendant', '% of births', 'Mothers and children', 'better'),
+  D('RH_ANCN_W_N4P', 'anc4', 'Four or more antenatal visits', '% of women with a recent birth', 'Mothers and children', 'better'),
+  D('FP_CUSM_W_MOD', 'contraception', 'Modern contraceptive use', '% of married women 15 to 49', 'Mothers and children', 'better'),
+  D('FE_FRTR_W_TFR', 'fertility', 'Births per woman', 'total fertility rate', 'Mothers and children', 'neutral'),
+  D('WS_SRCE_P_IMP', 'water', 'Improved water source', '% of population', 'Living conditions', 'better'),
+  D('WS_TLET_P_IMP', 'sanitation', 'Improved sanitation', '% of population', 'Living conditions', 'better'),
+  D('HC_ELEC_P_ELC', 'electricity', 'Homes with electricity', '% of population', 'Living conditions', 'better'),
+  D('ED_LITR_W_LIT', 'literacy_women', 'Women who can read', '% of women 15 to 49', 'Living conditions', 'better'),
+];
+const norm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, 'and')
+  .replace(/\b(province|region|state|county|district|governorate|city|urban|rural|wilaya|prefecture|federal capital territory|administration|zone)\b/g, '')
+  .replace(/[^a-z0-9]/g, '');
+async function fetchSubnational() {
+  const areas = JSON.parse(await readFile(path.join(root, 'src/data/areas.json'), 'utf8'));
+  const list = (await getJson('https://api.dhsprogram.com/rest/dhs/countries?f=json&perpage=300')).Data.filter((c) => ISO.has(c.ISO3_CountryCode));
+  const byId = new Map(SUBNATIONAL.map((d) => [d.id, d]));
+  const out = {};
+  let failed = 0;
+  for (const c of list) {
+    const iso = c.ISO3_CountryCode;
+    try {
+      const rows = [];
+      for (let page = 1; page < 30; page++) {
+        const res = await getJson(`https://api.dhsprogram.com/rest/dhs/data?countryIds=${c.DHS_CountryCode}&indicatorIds=${SUBNATIONAL.map((d) => d.id).join(',')}&breakdown=subnational&f=json&perpage=5000&page=${page}&returnFields=IndicatorId,Value,SurveyId,SurveyYear,SurveyYearLabel,SurveyType,CharacteristicLabel,CILow,CIHigh,LevelRank,IsPreferred,ByVariableLabel`);
+        rows.push(...res.Data);
+        if (page >= res.TotalPages) break;
+      }
+      // Match survey region names to the boundaries on our map.
+      const lookup = new Map();
+      // An area's own name always wins over another area's alternative spelling.
+      for (const a of areas[iso]?.areas ?? []) lookup.set(norm(a.name), a.id);
+      for (const a of areas[iso]?.areas ?? []) for (const n of a.alt) if (norm(n) && !lookup.has(norm(n))) lookup.set(norm(n), a.id);
+      const surveys = {};
+      const measures = {};
+      for (const r of rows) {
+        const d = byId.get(r.IndicatorId);
+        if (!d || r.Value == null || !r.IsPreferred) continue;
+        const name = String(r.CharacteristicLabel).replace(/^\.+/, '').trim();
+        if (!name) continue;
+        surveys[r.SurveyId] = { year: r.SurveyYear, label: `${r.SurveyYearLabel} ${r.SurveyType}` };
+        const m = (measures[d.key] ??= {});
+        const lvl = ((m[r.SurveyId] ??= {})[r.LevelRank ?? 1] ??= []);
+        const row = [name, r.Value, lookup.get(norm(name)) ?? null];
+        if (r.CILow && r.CIHigh) row.push(r.CILow, r.CIHigh);
+        lvl.push(row);
+      }
+      const keep = {};
+      for (const [key, bySurvey] of Object.entries(measures)) {
+        const ids = Object.keys(bySurvey).sort((a, b) => surveys[b].year - surveys[a].year).slice(0, 3);
+        keep[key] = ids.map((id) => {
+          // Prefer the level that lines up with the map; otherwise the broadest one.
+          const levels = Object.entries(bySurvey[id]).map(([rank, list]) => ({ rank: Number(rank), list, hit: list.filter((x) => x[2]).length }));
+          levels.sort((a, b) => b.hit - a.hit || a.rank - b.rank);
+          const best = levels[0];
+          const seen = new Set();
+          const list = best.list.filter((x) => !seen.has(x[0]) && seen.add(x[0])).map((x) => (best.hit ? x : [x[0], x[1], null, ...x.slice(3)]));
+          return { survey: id, rows: list };
+        }).filter((s) => s.rows.length > 1);
+        if (!keep[key].length) delete keep[key];
+      }
+      const used = new Set(Object.values(keep).flatMap((l) => l.map((s) => s.survey)));
+      if (Object.keys(keep).length) out[iso] = { surveys: Object.fromEntries(Object.entries(surveys).filter(([k]) => used.has(k))), measures: keep };
+    } catch (err) {
+      failed++;
+      console.warn(`  ${iso}: ${err.message}`);
+    }
+  }
+  const n = Object.keys(out).length;
+  console.log(`  subnational: ${n} countries (${failed} failed)`);
+  if (n < 25) throw new Error('too few countries returned');
+  return {
+    source: 'The DHS Program (Demographic and Health Surveys), ICF',
+    sourceUrl: 'https://www.dhsprogram.com/',
+    api: 'https://api.dhsprogram.com/',
+    catalogue: SUBNATIONAL.map(({ id, ...d }) => ({ ...d, code: id })),
+    countries: out,
+  };
+}
+
+const SOURCES = { indicators: fetchIndicators, ihr: fetchIhr, signals: fetchSignals, rainfall: fetchRainfall, demographics: fetchDemographics, subnational: fetchSubnational };
 
 async function main() {
   await mkdir(outDir, { recursive: true });

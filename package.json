@@ -24,6 +24,8 @@
     "world-atlas": "^2.0.2"
   },
   "devDependencies": {
-    "opentype.js": "^2.0.0"
+    "opentype.js": "^2.0.0",
+    "topojson-server": "^3.0.1",
+    "topojson-simplify": "^3.0.3"
   }
 }

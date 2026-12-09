@@ -4,12 +4,14 @@ import { getCollection, render } from 'astro:content';
 import { fmtDate } from '../../lib/format';
 import { u } from '../../lib/paths';
 import { site } from '../../site';
+import { coverageOf, atlasHref } from '../../lib/coverage';
 
 export async function getStaticPaths() {
   return (await getCollection('briefings', (p) => !p.data.draft)).map((p) => ({ params: { slug: p.id }, props: { p } }));
 }
 const { p } = Astro.props;
 const { Content } = await render(p);
+const cov = coverageOf(p.data);
 const people = await getCollection('people');
 const who = (ids: string[]) => ids.map((id) => people.find((x) => x.id === id)?.data ?? { name: id, role: '' });
 const authors = p.data.authors.map((id) => people.find((x) => x.id === id)).filter(Boolean) as typeof people;
@@ -37,6 +39,7 @@ const isFile = p.data.video && !player;
         <p class="eyebrow"><span class="dot"></span>{p.data.type} · {fmtDate(p.data.date)} · {Math.max(1, Math.round(words / 220))} min read</p>
         <h1 style="max-width:24ch">{p.data.title}</h1>
         <p class="lede">{p.data.summary}</p>
+        <p class="cover-tags mt1"><span class="kicker">About</span>{cov.africa ? <a class="tag link" href={u('/watch/countries/')}>The whole of Africa</a> : <>{cov.countries.map((c) => <a class="tag link" href={u(atlasHref(c.slug))}>{c.name}</a>)}{cov.areas.map((a) => a.id ? <a class="tag link" href={u(atlasHref(cov.countries.find((c) => c.iso3 === a.iso3)!.slug, a.id))}>{a.name}</a> : <span class="tag">{a.name}</span>)}</>}</p>
         <div class="byline mt2">
           {authors.map((a) => (
             <a class="byline-who" href={u(`/task-force/${a.id}/`)}>

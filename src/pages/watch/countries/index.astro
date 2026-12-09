@@ -4,6 +4,7 @@ import PageHero from '../../../components/PageHero.astro';
 import WatchNav from '../../../components/WatchNav.astro';
 import FilterScript from '../../../components/FilterScript.astro';
 import Stamp from '../../../components/Stamp.astro';
+import Atlas from '../../../components/Atlas.astro';
 import { countries, regions, ihrLatest, outbreakEvents, latest, recentCountries } from '../../../lib/data';
 import { fmtNum } from '../../../lib/format';
 import { u } from '../../../lib/paths';
@@ -17,11 +18,15 @@ const cols = [
   { key: 'uhc_index', label: 'UHC index', d: 0 },
 ];
 ---
-<Base title="Country profiles" description="A public health profile for each of 54 African countries: outbreak notices, chronic and infectious disease, health system capacity and readiness.">
-  <PageHero eyebrow="Watch · 54 profiles" title="Country profiles" lede="One page per country, built from the same open data as the dashboards and refreshed with them. Search, filter by region, or sort any column." crumbs={[{ href: '/watch/', label: 'Watch' }, { href: '/watch/countries/', label: 'Countries' }]} />
+<Base title="Country atlas" description="Zoom into any of 54 African countries: population, chronic and infectious disease, survey results by province, outbreak notices and our own analysis.">
+  <PageHero eyebrow="Watch · 54 countries" title="Country atlas" lede="Choose a country and the map zooms in to its provinces, with its people, its chronic and infectious disease figures, what surveys found in each area, and what has been written about it." crumbs={[{ href: '/watch/', label: 'Watch' }, { href: '/watch/countries/', label: 'Countries' }]} />
   <WatchNav />
   <section class="section tight">
+    <div class="wrap"><Atlas /></div>
+  </section>
+  <section class="section tight" id="all">
     <div class="wrap" data-filter>
+      <div class="section-head"><div><p class="eyebrow">All 54 countries</p><h2>Compare countries side by side</h2><p>Search, filter by region, or sort any column. Each name opens the full profile.</p></div></div>
       <div class="filterbar">
         <label class="fgroup wide"><span class="flabel">Find a country</span><input type="search" data-f-search placeholder="Type a country or capital" /></label>
         <div class="fgroup"><span class="flabel">Region</span>

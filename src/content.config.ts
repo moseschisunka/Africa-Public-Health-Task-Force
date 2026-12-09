@@ -5,6 +5,19 @@ import { z } from 'astro/zod';
 const md = (dir: string) => glob({ pattern: '**/*.{md,mdx}', base: `./src/content/${dir}` });
 const groupId = z.enum(['surveillance', 'modelling', 'clinical', 'environment', 'engineering', 'policy']);
 
+/**
+ * Where a piece of writing applies. Authors choose whether it is about the whole
+ * continent or about named countries, and may add provinces, regions or counties.
+ * Countries are ISO3 codes ("ZMB"); areas are names as shown on the country atlas.
+ */
+const coverage = {
+  scope: z.enum(['Africa-wide', 'Country-specific']).default('Africa-wide'),
+  countries: z.array(z.string().length(3).transform((s) => s.toUpperCase())).default([]),
+  areas: z.array(z.string()).default([]),
+};
+const needsCountry = (d: { scope: string; countries: string[] }) => d.scope !== 'Country-specific' || d.countries.length > 0;
+const needsCountryMsg = { message: 'Choose at least one country, or set the scope to Africa-wide.', path: ['countries'] };
+
 /** Blog and publications: analysis, methods notes, field notes, policy briefs, announcements. */
 const briefings = defineCollection({
   loader: md('briefings'),
@@ -23,7 +36,8 @@ const briefings = defineCollection({
     attachments: z.array(z.object({ label: z.string(), file: z.string() })).default([]),
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),
-  }),
+    ...coverage,
+  }).refine(needsCountry, needsCountryMsg),
 });
 
 const people = defineCollection({
@@ -128,7 +142,8 @@ const notes = defineCollection({
     coverAlt: z.string().optional(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
-  }),
+    ...coverage,
+  }).refine(needsCountry, needsCountryMsg),
 });
 
 /** Open seats: roles the task force is recruiting for. */

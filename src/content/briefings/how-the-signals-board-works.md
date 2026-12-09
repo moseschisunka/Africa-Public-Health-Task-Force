@@ -4,6 +4,7 @@ summary: "The board on our home page updates itself from WHO Disease Outbreak Ne
 date: 2026-12-03
 type: Methods note
 authors: [moses-chisunka]
+scope: Africa-wide
 tags: [surveillance, methods, data sources]
 ---
 The [signals board](/watch/signals/) is the most visible live element on this site, so it deserves the most careful explanation.

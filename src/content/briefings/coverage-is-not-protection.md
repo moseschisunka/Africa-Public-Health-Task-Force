@@ -4,6 +4,7 @@ summary: "Indicators that count what was delivered can hide whether it still wor
 date: 2026-12-03
 type: Methods note
 authors: [moses-chisunka]
+scope: Africa-wide
 tags: [malaria, indicators, modelling]
 ---
 Public health runs on coverage figures. The share of households with a bed net. The share of children with a first dose of measles vaccine. The share of the population with a basic water source. They are easy to collect, easy to compare and easy to report upwards.

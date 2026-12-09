@@ -18,5 +18,15 @@
     "lastSuccess": "2026-12-09T10:44:43.719Z",
     "lastAttempt": "2026-12-09T10:44:43.719Z",
     "ok": true
+  },
+  "demographics": {
+    "lastSuccess": "2026-12-09T11:07:09.653Z",
+    "lastAttempt": "2026-12-09T11:07:09.653Z",
+    "ok": true
+  },
+  "subnational": {
+    "lastSuccess": "2026-12-09T11:14:30.169Z",
+    "lastAttempt": "2026-12-09T11:14:30.169Z",
+    "ok": true
   }
 }
