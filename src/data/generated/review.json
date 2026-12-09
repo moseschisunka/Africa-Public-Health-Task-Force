@@ -1,6 +1,6 @@
 {
- "checkedAt": "2026-12-09T12:04:29.681Z",
- "fullCheckedAt": "2026-12-09T12:04:29.681Z",
+ "checkedAt": "2026-12-09T12:11:13.147Z",
+ "fullCheckedAt": "2026-12-09T12:11:11.904Z",
  "totals": {
   "flag": 0,
   "note": 8,
@@ -228,7 +228,8 @@
     "Tuberculosis incidence, Djibouti, 2024: WHO 253, World Bank 495",
     "Tuberculosis incidence, Zimbabwe, 2024: WHO 161, World Bank 203"
    ],
-   "more": 0
+   "more": 0,
+   "weekly": "2026-12-09T12:11:11.904Z"
   },
   {
    "id": "Sources-1",
@@ -300,7 +301,8 @@
    "title": "No newer boundary files have been published",
    "detail": "Checked 54 countries against geoBoundaries.",
    "items": [],
-   "more": 0
+   "more": 0,
+   "weekly": "2026-12-09T12:11:11.904Z"
   }
  ],
  "boundaries": {

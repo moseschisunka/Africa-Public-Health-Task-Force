@@ -180,6 +180,9 @@ else add('Cross-checks', 'ok', 'National figures sit within the range of each co
 // ---------------------------------------- 9. A second publisher (weekly, --full)
 let fullCheckedAt = previous?.fullCheckedAt ?? null;
 let boundaries = previous?.boundaries ?? {};
+const beforeWeekly = checks.length;
+// On other days the last full review's weekly findings stay on the page, marked with their date.
+if (!FULL) for (const c of previous?.checks ?? []) if (c.weekly) checks.push(c);
 if (FULL) {
   fullCheckedAt = now.toISOString();
   const WB = [['life_expectancy', 'SP.DYN.LE00.IN', 4, 'years'], ['under5_mortality', 'SH.DYN.MORT', 0.2, 'ratio'], ['maternal_mortality', 'SH.STA.MMRT', 0.3, 'ratio'], ['tb_incidence', 'SH.TBS.INCD', 0.2, 'ratio']];
@@ -228,6 +231,7 @@ if (FULL) {
   if (changed.length) add('Surveys and maps', 'flag', `Newer boundary files are available for ${changed.length} ${changed.length === 1 ? 'country' : 'countries'}`, 'Compare the new file with the map, rebuild with scripts/build-geo.mjs if it is better, then run this review with --accept-boundaries.', changed);
   else if (unreachable.length < N) add('Surveys and maps', 'ok', 'No newer boundary files have been published', `Checked ${N - unreachable.length} countries against geoBoundaries.`);
   if (unreachable.length) add('Surveys and maps', 'note', `Boundary files could not be checked for ${unreachable.length} ${unreachable.length === 1 ? 'country' : 'countries'}`, 'They will be checked again next week.', unreachable);
+  for (const c of checks.slice(beforeWeekly)) c.weekly = fullCheckedAt;
 }
 
 // ------------------------------------------------------------------- Output

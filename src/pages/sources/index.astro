@@ -7,7 +7,7 @@ import { fmtDate } from '../../lib/format';
 import { u } from '../../lib/paths';
 import reviewRaw from '../../data/generated/review.json';
 
-interface Check { id: string; group: string; level: 'flag' | 'note' | 'ok'; title: string; detail: string; items: string[]; more: number }
+interface Check { id: string; group: string; level: 'flag' | 'note' | 'ok'; title: string; detail: string; items: string[]; more: number; weekly?: string }
 interface Source { key: string; publisher: string; what: string; lastSuccess: string | null; ok: boolean; ageDays: number | null; error: string | null }
 const review = reviewRaw as unknown as { checkedAt: string; fullCheckedAt: string | null; totals: { flag: number; note: number; ok: number }; sources: Source[]; checks: Check[] };
 
@@ -65,7 +65,7 @@ const says = [
               <article class={`review-item ${g.level}`}>
                 <div class="review-head">
                   <span class={`tag ${g.cls}`}>{g.tag}</span>
-                  <span class="review-group-name">{c.group}</span>
+                  <span class="review-group-name">{c.group}{c.weekly && ` · weekly check, ${fmtDate(c.weekly)}`}</span>
                 </div>
                 <h3>{c.title}</h3>
                 <p>{c.detail}</p>
