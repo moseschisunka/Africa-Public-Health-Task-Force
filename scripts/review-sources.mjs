@@ -8,7 +8,7 @@
  *                                              looks for newer boundary files
  *   --accept-boundaries   record today's boundary files as the ones on the map
  *                         (run after scripts/build-geo.mjs)
- *   --summary <file>      also write a short Markdown summary (used for the weekly issue)
+ *   --summary <file>      also write a short Markdown summary (used for the standing issue)
  *
  * It never changes a figure. Figures refresh themselves (scripts/fetch-data.mjs);
  * this script only reports, so that a person decides what to do about a flag.
@@ -177,12 +177,12 @@ for (const [sub, nat] of PAIRS) {
 if (apart.length) add('Cross-checks', 'note', `${apart.length} national ${apart.length === 1 ? 'figure sits' : 'figures sit'} outside the range of that country's own provinces`, 'The national figure is a WHO estimate and the province figures are from a household survey in the same year. They measure slightly different things, but a wide gap deserves a look before either is quoted.', apart);
 else add('Cross-checks', 'ok', 'National figures sit within the range of each country\'s provinces', `Checked for ${PAIRS.length} measures where a survey and a WHO estimate exist for the same year.`);
 
-// ---------------------------------------- 9. A second publisher (weekly, --full)
+// ---------------------------------------- 9. A second publisher (daily, --full)
 let fullCheckedAt = previous?.fullCheckedAt ?? null;
 let boundaries = previous?.boundaries ?? {};
-const beforeWeekly = checks.length;
-// On other days the last full review's weekly findings stay on the page, marked with their date.
-if (!FULL) for (const c of previous?.checks ?? []) if (c.weekly) checks.push(c);
+const beforeFull = checks.length;
+// A quick review keeps the last full review's findings on the page, marked with their date.
+if (!FULL) for (const c of previous?.checks ?? []) if (c.fullAt) checks.push(c);
 if (FULL) {
   fullCheckedAt = now.toISOString();
   const WB = [['life_expectancy', 'SP.DYN.LE00.IN', 4, 'years'], ['under5_mortality', 'SH.DYN.MORT', 0.2, 'ratio'], ['maternal_mortality', 'SH.STA.MMRT', 0.3, 'ratio'], ['tb_incidence', 'SH.TBS.INCD', 0.2, 'ratio']];
@@ -205,7 +205,7 @@ if (FULL) {
       }
     } catch (err) { wbFailed++; console.warn(`  World Bank ${code}: ${err.message}`); }
   }
-  if (wbFailed === WB.length) add('Cross-checks', 'note', 'The second publisher could not be reached this week', 'The comparison with the World Bank will run again next week.');
+  if (wbFailed === WB.length) add('Cross-checks', 'note', 'The second publisher could not be reached today', 'The comparison with the World Bank will run again tomorrow.');
   else if (disagree.length) add('Cross-checks', 'note', `WHO and the World Bank disagree on ${disagree.length} of ${compared} figures`, 'Same country, same year, two publishers. They use different methods, so some gap is normal; these are the widest. Quote either with care.', disagree);
   else add('Cross-checks', 'ok', `WHO and the World Bank agree on all ${compared} figures compared`, 'Life expectancy, under-five deaths, maternal deaths and tuberculosis, same country and year.');
 
@@ -230,8 +230,8 @@ if (FULL) {
   }
   if (changed.length) add('Surveys and maps', 'flag', `Newer boundary files are available for ${changed.length} ${changed.length === 1 ? 'country' : 'countries'}`, 'Compare the new file with the map, rebuild with scripts/build-geo.mjs if it is better, then run this review with --accept-boundaries.', changed);
   else if (unreachable.length < N) add('Surveys and maps', 'ok', 'No newer boundary files have been published', `Checked ${N - unreachable.length} countries against geoBoundaries.`);
-  if (unreachable.length) add('Surveys and maps', 'note', `Boundary files could not be checked for ${unreachable.length} ${unreachable.length === 1 ? 'country' : 'countries'}`, 'They will be checked again next week.', unreachable);
-  for (const c of checks.slice(beforeWeekly)) c.weekly = fullCheckedAt;
+  if (unreachable.length) add('Surveys and maps', 'note', `Boundary files could not be checked for ${unreachable.length} ${unreachable.length === 1 ? 'country' : 'countries'}`, 'They will be checked again tomorrow.', unreachable);
+  for (const c of checks.slice(beforeFull)) c.fullAt = fullCheckedAt;
 }
 
 // ------------------------------------------------------------------- Output
@@ -252,5 +252,5 @@ if (summaryPath) {
     if (!list.length) return '';
     return `## ${heading}\n\n${list.map((c) => `**${c.title}** (${c.group})\n${c.detail}\n${c.items.map((i) => `- ${i}`).join('\n')}${c.more ? `\n- and ${c.more} more` : ''}`).join('\n\n')}\n\n`;
   };
-  await writeFile(summaryPath, `Weekly source review, ${now.toISOString().slice(0, 10)}: ${totals.flag} ${totals.flag === 1 ? 'flag' : 'flags'}, ${totals.note} ${totals.note === 1 ? 'note' : 'notes'}, ${totals.ok} passed.\n\n${block('flag', 'Flags: a person should look')}${block('note', 'Notes: known, worth watching')}The full review is on the site at /sources/.\n`);
+  await writeFile(summaryPath, `Source review, ${now.toISOString().slice(0, 10)}: ${totals.flag} ${totals.flag === 1 ? 'flag' : 'flags'}, ${totals.note} ${totals.note === 1 ? 'note' : 'notes'}, ${totals.ok} passed.\n\n${block('flag', 'Flags: a person should look')}${block('note', 'Notes: known, worth watching')}The full review is on the site at /sources/.\n`);
 }

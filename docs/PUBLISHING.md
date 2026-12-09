@@ -92,9 +92,8 @@ Keep a limit only if a reader could act on it. Write it in plain words.
 
 `npm run review` checks the saved copies of our sources and writes what it finds to `src/data/generated/review.json`, which the `/sources/` page reads. It reports; it never changes a figure.
 
-- A quick review runs on every build, after the daily refresh.
-- The full review runs every Sunday at 00:00 in Zambia (22:00 UTC on Saturday). It also compares our figures with the World Bank and looks for new surveys and newer boundary files. Run it by hand with `npm run review -- --full`, or from the Actions tab: run the workflow and tick "Run the full weekly source review now".
-- The weekly result is written to one standing issue called "Weekly source review". It is reopened when there is a flag and closed when there is none, so a flag reaches you by email.
+- The full review runs every day just after midnight in Zambia (22:07 UTC), straight after the daily refresh. It compares our figures with the World Bank and looks for new surveys and newer boundary files. Run it by hand with `npm run review -- --full`, or from the Actions tab: run the workflow and tick "Run the full source review now". A build started by a push runs a quick review only and keeps the last full findings.
+- The result is written to one standing issue called "Source review". It is open while there is a flag and closed when there is none. You get an email only when the number of flags goes up, not every day.
 
 There are three levels. A **flag** means a person should look. A **note** is a known gap. **Passed** checks are listed so readers can see what was looked at.
 

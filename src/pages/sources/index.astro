@@ -7,7 +7,7 @@ import { fmtDate } from '../../lib/format';
 import { u } from '../../lib/paths';
 import reviewRaw from '../../data/generated/review.json';
 
-interface Check { id: string; group: string; level: 'flag' | 'note' | 'ok'; title: string; detail: string; items: string[]; more: number; weekly?: string }
+interface Check { id: string; group: string; level: 'flag' | 'note' | 'ok'; title: string; detail: string; items: string[]; more: number; fullAt?: string }
 interface Source { key: string; publisher: string; what: string; lastSuccess: string | null; ok: boolean; ageDays: number | null; error: string | null }
 const review = reviewRaw as unknown as { checkedAt: string; fullCheckedAt: string | null; totals: { flag: number; note: number; ok: number }; sources: Source[]; checks: Check[] };
 
@@ -20,12 +20,11 @@ const groups = [
   { level: 'ok' as const, tag: 'Passed', cls: 'brand', title: 'Passed', sub: 'Listed so you can see what was looked at, not only what went wrong.', empty: 'Nothing passed. See the flags above.' },
 ];
 
-// The full review runs at 00:00 on Sunday in Zambia, which is 22:00 UTC on Saturday.
+// The full review runs every day at 00:07 in Zambia, which is 22:07 UTC the day before.
 const now = new Date();
-const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 22));
-next.setUTCDate(next.getUTCDate() + ((6 - next.getUTCDay() + 7) % 7));
-if (next <= now) next.setUTCDate(next.getUTCDate() + 7);
-const nextSunday = new Date(next.getTime() + 2 * 3600 * 1000);
+const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 22, 7));
+if (next <= now) next.setUTCDate(next.getUTCDate() + 1);
+const nextRun = new Date(next.getTime() + 2 * 3600 * 1000);
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const says = [
@@ -38,8 +37,8 @@ const says = [
     : `${plural(review.sources.filter((s) => !s.ok).length, 'source', 'sources')} did not answer on the last refresh. The last good copy is still shown, with its date.`,
 ];
 ---
-<Base title="Source review: what this week's check of our data found" description="Every week our sources are checked for stale data, gaps, impossible values, disagreement with a second publisher, new surveys and newer boundaries. The results are published here, flags included.">
-  <PageHero eyebrow={`Trust · reviewed ${fmtDate(review.checkedAt)}`} title="Source review" lede="Every figure on this site is a copy of something a public body has published. A machine refreshes those copies every day and reviews them in depth every Sunday. This page shows what the last review found, flags included." crumbs={[{ href: '/standards/', label: 'Standards' }, { href: '/sources/', label: 'Source review' }]} />
+<Base title="Source review: what today's check of our data found" description="Every day our sources are checked for stale data, gaps, impossible values, disagreement with a second publisher, new surveys and newer boundaries. The results are published here, flags included.">
+  <PageHero eyebrow={`Trust · reviewed ${fmtDate(review.checkedAt)}`} title="Source review" lede="Every figure on this site is a copy of something a public body has published. A machine refreshes those copies every day, just after midnight in Zambia, and reviews them in depth each time. This page shows what the last review found, flags included." crumbs={[{ href: '/standards/', label: 'Standards' }, { href: '/sources/', label: 'Source review' }]} />
 
   <Reading says={says} how="Start with the flags. Then read the notes for the country or measure you care about. Open any line to see the exact figures behind it." limits={LIMITS.review} />
 
@@ -50,7 +49,7 @@ const says = [
         <div class="stat"><div class="label">Notes</div><div class="value">{totals.note}</div><div class="note">Known, worth watching</div></div>
         <div class="stat good"><div class="label">Passed</div><div class="value">{totals.ok}</div><div class="note">Checked and in order</div></div>
         <div class="stat"><div class="label">Last full review</div><div class="value sm">{review.fullCheckedAt ? fmtDate(review.fullCheckedAt) : 'Not yet run'}</div><div class="note">Includes a second publisher</div></div>
-        <div class="stat"><div class="label">Next full review</div><div class="value sm">{fmtDate(nextSunday)}</div><div class="note">Sunday, 00:00 in Zambia</div></div>
+        <div class="stat"><div class="label">Next full review</div><div class="value sm">{fmtDate(nextRun)}</div><div class="note">Just after midnight in Zambia</div></div>
       </div>
     </div>
   </section>
@@ -65,7 +64,7 @@ const says = [
               <article class={`review-item ${g.level}`}>
                 <div class="review-head">
                   <span class={`tag ${g.cls}`}>{g.tag}</span>
-                  <span class="review-group-name">{c.group}{c.weekly && ` · weekly check, ${fmtDate(c.weekly)}`}</span>
+                  <span class="review-group-name">{c.group}{c.fullAt && c.fullAt.slice(0, 10) !== review.checkedAt.slice(0, 10) && ` · checked ${fmtDate(c.fullAt)}`}</span>
                 </div>
                 <h3>{c.title}</h3>
                 <p>{c.detail}</p>
@@ -112,7 +111,7 @@ const says = [
     <div class="wrap split">
       <div>
         <p class="eyebrow">How it works</p>
-        <h2>Refreshed daily, reviewed weekly, changed by a person</h2>
+        <h2>Refreshed daily, reviewed daily, changed by a person</h2>
         <p class="muted">Three rules keep the figures current without letting a machine redraw a map on its own.</p>
         <div class="btn-row mt2">
           <a class="btn sm" href={u('/data/review.json')}>Download this review</a>
@@ -121,8 +120,8 @@ const says = [
         </div>
       </div>
       <ol class="steps">
-        <li><div><strong>Every day: refresh</strong><span>Each source is read again and the site is rebuilt, so a new outbreak notice or a revised figure appears within a day. A quick review runs on the fresh copies.</span></div></li>
-        <li><div><strong>Every Sunday at 00:00 in Zambia: full review</strong><span>Our figures are compared with a second publisher, each survey is checked against the map, and we look for new surveys and newer boundary files. The result is published here and sent to the task force.</span></div></li>
+        <li><div><strong>Every day: refresh</strong><span>Just after midnight in Zambia each source is read again and the site is rebuilt, so a new outbreak notice or a revised figure appears within a day.</span></div></li>
+        <li><div><strong>Every day: full review</strong><span>Straight after the refresh, our figures are compared with a second publisher, each survey is checked against the map, and we look for new surveys and newer boundary files. The result is published here and sent to the task force when a new flag appears.</span></div></li>
         <li><div><strong>Figures update on their own. Structure does not.</strong><span>A newer number replaces an older one without anyone touching it. A change of structure, such as a new set of provinces or a survey that reports by different regions, is flagged for a person to make, so no map is ever redrawn silently.</span></div></li>
         <li><div><strong>Nothing is hidden</strong><span>A flag stays on this page until it is fixed or explained. When a flag is explained rather than fixed, the explanation is shown beside the figures.</span></div></li>
       </ol>

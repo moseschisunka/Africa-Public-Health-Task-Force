@@ -107,9 +107,9 @@ export const LIMITS: Record<string, FeatureLimits> = {
     ],
   },
   review: {
-    id: 'review', name: 'Weekly source review', href: '/sources/',
+    id: 'review', name: 'Daily source review', href: '/sources/',
     limits: [
-      'The review compares publishers with each other and with last week. It cannot check a figure against what is true on the ground.',
+      'The review compares publishers with each other and with the day before. It cannot check a figure against what is true on the ground.',
       'Two publishers often draw on the same surveys and registers, so agreement between them is weaker evidence than it looks.',
       'A figure can be wrong and still sit inside its possible range. The review catches the impossible, not the merely unlikely.',
       'What counts as a flag depends on thresholds we chose, such as a move of more than half in one year. They are published in the review script and can be argued with.',
@@ -198,7 +198,7 @@ export function countryLimits(iso: string): string[] {
     .flatMap((k) => k.items)
     .filter((i) => i.includes(`, ${c.name}, `))
     .map((i) => i.replace(`, ${c.name}`, ''));
-  if (doubtful.length) out.push(`Our weekly source review doubts ${doubtful.length === 1 ? 'one figure' : `${doubtful.length} figures`} in the published series for ${c.name}: ${doubtful.join('; ')}. We show ${doubtful.length === 1 ? 'it' : 'them'} as published. Treat ${doubtful.length === 1 ? 'it' : 'them'} with care.`);
+  if (doubtful.length) out.push(`Our source review doubts ${doubtful.length === 1 ? 'one figure' : `${doubtful.length} figures`} in the published series for ${c.name}: ${doubtful.join('; ')}. We show ${doubtful.length === 1 ? 'it' : 'them'} as published. Treat ${doubtful.length === 1 ? 'it' : 'them'} with care.`);
 
   // How old the national figures are.
   const years = Object.keys(indicators).map((k) => latest(k, iso)?.year).filter((y): y is number => y != null);

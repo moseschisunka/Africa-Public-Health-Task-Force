@@ -28,7 +28,7 @@ export const GET: APIRoute = async () => {
     ['Join the task force', '/join/', 'apply seats volunteer careers'],
     ['Library', '/library/', 'files templates downloads open data'],
     ['Standards and methods', '/standards/', 'sources methodology corrections'],
-    ['Source review', '/sources/', 'weekly check sources freshness flags stale data quality audit updated'],
+    ['Source review', '/sources/', 'daily check sources freshness flags stale data quality audit updated'],
     ['Limitations', '/limitations/', 'limits caveats outdated boundaries what the data cannot tell you'],
     ['Roadmap', '/roadmap/', 'plans'],
     ['Member notes', '/notes/', 'blog members'],

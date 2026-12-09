@@ -3,20 +3,20 @@ name: Refresh data and deploy
 # Runs when content changes, once a day on a schedule (so dashboards stay
 # current without anyone touching the site), and on demand.
 #
-# Once a week, at midnight on Sunday in Zambia (22:00 UTC on Saturday), the same
-# job also runs the full source review: it asks a second publisher whether it
-# agrees with our figures, looks for new surveys and newer boundary files, and
-# opens or updates one issue listing anything a person should look at.
+# The daily run, just after midnight in Zambia (22:07 UTC), also runs the full
+# source review: it asks a second publisher whether it agrees with our figures,
+# looks for new surveys and newer boundary files, and keeps one issue up to date
+# with anything a person should look at. A build started by a push runs the
+# quick review only.
 on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 4 * * *' # 04:17 UTC daily: refresh and quick review
-    - cron: '0 22 * * 6' # Sunday 00:00 in Zambia: full weekly review
+    - cron: '7 22 * * *' # 00:07 in Zambia, every day: refresh and full review
   workflow_dispatch:
     inputs:
       full_review:
-        description: Run the full weekly source review now
+        description: Run the full source review now
         type: boolean
         default: false
 
@@ -51,32 +51,38 @@ jobs:
       - name: Review the sources
         id: review
         run: |
-          if [ "${{ github.event.schedule }}" = "0 22 * * 6" ] || [ "${{ inputs.full_review }}" = "true" ]; then
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.full_review }}" = "true" ]; then
             node scripts/review-sources.mjs --full --summary "$RUNNER_TEMP/review.md"
-            echo "weekly=true" >> "$GITHUB_OUTPUT"
+            echo "full=true" >> "$GITHUB_OUTPUT"
           else
             node scripts/review-sources.mjs
           fi
           echo "flags=$(node -p "require('./src/data/generated/review.json').totals.flag")" >> "$GITHUB_OUTPUT"
         continue-on-error: true
 
-      # One standing issue holds the weekly result, so flags reach a person by email.
-      - name: Report the weekly review
-        if: steps.review.outputs.weekly == 'true'
+      # One standing issue holds the latest result. It is open while there is a
+      # flag and closed when there is none. A comment (and so an email) is sent
+      # only when the number of flags goes up, not every day.
+      - name: Report the review
+        if: steps.review.outputs.full == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           FLAGS: ${{ steps.review.outputs.flags }}
         run: |
-          number=$(gh issue list --state all --search "Weekly source review in:title" --json number,title --jq '[.[] | select(.title == "Weekly source review")][0].number')
+          number=$(gh issue list --state all --search "Source review in:title" --json number,title --jq '[.[] | select(.title == "Source review")][0].number')
           if [ -z "$number" ]; then
-            gh issue create --title "Weekly source review" --body-file "$RUNNER_TEMP/review.md"
+            url=$(gh issue create --title "Source review" --body-file "$RUNNER_TEMP/review.md")
+            [ "$FLAGS" = "0" ] && gh issue close "$url" || true
           else
+            before=$(gh issue view "$number" --json body --jq '.body' | head -1 | grep -o '[0-9]* flag' | grep -o '[0-9]*' || echo 0)
             gh issue edit "$number" --body-file "$RUNNER_TEMP/review.md"
-            if [ "$FLAGS" != "0" ]; then
-              gh issue reopen "$number" || true
-              gh issue comment "$number" --body "This week's review raised $FLAGS flag(s). The details are in the issue text above and on the site at /sources/."
-            else
+            if [ "$FLAGS" = "0" ]; then
               gh issue close "$number" || true
+            else
+              gh issue reopen "$number" || true
+              if [ "$FLAGS" -gt "${before:-0}" ]; then
+                gh issue comment "$number" --body "Today's review raised $FLAGS flag(s), up from ${before:-0}. The details are in the issue text above and on the site at /sources/."
+              fi
             fi
           fi
         continue-on-error: true
