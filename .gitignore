@@ -6,3 +6,7 @@ dist/
 !.env.example
 .DS_Store
 *.log
+
+# Figures copied from the private data repository at build time
+.private/
+src/data/private/*.json

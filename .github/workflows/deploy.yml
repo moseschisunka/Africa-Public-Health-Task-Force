@@ -45,6 +45,33 @@ jobs:
             git push || echo "Could not push snapshots (someone else pushed first); the next run will retry."
           fi
 
+      # Optional: figures approved for release in the private data repository.
+      # Skipped until the PRIVATE_DATA_TOKEN secret exists. Only the published/
+      # folder is ever read. See docs/PRIVATE-DATA.md.
+      - name: Check for private data access
+        id: private
+        env:
+          TOKEN: ${{ secrets.PRIVATE_DATA_TOKEN }}
+        run: echo "enabled=$([ -n "$TOKEN" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch published figures from the private repository
+        if: steps.private.outputs.enabled == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: moseschisunka/APHTF-PRIVATE-REPO
+          token: ${{ secrets.PRIVATE_DATA_TOKEN }}
+          path: .private
+          sparse-checkout: published
+          persist-credentials: false
+
+      - name: Copy published figures into the build
+        if: steps.private.outputs.enabled == 'true'
+        run: |
+          mkdir -p src/data/private
+          find .private/published -type f -name '*.json' -exec cp {} src/data/private/ \;
+          rm -rf .private
+          ls src/data/private
+
       - id: pages
         uses: actions/configure-pages@v5
 
