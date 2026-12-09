@@ -1,0 +1,101 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Reading from '../../components/Reading.astro';
+import TrialStamp from '../../components/TrialStamp.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import { getCollection } from 'astro:content';
+import { LIMITS } from '../../lib/limits';
+import { fmtDate } from '../../lib/format';
+import { u } from '../../lib/paths';
+
+const methods = (await getCollection('breakthroughs')).sort((a, b) => a.data.order - b.data.order);
+const models = (await getCollection('models')).sort((a, b) => a.data.order - b.data.order);
+const all = [...methods.map((m) => m.data), ...models.map((m) => m.data)];
+const onTrial = all.filter((m) => m.status === 'On trial').length;
+const confirmed = all.length - onTrial;
+---
+<Base wide title="Breakthroughs" description="Models and methods the task force has built or improved, each with the published model it starts from, what we changed and the evidence. Every one is on trial until an outside body confirms it.">
+  <PageHero compact eyebrow="Breakthroughs" title="Better ways to find outbreaks and contain them, tested in the open" lede="Each breakthrough starts from a published model, credited by name. We say exactly what we changed, how we tested it against the model it improves on, and how often it was wrong." crumbs={[{ href: '/breakthroughs/', label: 'Breakthroughs' }]} />
+  <Reading says={[
+    `${all.length} models and methods are listed here. ${onTrial === all.length ? 'All of them are on trial' : `${onTrial} are on trial and ${confirmed} confirmed`}: we are still testing them with our partners.`,
+    'A breakthrough here means a measured improvement over a named, published method, under conditions we state. It becomes confirmed only when a body outside the task force has tested it on real data and says so.',
+  ]} how="Each card names the published model it builds on, what we changed and the headline result. Open one for the full evidence, the protocol and the code." limits={LIMITS.breakthroughs} />
+
+  <section class="section tight">
+    <div class="wrap">
+      <p class="eyebrow">In our software</p>
+      <h2>Methods we improved</h2>
+      <div class="bt-grid">
+        {methods.map((m) => (
+          <article class="card bt-card">
+            <div class="bt-head">
+              <div><span class="kicker">{m.data.product.name}</span><h3 class="mt0"><a href={u(`/breakthroughs/${m.id}/`)}>{m.data.title}</a></h3></div>
+              <TrialStamp status={m.data.status} confirmedBy={m.data.confirmedBy} compact />
+            </div>
+            <p><strong>{m.data.problem}</strong> {m.data.summary}</p>
+            {m.data.evidence.length > 0 && <div class="bt-figures">{m.data.evidence.slice(0, 3).map((e) => <div><b>{e.figure}</b><span>{e.label}</span></div>)}</div>}
+            <p class="bt-credit">Builds on {m.data.builtOn.map((b) => b.name).join('; ')}.</p>
+            <div class="foot"><span>Updated {fmtDate(m.data.updated)}</span><a href={u(`/breakthroughs/${m.id}/`)}>The evidence →</a></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap">
+      <p class="eyebrow">In the Model Lab</p>
+      <h2>Models you can run in your browser</h2>
+      <div class="grid g2">
+        {models.map((m) => (
+          <article class="card link">
+            <div class="tags"><TrialStamp status={m.data.status} confirmedBy={m.data.confirmedBy} compact /><span class="tag">{m.data.disease}</span></div>
+            <h3><a href={u(`/models/${m.id}/`)}>{m.data.title}</a></h3>
+            <p><strong>{m.data.question}</strong></p>
+            <p>{m.data.summary}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section band">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">How a model earns the name</p>
+        <h2>On trial until someone else confirms it</h2>
+        <p class="muted">We would rather publish a promising result with its stamp on than wait years in silence. The stamp tells you exactly how far the evidence has come.</p>
+      </div>
+      <ol class="steps">
+        <li><div><strong>On trial: tested by us</strong><span>The protocol is written before the tests run. Each change is tested against the published model it improves on, on simulated data, many times over, with the code public so anyone can repeat it.</span></div></li>
+        <li><div><strong>On trial: tested with partners</strong><span>Districts, ministries and research groups run it on their own reports, under a protocol published in advance. Results are published whether they are good or bad.</span></div></li>
+        <li><div><strong>Confirmed</strong><span>A body outside the task force has tested it and confirms the result. The stamp names that body and links to its confirmation.</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="access">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Use our models</p>
+        <h2>Want to use one of these, or help us test it?</h2>
+        <p class="lede">Health agencies, ministries, districts, NGOs and research groups can ask for access to any model here, for help setting it up on their own data, or to join a partner trial.</p>
+        <ul class="checks">
+          <li>Access to a model or method, and the documents behind it</li>
+          <li>Help setting it up and reading its results on your own reports</li>
+          <li>A place in a partner trial, which is how a model becomes confirmed</li>
+        </ul>
+        <p class="small muted">Tell us in words. Please do not send data files or any patient details.</p>
+      </div>
+      <ContactForm subject="Breakthroughs: access or setup" submit="Send to the task force" fields={[
+        { name: 'name', label: 'Your name', half: true, required: true },
+        { name: 'organisation', label: 'Organisation and country', half: true, required: true },
+        { name: 'email', label: 'Email', type: 'email', half: true, required: true },
+        { name: 'need', label: 'What do you need?', type: 'select', options: ['Access to a model', 'Help with setup', 'Join a partner trial', 'Something else'], half: true },
+        { name: 'model', label: 'Which model or method?', type: 'select', options: [...all.map((m) => m.title), 'Not sure yet'] },
+        { name: 'message', label: 'Tell us about your setting and what you hope to do', type: 'textarea', required: true },
+      ]} />
+    </div>
+  </section>
+</Base>

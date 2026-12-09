@@ -36,7 +36,8 @@ export const purpose = {
 
 export const nav = [
   { href: '/watch/', label: 'Watch', hint: 'Signals, diseases and readiness' },
-  { href: '/models/', label: 'Model Lab', hint: 'Experimental disease models' },
+  { href: '/breakthroughs/', label: 'Breakthroughs', hint: 'Our models and methods, on trial' },
+  { href: '/models/', label: 'Model Lab', hint: 'Disease models to run, on trial' },
   { href: '/research/', label: 'Research', hint: 'Programmes and publications' },
   { href: '/briefings/', label: 'Briefings', hint: 'Analysis and field notes' },
   { href: '/software/', label: 'Software', hint: 'Tools we build' },

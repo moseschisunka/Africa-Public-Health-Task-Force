@@ -1,0 +1,34 @@
+---
+title: "Reading late reports correctly"
+summary: "A report that follows silent weeks is compared with what is usual for all of those weeks together, and such reports are kept out of what the method learns about a single week."
+problem: "When a clinic misses a week and sends both weeks' cases together, most methods read the catch-up report as an outbreak, or learn it as normal."
+status: On trial
+product: { name: "EpiSphere", url: "https://moseschisunka.github.io/EpiSphere/" }
+builtOn:
+  - { name: "Farrington method", citation: "Farrington CP et al. (1996). J R Stat Soc A 159:547–563", url: "https://doi.org/10.2307/2983331" }
+  - { name: "Improved Farrington method", citation: "Noufaily A et al. (2013). Stat Med 32:1206–1222", url: "https://doi.org/10.1002/sim.5595" }
+changed:
+  - "A report after up to three silent weeks is compared with the usual count for all of those weeks together, with their combined spread. We found no published detection method that does this."
+  - "Such reports are left out when the method learns what one week looks like. Our own calibration check found they made the line too strict."
+  - "A district can switch the rule off. EpiSphere's model checks estimate, from the district's own reports, whether missed weeks' cases do arrive late."
+evidence:
+  - { figure: "+3 to +12.5 points", label: "more outbreaks found when 25% to 100% of missed weeks' cases arrive late, at the same false-flag budget (trial T1, 10 repeats each)" }
+  - { figure: "84.5% vs 61.6%", label: "outbreaks found by EpiSphere and by improved Farrington, with 15% of weeks missing and half their cases sent late (trial T3)" }
+  - { figure: "−1.8 points", label: "the cost when no case ever arrives late. The model checks tell a district when to switch the rule off." }
+sources:
+  - { label: "Trial protocol, written before the trials ran", url: "https://github.com/moseschisunka/EpiSphere/blob/main/research/TRIALS.md" }
+  - { label: "All trial results", url: "https://github.com/moseschisunka/EpiSphere/blob/main/research/results/trials.md" }
+  - { label: "The method, its assumptions and their tests", url: "https://github.com/moseschisunka/EpiSphere/blob/main/METHODS.md" }
+  - { label: "The code", url: "https://github.com/moseschisunka/EpiSphere/blob/main/episphere/detect.py" }
+updated: 2026-12-09
+order: 1
+---
+Health units miss weeks. In many districts the clinic then sends the missed weeks' cases with its next report. To a detection method that report looks like a sudden rise, and an officer is sent to chase an outbreak that is only paperwork. Worse, once that report is in the history, the method learns that such weeks are normal, and the next real rise has to be larger before it is seen.
+
+**What we tested.** In trial T1 we compared EpiSphere with and without the catch-up rule on simulated reports in which 0%, 25%, 50%, 75% or 100% of missed weeks' cases arrive late. Each comparison was repeated 10 times on fresh simulated districts, every method held to the same number of false flags, and both scored on exactly the same outbreaks.
+
+**What we found.** Wherever late cases exist, the rule found more outbreaks: 3.0 points more when a quarter of missed weeks' cases arrive late, 7.9 points at half, and 12.5 points when all of them do. Each of these was verdict *Better* under rules fixed before the trial. Where no case ever arrives late, the rule cost 1.8 points, which is why it can be switched off and why EpiSphere checks a district's own reports to say which setting fits.
+
+Trial T2 tested the second change: leaving catch-up reports out of what the method learns. With it, an ordinary week crossed the line about 1.1% of the time, close to the promised 1%. Without it, only 0.6% did, so the line was stricter than intended and found fewer outbreaks.
+
+**What it cannot tell you yet.** These are simulated reports. We are testing the rule with partners on real district reports. It becomes confirmed only when a body outside the task force has done the same and says so.

@@ -10,6 +10,8 @@ features:
   - "Silent units: who sent no report, never counted as zero cases"
   - "A record of what was found when each signal was checked"
   - "A two-year chart for every unit and disease, with the usual range behind it"
+  - "Model checks: tests the method's assumptions on your own reports"
+  - "How strong the evidence is behind every signal"
   - "Runs offline on one computer and stores weekly counts only, with no patient records"
 stack: [Python, SQLite]
 home: https://moseschisunka.github.io/EpiSphere/
@@ -26,6 +28,6 @@ EpiSphere is where the task force's surveillance thinking becomes software. It d
 
 Try it on your own data. It runs inside your browser, there is nothing to install, and your reports stay on your computer: nothing is sent to us or to anyone else. Then tell us whether it worked and what we can improve, using the form at the bottom of this page.
 
-Its method has been tested on simulated reports, where it found 82% to 88% of outbreaks at about two to three false flags a week across a district.
+Its method has been tested on simulated reports, where it found 85% to 92% of outbreaks at about two to three false flags a week across a district. It is on trial: we are still testing it with partners on real reports. What we improved over the published methods, and the trials behind each claim, are on our [Breakthroughs](/breakthroughs/) page; every assumption and the test for it are in its [methods](https://github.com/moseschisunka/EpiSphere/blob/main/METHODS.md).
 
 EpiSphere is open source under the GNU Affero General Public License, version 3.

@@ -20,6 +20,7 @@ export const GET: APIRoute = async () => {
     ['Climate and rainfall', '/watch/climate/', 'rain weather flood forecast'],
     ['Country atlas', '/watch/countries/', 'map zoom provinces regions counties profiles demographics population'],
     ['Model Lab', '/models/', 'simulation seir forecast'],
+    ['Breakthroughs', '/breakthroughs/', 'models methods on trial evidence access setup partner'],
     ['Research and publications', '/research/', 'papers programmes register'],
     ['Briefings', '/briefings/', 'blog analysis articles'],
     ['Software', '/software/', 'tools apps code'],

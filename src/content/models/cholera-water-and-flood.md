@@ -3,7 +3,7 @@ title: "Cholera, water and a flood"
 summary: "A cholera model with two routes of transmission and a water reservoir. Add a flood, then test WASH and vaccination before and after it."
 engine: cholera
 disease: Cholera
-status: Experimental
+status: On trial
 version: "0.1"
 updated: 2026-12-03
 authors: [moses-chisunka]

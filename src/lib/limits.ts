@@ -101,9 +101,17 @@ export const LIMITS: Record<string, FeatureLimits> = {
   models: {
     id: 'models', name: 'Model Lab', href: '/models/',
     limits: [
-      'Every model here is experimental and simplified on purpose. Each one lists what it leaves out.',
+      'Every model here is on trial and simplified on purpose. Each one lists what it leaves out.',
       'Default values are illustrative. They are not fitted to a particular outbreak or place.',
       'A model run shows what follows from its assumptions. It is not a forecast, and it should not drive a decision without local data and expert review.',
+    ],
+  },
+  breakthroughs: {
+    id: 'breakthroughs', name: 'Breakthroughs', href: '/breakthroughs/',
+    limits: [
+      'Every model and method here is on trial. Results so far come from our own tests, most of them on simulated data, which cannot show how a method will do on real reports.',
+      'A result holds for the conditions stated with it. Different reporting habits, diseases or outbreak shapes may give different results.',
+      'A model is confirmed only when a body outside the task force has tested it and says so. None of the confirmations is ours to give.',
     ],
   },
   review: {

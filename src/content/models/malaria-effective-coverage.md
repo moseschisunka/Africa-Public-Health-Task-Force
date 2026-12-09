@@ -3,7 +3,7 @@ title: "Coverage is not protection"
 summary: "A Ross-Macdonald malaria model comparing the bed-net coverage a survey reports with the coverage that still stops mosquitoes."
 engine: malaria-nets
 disease: Malaria
-status: Experimental
+status: On trial
 version: "0.1"
 updated: 2026-12-03
 authors: [moses-chisunka]

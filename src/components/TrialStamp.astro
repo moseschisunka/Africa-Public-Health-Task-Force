@@ -1,0 +1,21 @@
+---
+/**
+ * The stamp every model and method carries. "On trial" until a body outside the task force
+ * has confirmed it; then the stamp names that body and links to its confirmation.
+ */
+import { fmtDate } from '../lib/format';
+interface Props { status: 'On trial' | 'Confirmed'; confirmedBy?: { body: string; date: Date; url: string }; compact?: boolean; }
+const { status, confirmedBy, compact = false } = Astro.props;
+const confirmed = status === 'Confirmed' && confirmedBy;
+---
+{confirmed ? (
+  <div class:list={['trial-stamp', 'confirmed', compact && 'compact']}>
+    <span class="trial-mark">Confirmed</span>
+    {!compact && <span>Confirmed by <a href={confirmedBy.url}>{confirmedBy.body}</a>, {fmtDate(confirmedBy.date)}.</span>}
+  </div>
+) : (
+  <div class:list={['trial-stamp', compact && 'compact']}>
+    <span class="trial-mark">On trial</span>
+    {!compact && <span>We are still testing this model with our partners. Until a body outside the task force confirms it, treat its results as promising, not proven.</span>}
+  </div>
+)}

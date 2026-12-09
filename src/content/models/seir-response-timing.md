@@ -3,7 +3,7 @@ title: "When the response starts"
 summary: "An SEIR outbreak model that shows what a two-week delay costs, and what vaccination pace or contact reduction buys back."
 engine: seir
 disease: Respiratory and directly transmitted infections
-status: Experimental
+status: On trial
 version: "0.1"
 updated: 2026-12-03
 authors: [moses-chisunka]

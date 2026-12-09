@@ -290,7 +290,7 @@ const sc = { met: scRows.reduce((n, r) => n + r.met, 0), pairs: scRows.reduce((n
         <h2>Forty-six days. Same outbreak, same response.</h2>
         <p class="lede">In this simple model of a city of {fmtNum(scenario.population)}, an identical response started on day 60 ends with {fmtNum(num(late.readouts[1].value))} people infected. Started on day 14, it ends with {fmtNum(num(early.readouts[1].value))}. Early detection is the intervention.</p>
         <div class="btn-row mt2"><a class="btn on-deep" href={u('/models/seir-response-timing/')}>Try it yourself</a><a class="btn ghost on-deep" href={u('/models/')}>All {modelList.length} models</a></div>
-        <p class="small mt2">Experimental teaching model with illustrative parameters. Not a forecast.</p>
+        <p class="small mt2">On trial: a teaching model with illustrative parameters. Not a forecast.</p>
       </div>
       <div class="figure">
         <h3>People infectious at the same time</h3>

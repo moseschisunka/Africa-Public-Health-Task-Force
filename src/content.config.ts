@@ -18,6 +18,15 @@ const coverage = {
 const needsCountry = (d: { scope: string; countries: string[] }) => d.scope !== 'Country-specific' || d.countries.length > 0;
 const needsCountryMsg = { message: 'Choose at least one country, or set the scope to Africa-wide.', path: ['countries'] };
 
+/**
+ * Every model and method is published "On trial": tested by us, on simulated data or with partners.
+ * It becomes "Confirmed" only when a body outside the task force has tested it and says so, named here.
+ */
+const trialStatus = z.enum(['On trial', 'Confirmed']).default('On trial');
+const confirmation = z.object({ body: z.string(), date: z.coerce.date(), url: z.string().url() });
+const confirmedNeedsBody = (d: { status: string; confirmedBy?: unknown }) => d.status !== 'Confirmed' || Boolean(d.confirmedBy);
+const confirmedNeedsBodyMsg = { message: 'A confirmed model must name the outside body that confirmed it (confirmedBy).', path: ['confirmedBy'] };
+
 /** Blog and publications: analysis, methods notes, field notes, policy briefs, announcements. */
 const briefings = defineCollection({
   loader: md('briefings'),
@@ -166,7 +175,8 @@ const models = defineCollection({
     /** Key of the simulation in src/models/registry.ts */
     engine: z.string(),
     disease: z.string(),
-    status: z.enum(['Experimental', 'Under review', 'Reviewed']).default('Experimental'),
+    status: trialStatus,
+    confirmedBy: confirmation.optional(),
     version: z.string().default('0.1'),
     updated: z.coerce.date(),
     authors: z.array(z.string()).default([]),
@@ -174,7 +184,36 @@ const models = defineCollection({
     assumptions: z.array(z.string()).default([]),
     limitations: z.array(z.string()).default([]),
     order: z.number().default(100),
-  }),
+  }).refine(confirmedNeedsBody, confirmedNeedsBodyMsg),
+});
+
+/**
+ * Breakthroughs: methods the task force has built or improved, inside its software or research.
+ * Each one credits the published model it starts from, says exactly what we changed, and shows the
+ * evidence. Every one stays "On trial" until a body outside the task force has confirmed it.
+ */
+const breakthroughs = defineCollection({
+  loader: md('breakthroughs'),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    /** The problem it solves, in one line a health worker would recognise. */
+    problem: z.string(),
+    status: trialStatus,
+    confirmedBy: confirmation.optional(),
+    product: z.object({ name: z.string(), url: z.string().url() }),
+    /** The published models it starts from, credited by name and citation. */
+    builtOn: z.array(z.object({ name: z.string(), citation: z.string(), url: z.string().url().optional() })).min(1),
+    /** What we changed, one change per line. */
+    changed: z.array(z.string()).min(1),
+    /** Headline evidence: a figure and what it means. */
+    evidence: z.array(z.object({ figure: z.string(), label: z.string(), detail: z.string().optional() })).default([]),
+    /** Where the reader can check every claim: protocol, results, methods, code. */
+    sources: z.array(z.object({ label: z.string(), url: z.string().url() })).default([]),
+    updated: z.coerce.date(),
+    authors: z.array(z.string()).default([]),
+    order: z.number().default(100),
+  }).refine(confirmedNeedsBody, confirmedNeedsBodyMsg),
 });
 
 const software = defineCollection({
@@ -218,4 +257,4 @@ const library = defineCollection({
   }),
 });
 
-export const collections = { briefings, people, seats, models, software, library, publications, programmes, projects, notes };
+export const collections = { briefings, people, seats, models, breakthroughs, software, library, publications, programmes, projects, notes };

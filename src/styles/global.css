@@ -425,7 +425,7 @@ input[type='checkbox'] { width: auto; accent-color: var(--brand); }
 
 /* ---- Footer ---- */
 .site-footer { background: var(--deep); color: var(--on-deep-2); padding-block: clamp(2.5rem, 5vw, 4rem) 2rem; margin-top: clamp(2rem, 5vw, 4rem); font-size: 0.93rem; }
-.site-footer h4 { color: var(--on-deep); font: 500 0.72rem var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.9rem; }
+.site-footer h2 { color: var(--on-deep); font: 500 0.72rem var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.9rem; }
 .site-footer a { color: var(--on-deep-2); text-decoration: none; }
 .site-footer a:hover { color: var(--on-deep); text-decoration: underline; }
 .site-footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
@@ -1115,3 +1115,20 @@ body.wide .section.tight { padding-block: clamp(1rem, 2.2vw, 1.5rem); }
 .need .src { grid-column: 1 / -1; font-size: 0.8rem; color: var(--ink-3); }
 @media (max-width: 900px) { .whynow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .whynow, .need { grid-template-columns: minmax(0, 1fr); } }
+
+/* Trial stamp: every model is "On trial" until an outside body confirms it */
+.trial-stamp { display: flex; gap: 0.6rem 0.9rem; align-items: center; flex-wrap: wrap; border: 1.5px dashed var(--accent); border-radius: 6px; padding: 0.6rem 0.8rem; background: color-mix(in srgb, var(--accent) 7%, transparent); font-size: 0.92rem; color: var(--ink-2); }
+.trial-stamp .trial-mark { font: 600 0.72rem/1 var(--font-mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent-ink); border: 1.5px solid var(--accent); border-radius: 3px; padding: 0.35rem 0.5rem; transform: rotate(-2deg); white-space: nowrap; }
+.trial-stamp.confirmed { border-style: solid; border-color: var(--brand); background: color-mix(in srgb, var(--brand) 7%, transparent); }
+.trial-stamp.confirmed .trial-mark { color: var(--brand); border-color: var(--brand); }
+.trial-stamp.compact { display: inline-flex; padding: 0; border: 0; background: none; }
+.bt-grid { display: grid; gap: 1.2rem; }
+.bt-card { display: grid; gap: 0.8rem; }
+.bt-card .bt-head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
+.bt-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.8rem; margin: 0.4rem 0 0; }
+.bt-figures div { border-left: 3px solid var(--brand); padding: 0.2rem 0 0.2rem 0.7rem; }
+.bt-figures b { display: block; font: 600 1.6rem/1.1 var(--font-display, inherit); color: var(--ink); }
+.bt-figures span { font-size: 0.86rem; color: var(--ink-2); }
+.bt-credit { font-size: 0.9rem; color: var(--ink-2); }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

@@ -65,18 +65,18 @@ const built = new Date().toISOString();
   </head>
   <body class:list={[wide && 'wide']}>
     <a class="skip" href="#main">Skip to content</a>
-    <div class="statusbar">
+    <aside class="statusbar" aria-label="Site status">
       <div class="wrap">
         <span><span class="pulse"></span>Data refreshed {fmtDate(refreshed)}</span>
         <a href={u('/watch/signals/')}>{active30} WHO outbreak {active30 === 1 ? 'event' : 'events'} in Africa in the last 30 days</a>
         <a class="right" href={u('/join/')}>Join the task force →</a>
       </div>
-    </div>
+    </aside>
     <header class="site-header">
       <div class="wrap">
         <a class="brand" href={u('/')} aria-label={`${site.name} home`}>
           <Logo id="logo-head" class="brand-mark" />
-          <span class="brand-name">Africa Public Health<span>Task Force</span></span>
+          <span class="brand-name">Africa Public Health{' '}<span>Task Force</span></span>
         </a>
         <nav class="nav desktop" aria-label="Main">
           {nav.map((n) => <a href={u(n.href)} aria-current={isActive(n.href, path) ? 'page' : undefined}>{n.label}</a>)}
@@ -118,7 +118,7 @@ const built = new Date().toISOString();
             <p>{site.tagline} An independent, practitioner-led task force. Founded {site.founded}, {site.base}.</p>
           </div>
           <div>
-            <h4>Work</h4>
+            <h2>Work</h2>
             <ul>
               <li><a href={u('/watch/')}>Surveillance desk</a></li>
               <li><a href={u('/watch/bulletin/')}>Health bulletin</a></li>
@@ -126,13 +126,14 @@ const built = new Date().toISOString();
               <li><a href={u('/watch/explorer/')}>Data explorer</a></li>
               <li><a href={u('/watch/diseases/')}>Disease atlas</a></li>
               <li><a href={u('/watch/signals/')}>Outbreak signals</a></li>
+              <li><a href={u('/breakthroughs/')}>Breakthroughs</a></li>
               <li><a href={u('/models/')}>Model Lab</a></li>
               <li><a href={u('/research/')}>Research and publications</a></li>
               <li><a href={u('/briefings/')}>Briefings</a></li>
             </ul>
           </div>
           <div>
-            <h4>Task force</h4>
+            <h2>Task force</h2>
             <ul>
               <li><a href={u('/task-force/#mission')}>Mission, vision and values</a></li>
               <li><a href={u('/task-force/#governance')}>Governance</a></li>
@@ -146,7 +147,7 @@ const built = new Date().toISOString();
             </ul>
           </div>
           <div>
-            <h4>Trust</h4>
+            <h2>Trust</h2>
             <ul>
               <li><a href={u('/standards/')}>Standards and methods</a></li>
               <li><a href={u('/sources/')}>Source review</a></li>
