@@ -1,4 +1,7 @@
 ---
+import Reading from '../../components/Reading.astro';
+import { LIMITS } from '../../lib/limits';
+
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import { getCollection } from 'astro:content';
@@ -6,8 +9,9 @@ import { fmtDate } from '../../lib/format';
 import { u } from '../../lib/paths';
 const list = (await getCollection('models')).sort((a, b) => a.data.order - b.data.order);
 ---
-<Base title="Model Lab" description="Open, interactive, experimental mathematical models for disease containment. Change the assumptions and watch the outbreak change.">
-  <PageHero eyebrow="Model Lab" title="Experimental models you can open, question and run" lede="Each model answers one practical question about containing a disease. Move the sliders, break the assumptions, share the scenario. Every model states what it leaves out." crumbs={[{ href: '/models/', label: 'Model Lab' }]} />
+<Base wide title="Model Lab" description="Open, interactive, experimental mathematical models for disease containment. Change the assumptions and watch the outbreak change.">
+  <PageHero compact eyebrow="Model Lab" title="Experimental models you can open, question and run" lede="Each model answers one practical question about containing a disease. Move the sliders, break the assumptions, share the scenario. Every model states what it leaves out." crumbs={[{ href: '/models/', label: 'Model Lab' }]} />
+  <Reading says={[`The Model Lab holds ${list.length} experimental models. Each answers one practical question about containing a disease, and you can change every assumption.`, 'A model shows what follows from its assumptions. The useful part is seeing which assumption changes the answer most.']} how="Open a model, move the sliders and watch the curve respond. Every model page lists its assumptions and what it leaves out." limits={LIMITS.models} />
   <section class="section tight">
     <div class="wrap">
       <div class="grid g2">

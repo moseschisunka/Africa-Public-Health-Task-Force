@@ -1,4 +1,5 @@
 ---
+import { LIMITS, countryLimits } from '../../../lib/limits';
 import Base from '../../../layouts/Base.astro';
 import PageHero from '../../../components/PageHero.astro';
 import LineChart from '../../../components/LineChart.astro';
@@ -85,8 +86,8 @@ const idx = countries.findIndex((x) => x.iso3 === c.iso3);
 const prev = countries[(idx - 1 + countries.length) % countries.length];
 const next = countries[(idx + 1) % countries.length];
 ---
-<Base title={`${c.name}: public health profile`} description={`Outbreak notices, disease trends, health system capacity and emergency readiness for ${c.name}.`}>
-  <PageHero eyebrow={`Country profile · ${c.region === 'Southern' ? 'Southern' : c.region} Africa`} title={c.name} crumbs={[{ href: '/watch/', label: 'Watch' }, { href: '/watch/countries/', label: 'Countries' }, { href: `/watch/countries/${c.slug}/`, label: c.name }]}>
+<Base wide title={`${c.name}: public health profile`} description={`Outbreak notices, disease trends, health system capacity and emergency readiness for ${c.name}.`}>
+  <PageHero compact eyebrow={`Country profile · ${c.region === 'Southern' ? 'Southern' : c.region} Africa`} title={c.name} crumbs={[{ href: '/watch/', label: 'Watch' }, { href: '/watch/countries/', label: 'Countries' }, { href: `/watch/countries/${c.slug}/`, label: c.name }]}>
     <div class="stats mt2">
       <div class="stat"><div class="label">IHR readiness score</div><div class="value">{myIhr ? fmtNum(myIhr.total.at(-1)![1]) : 'n/a'}</div><div class="note">{myIhr ? `${myIhr.total.at(-1)![0]} · African median ${fmtNum(ihrMed)}` : 'No recent self-assessment'}</div></div>
       <div class="stat"><div class="label">Outbreak events on record</div><div class="value">{events.length}</div><div class="note">WHO notices since {fmtDate(signals.items.at(-1)!.date)}</div></div>
@@ -97,12 +98,18 @@ const next = countries[(idx + 1) % countries.length];
     </div>
     <div class="btn-row mt2"><a class="btn sm" href={u(`/watch/countries/${c.slug}/brief/`)}>Two-page brief (PDF)</a><a class="btn ghost sm" href={u(atlasHref(c.slug))}>Open on the atlas map</a><a class="btn ghost sm" href={u(`/watch/explorer/?c=${c.iso3}`)}>Open in the data explorer</a></div>
   </PageHero>
+  <WatchNav />
 
   <section class="section tight" id="plain">
     <div class="wrap split">
       <div class="atlas-story">
         <p class="kicker">In plain words</p>
         {story.map((t) => <p>{t}</p>)}
+        <details class="atlas-limits">
+          <summary>What this profile cannot tell you<span>{LIMITS.profile.limits.length + countryLimits(c.iso3).length} limits</span></summary>
+          <ul class="limits-list">{[...LIMITS.profile.limits, ...countryLimits(c.iso3)].map((l) => <li>{l}</li>)}</ul>
+          <p class="small" style="margin:0 0 0.8rem"><a href={u('/limitations/#profile')}>All limitations, page by page</a></p>
+        </details>
       </div>
       <aside class="card flat">
         <span class="kicker">Inside {c.name}</span>
@@ -116,7 +123,6 @@ const next = countries[(idx + 1) % countries.length];
       </aside>
     </div>
   </section>
-  <WatchNav />
 
   <section class="section tight" id="targets">
     <div class="wrap">

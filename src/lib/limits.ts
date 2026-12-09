@@ -1,0 +1,214 @@
+/**
+ * What each map, chart and tool on this site cannot tell you.
+ *
+ * Every data page shows its own list beside the visual (see components/Reading.astro)
+ * and the full set is published on /limitations/. Keep these honest and specific:
+ * a limit a reader could not act on does not belong here.
+ */
+import { areas, subnational, countries, byIso, indicators, latest } from './data';
+import review from '../data/generated/review.json';
+
+export interface FeatureLimits { id: string; name: string; href: string; limits: string[] }
+
+export const LIMITS: Record<string, FeatureLimits> = {
+  atlas: {
+    id: 'atlas', name: 'Country atlas', href: '/watch/countries/',
+    limits: [
+      'Province and county figures come from household surveys. They are estimates with a margin of error, and the newest survey for a country can be several years old. Surveys from before 2010 are left out.',
+      'Survey regions do not always match the areas drawn. Where they do not, the figure is listed without shading rather than drawn on the wrong area.',
+      'Boundaries can be behind recent reforms. Each country panel names the source of its boundaries and any known gap.',
+      'National figures are mostly modelled estimates from WHO and the World Bank, usually one to three years behind today.',
+      'No outbreak notice does not mean no outbreak. WHO publishes notices for a small share of events.',
+      'The map does not imply any position on borders or on the status of any territory.',
+    ],
+  },
+  profile: {
+    id: 'profile', name: 'Country profiles and two-page briefs', href: '/watch/countries/',
+    limits: [
+      'Each figure is the latest published for that country, so two figures on the same page can be from different years. The year is shown beside each one.',
+      'Ranks compare each country\'s latest figure, and those can be from different years too.',
+      'The count of indicators better or worse than the African median treats every indicator as equally important. It is a summary, not a score.',
+      'Readiness scores are each government\'s own assessment and are not independently checked.',
+      'Outbreak events are only those WHO chose to publish a notice about.',
+    ],
+  },
+  explorer: {
+    id: 'explorer', name: 'Data explorer', href: '/watch/explorer/',
+    limits: [
+      'Most indicators are modelled estimates, not counts. Two countries with the same value can have very different data behind them.',
+      'Reported cases show how well a country finds and reports disease as much as how much disease there is.',
+      'Not every country has a figure for every year. African totals and medians use only the countries with data, and say how many.',
+      'An African median counts every country once, whatever its size. It is not the figure for the average African.',
+      'WHO revises whole series when its methods change, so past values can move between refreshes.',
+      'The newest year differs by indicator and is usually one to three years behind today.',
+    ],
+  },
+  scorecard: {
+    id: 'scorecard', name: 'Africa Health Scorecard', href: '/watch/scorecard/',
+    limits: [
+      'Each target is read with one stated rule on the latest published figure. A country improving fast can still be shown as off track.',
+      'The figures lag by one to three years, so recent gains or setbacks do not show yet.',
+      'Estimates carry uncertainty that a met, close or off-track mark cannot show.',
+      '"No data" means no usable figure in our source. It does not mean zero.',
+      'Thirteen targets are a sample of what a health system does, not the whole of it.',
+    ],
+  },
+  diseases: {
+    id: 'diseases', name: 'Disease atlas', href: '/watch/diseases/',
+    limits: [
+      'Estimated figures come from models that fill gaps where countries report little. The less a country reports, the more the model is doing.',
+      'Reported cases depend on testing and reporting. A rise can mean better detection, not more disease.',
+      'The African median counts every country once and can hide what is happening in the largest ones.',
+      'Each topic page lists the caveats specific to that disease. Read them before quoting a number.',
+    ],
+  },
+  signals: {
+    id: 'signals', name: 'Outbreak signals', href: '/watch/signals/',
+    limits: [
+      'This board holds only what WHO publishes in Disease Outbreak News, a small and selective share of outbreaks. Most outbreaks never receive a notice.',
+      'A notice describes a moment. It is not a live case count, and an event can continue long after its last notice.',
+      'Notices are read by software. Diseases and countries are picked out of the text by rules and can occasionally be grouped wrongly.',
+      'Dates are publication dates, which can be weeks after the first case.',
+      'Regional notices that name no country are listed but not drawn on the map.',
+    ],
+  },
+  readiness: {
+    id: 'readiness', name: 'Readiness', href: '/watch/readiness/',
+    limits: [
+      'Scores are each government\'s own assessment, reported to WHO once a year. Nobody checks them independently.',
+      'Governments score themselves more or less strictly, so comparing two countries is rough at best.',
+      'A score describes capacity on paper. It does not show how a country performed in a real emergency.',
+      'Scores start in 2021, when the current questionnaire began. Earlier years used a different one and are not shown.',
+    ],
+  },
+  climate: {
+    id: 'climate', name: 'Climate watch', href: '/watch/climate/',
+    limits: [
+      'Rainfall is for one point in each capital city. It says little about the rest of the country.',
+      'The values come from a weather model, not from rain gauges.',
+      'There is no comparison with the normal for the season yet, so a large total is not necessarily unusual.',
+      'This is context for an analyst. It is not a flood forecast or an outbreak forecast.',
+    ],
+  },
+  desk: {
+    id: 'desk', name: 'Surveillance desk and weekly bulletin', href: '/watch/',
+    limits: [
+      'The desk and the bulletin are assembled by software from the sources named on each panel, and carry the limits of each source.',
+      'Panels refresh on different clocks: outbreak notices and rainfall daily, health indicators when WHO revises them, surveys every few years.',
+      'Nothing here is a real-time count of cases.',
+    ],
+  },
+  models: {
+    id: 'models', name: 'Model Lab', href: '/models/',
+    limits: [
+      'Every model here is experimental and simplified on purpose. Each one lists what it leaves out.',
+      'Default values are illustrative. They are not fitted to a particular outbreak or place.',
+      'A model run shows what follows from its assumptions. It is not a forecast, and it should not drive a decision without local data and expert review.',
+    ],
+  },
+  review: {
+    id: 'review', name: 'Weekly source review', href: '/sources/',
+    limits: [
+      'The review compares publishers with each other and with last week. It cannot check a figure against what is true on the ground.',
+      'Two publishers often draw on the same surveys and registers, so agreement between them is weaker evidence than it looks.',
+      'A figure can be wrong and still sit inside its possible range. The review catches the impossible, not the merely unlikely.',
+      'What counts as a flag depends on thresholds we chose, such as a move of more than half in one year. They are published in the review script and can be argued with.',
+      'The boundary check sees only files published by geoBoundaries. A reform that has not reached that source will not be noticed.',
+    ],
+  },
+  briefings: {
+    id: 'briefings', name: 'Briefings and member notes', href: '/briefings/',
+    limits: [
+      'Briefings are the work of their named authors. Each one shows whether a second discipline has reviewed it.',
+      'Member notes are personal views and are not reviewed.',
+      'Nothing on this site is clinical advice or replaces national guidelines.',
+    ],
+  },
+};
+
+/** Where a country's boundaries on the atlas differ from what is on the ground today. */
+export const BOUNDARY_NOTES: Record<string, string> = {
+  KEN: 'Shows the 47 counties in place since 2013. Surveys before 2014 reported by the eight former provinces and are listed without shading.',
+  GHA: 'Shows the 16 regions in place since 2019. Older surveys used 10 regions; where a region was split, the old figure is listed without shading.',
+  COD: 'Shows the 26 provinces in place since 2015. Surveys before then used 11 provinces; those that were split are listed without shading.',
+  UGA: 'Uganda\'s districts are grouped into the 15 sub-regions that national surveys report by. They are statistical areas, not units of government.',
+  BFA: 'Shows the 13 regions used by the latest survey. A 2025 reorganisation into 17 regions is not on the map yet.',
+  CIV: 'Shows the 14 districts in place since 2011, including the autonomous districts of Abidjan and Yamoussoukro.',
+  GMB: 'Shows the eight local government areas that surveys report by.',
+  GIN: 'Shows the eight administrative regions. Prefectures are not drawn.',
+  SLE: 'Shows the 14 districts as they were before 2017. Falaba and Karene, created that year, are not drawn, and the districts they were carved from are listed without shading in newer surveys.',
+  BDI: 'Shows the 18 provinces used by the latest survey. A later reorganisation into five provinces is not on the map yet.',
+  MDG: 'Shows 22 regions. Vatovavy and Fitovinany, separated in 2021, are still drawn as one, as the latest survey reports them.',
+  MAR: 'Shows the 16 regions used before 2015. Morocco now has 12.',
+  ETH: 'Does not yet show the regions created since 2020 (Sidama, South West Ethiopia, Central Ethiopia and South Ethiopia), so their survey figures are listed without shading.',
+  TZA: 'Shows Mbeya as it was before 2016, when Songwe was separated from it.',
+  TCD: 'Shows Ennedi as one region. It was divided into Ennedi-Est and Ennedi-Ouest in 2012.',
+  NAM: 'Shows Kavango as one region. It was divided into Kavango East and Kavango West in 2013.',
+  MOZ: 'Maputo City and Maputo Province are both labelled "Maputo".',
+  MWI: 'Shows the 28 districts. The three regions that some surveys report by are not drawn.',
+  NGA: 'Shows the 36 states and the Federal Capital Territory. The six geopolitical zones that surveys also report by are not drawn.',
+  EGY: 'Shows governorates. The latest survey reports only by broad groups of governorates, which are not drawn.',
+  LBR: 'Shows the 15 counties. Some surveys report by five regions instead, which are not drawn.',
+  SOM: 'Boundaries follow Natural Earth and do not imply any position on the status of any territory.',
+  SDN: 'Boundaries follow Natural Earth and may be behind changes to states since 2012.',
+  SSD: 'Shows the 10 states. The three administrative areas created in 2020 are not drawn separately.',
+  MUS: 'The view opens on the island of Mauritius. Rodrigues and Agaléga are in the list but far outside the frame.',
+  SYC: 'The view opens on the inner islands. The outer coral islands are in the list but far outside the frame.',
+  GNQ: 'The view opens on Bioko and the mainland. Annobón is in the list but far outside the frame.',
+};
+
+const NOW = new Date().getFullYear();
+
+/** The limits that apply to one country's page on the atlas, worked out from its data. */
+export function countryLimits(iso: string): string[] {
+  const c = byIso.get(iso)!;
+  const out: string[] = [];
+  const src = subnational.countries[iso];
+  const a = areas[iso] as { credit?: string; areas: { type: string }[] } | undefined;
+  const kind = (a?.areas[0]?.type ?? 'area').toLowerCase();
+
+  if (!src) {
+    out.push(`Our sources hold no household survey results below national level for ${c.name}, so its ${kind === 'area' ? 'areas' : `${kind}s`} are drawn without figures.`);
+  } else {
+    const years = Object.values(src.surveys).map((s) => s.year);
+    const newest = Math.max(...years);
+    const label = Object.values(src.surveys).find((s) => s.year === newest)!.label;
+    const age = NOW - newest;
+    if (newest < 2010) out.push(`The only surveys we hold for ${c.name} are from before 2010 (newest: ${label}), so its areas are drawn without figures.`);
+    else out.push(`The newest survey with figures below national level is the ${label} survey${age > 6 ? `, now ${age} years old. Conditions may have changed a great deal since` : age >= 3 ? `, ${age} years old` : ''}.`);
+    // How well the newest survey of each measure lines up with the map.
+    let rows = 0, hit = 0;
+    const seen = new Set<string>();
+    for (const runs of Object.values(src.measures)) {
+      const run = runs.find((r) => src.surveys[r.survey]?.year >= 2010);
+      if (!run) continue;
+      for (const r of run.rows) { const k = `${run.survey}|${r[0]}`; if (seen.has(k)) continue; seen.add(k); rows++; if (r[2]) hit++; }
+    }
+    if (rows && hit < rows) out.push(`${rows - hit} of ${rows} survey regions do not line up with an area on this map. Their figures are listed but not shaded.`);
+    const measures = Object.keys(src.measures).length;
+    if (measures < subnational.catalogue.length) out.push(`Only ${measures} of our ${subnational.catalogue.length} survey measures are available below national level for ${c.name}.`);
+    out.push('Survey figures have a margin of error. A small gap between two areas may not be a real difference.');
+  }
+  if (BOUNDARY_NOTES[iso]) out.push(`Boundaries: ${BOUNDARY_NOTES[iso]}`);
+  out.push(`Boundary source: ${a?.credit ?? 'Natural Earth (public domain)'}. Lines are simplified for the screen and are approximate.`);
+
+  // Figures the source review found to be impossible or doubtful.
+  const doubtful = (review as { checks: { group: string; title: string; items: string[] }[] }).checks
+    .filter((k) => k.group === 'Health indicators' && /range/.test(k.title))
+    .flatMap((k) => k.items)
+    .filter((i) => i.includes(`, ${c.name}, `))
+    .map((i) => i.replace(`, ${c.name}`, ''));
+  if (doubtful.length) out.push(`Our weekly source review doubts ${doubtful.length === 1 ? 'one figure' : `${doubtful.length} figures`} in the published series for ${c.name}: ${doubtful.join('; ')}. We show ${doubtful.length === 1 ? 'it' : 'them'} as published. Treat ${doubtful.length === 1 ? 'it' : 'them'} with care.`);
+
+  // How old the national figures are.
+  const years = Object.keys(indicators).map((k) => latest(k, iso)?.year).filter((y): y is number => y != null);
+  if (years.length) {
+    const old = years.filter((y) => NOW - y > 5).length;
+    out.push(`National figures run from ${Math.min(...years)} to ${Math.max(...years)}${old ? `; ${old} of ${years.length} are more than five years old` : ''}. Most are modelled estimates, not counts.`);
+  }
+  out.push('Population and age figures are projections from the last census, not a fresh count.');
+  return out;
+}
+
+/** Countries whose boundaries came from a newer source than Natural Earth. */
+export const newerBoundaries = () => countries.filter((c) => (areas[c.iso3] as { credit?: string } | undefined)?.credit && !/^Natural Earth/.test((areas[c.iso3] as { credit?: string }).credit!));

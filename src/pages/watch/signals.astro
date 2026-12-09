@@ -1,4 +1,7 @@
 ---
+import Reading from '../../components/Reading.astro';
+import { LIMITS } from '../../lib/limits';
+import { saySignals } from '../../lib/insights';
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import AfricaMap from '../../components/AfricaMap.astro';
@@ -22,9 +25,10 @@ const eventCountries = countries.filter((c) => countryCount.has(c.iso3));
 const yearsList = [...new Set(events.map((e) => e.latest.date.slice(0, 4)))];
 const topCountries = [...countryCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
 ---
-<Base title="Outbreak signals in Africa" description="WHO Disease Outbreak News notices about African countries, grouped into events and refreshed daily.">
-  <PageHero eyebrow="Watch · Updated daily" title="Outbreak signals" lede="Every WHO Disease Outbreak News notice that names an African country, read automatically and grouped into events." crumbs={[{ href: '/watch/', label: 'Watch' }, { href: '/watch/signals/', label: 'Signals' }]} />
+<Base wide title="Outbreak signals in Africa" description="WHO Disease Outbreak News notices about African countries, grouped into events and refreshed daily.">
+  <PageHero compact eyebrow="Watch · Updated daily" title="Outbreak signals" lede="Every WHO Disease Outbreak News notice that names an African country, read automatically and grouped into events." crumbs={[{ href: '/watch/', label: 'Watch' }, { href: '/watch/signals/', label: 'Signals' }]} />
   <WatchNav />
+  <Reading says={saySignals()} how="Each card is one event, made of every notice WHO published about it. Red countries on the map were named in the last 120 days." limits={LIMITS.signals} />
 
   <section class="section tight">
     <div class="wrap grid g2">

@@ -1,0 +1,727 @@
+{
+ "checkedAt": "2026-12-09T12:04:29.681Z",
+ "fullCheckedAt": "2026-12-09T12:04:29.681Z",
+ "totals": {
+  "flag": 0,
+  "note": 8,
+  "ok": 8
+ },
+ "sources": [
+  {
+   "key": "indicators",
+   "publisher": "WHO Global Health Observatory",
+   "what": "Health indicators for every country",
+   "lastSuccess": "2026-12-09T10:44:35.873Z",
+   "ok": true,
+   "ageDays": 0,
+   "error": null
+  },
+  {
+   "key": "ihr",
+   "publisher": "WHO e-SPAR",
+   "what": "Emergency readiness scores",
+   "lastSuccess": "2026-12-09T10:44:42.377Z",
+   "ok": true,
+   "ageDays": 0,
+   "error": null
+  },
+  {
+   "key": "signals",
+   "publisher": "WHO Disease Outbreak News",
+   "what": "Outbreak notices",
+   "lastSuccess": "2026-12-09T10:44:43.641Z",
+   "ok": true,
+   "ageDays": 0,
+   "error": null
+  },
+  {
+   "key": "rainfall",
+   "publisher": "Open-Meteo",
+   "what": "Rainfall for each capital",
+   "lastSuccess": "2026-12-09T10:44:43.719Z",
+   "ok": true,
+   "ageDays": 0,
+   "error": null
+  },
+  {
+   "key": "demographics",
+   "publisher": "World Bank World Development Indicators",
+   "what": "Population and age structure",
+   "lastSuccess": "2026-12-09T11:07:09.653Z",
+   "ok": true,
+   "ageDays": 0,
+   "error": null
+  },
+  {
+   "key": "subnational",
+   "publisher": "The DHS Program",
+   "what": "Survey results by province and county",
+   "lastSuccess": "2026-12-09T11:44:41.806Z",
+   "ok": true,
+   "ageDays": 0,
+   "error": null
+  }
+ ],
+ "checks": [
+  {
+   "id": "Health indicators-2",
+   "group": "Health indicators",
+   "level": "note",
+   "title": "3 out-of-range values have been looked at and explained",
+   "detail": "Coverage is the number of people treated divided by WHO's estimate of new cases. Where the estimate is too low, coverage comes out above 100%. This is a known feature of the measure, not an error in our copy. These are the figures in WHO's own published series for those years, far below the years on either side. We have not changed them. Treat them with care; WHO may revise them.",
+   "items": [
+    "Tuberculosis treatment coverage, Rwanda, 2023: 110",
+    "Life expectancy at birth, Central African Republic, 2009: 25.5",
+    "Life expectancy at birth, Central African Republic, 2022: 28.9"
+   ],
+   "more": 0
+  },
+  {
+   "id": "Health indicators-4",
+   "group": "Health indicators",
+   "level": "note",
+   "title": "3 of 47 indicators have no figure newer than five years",
+   "detail": "WHO has not published a newer year. Pages that use these say which year they show.",
+   "items": [
+    "Hypertension prevalence: newest figure is for 2019",
+    "Hypertension: diagnosed: newest figure is for 2019",
+    "Hypertension: under control: newest figure is for 2019"
+   ],
+   "more": 0
+  },
+  {
+   "id": "Health indicators-5",
+   "group": "Health indicators",
+   "level": "note",
+   "title": "32 figures moved by more than half in a single year",
+   "detail": "Often a revision of the method rather than a change on the ground. Check before quoting.",
+   "items": [
+    "Malaria incidence, São Tomé and Príncipe: 10.17 in 2023 to 30.09 in 2024",
+    "Malaria incidence, Comoros: 24.75 in 2023 to 62.79 in 2024",
+    "Malaria incidence, Eritrea: 63.39 in 2023 to 102.42 in 2024",
+    "Malaria incidence, Zimbabwe: 49.4 in 2023 to 11.36 in 2024",
+    "Malaria incidence, Eswatini: 1.73 in 2023 to 0.55 in 2024",
+    "Malaria incidence, Botswana: 0.47 in 2023 to 0.2 in 2024",
+    "Malaria incidence, South Africa: 0.84 in 2023 to 0.11 in 2024",
+    "Malaria incidence, Mauritania: 42.86 in 2023 to 69.55 in 2024",
+    "Malaria deaths, Eritrea: 459 in 2023 to 786 in 2024",
+    "Malaria deaths, Zimbabwe: 1627 in 2023 to 381 in 2024",
+    "Malaria deaths, Eswatini: 7 in 2023 to 0 in 2024",
+    "Malaria deaths, Comoros: 53 in 2023 to 139 in 2024",
+    "Malaria deaths, South Africa: 64 in 2023 to 10 in 2024",
+    "Malaria deaths, Botswana: 4 in 2023 to 1 in 2024",
+    "Malaria deaths, Mauritania: 551 in 2023 to 920 in 2024",
+    "Tuberculosis deaths (HIV-negative), Rwanda: 2.4 in 2024 to 3.8 in 2025",
+    "Tuberculosis deaths (HIV-negative), Sudan: 12 in 2024 to 4.7 in 2025",
+    "Tuberculosis deaths (HIV-negative), Egypt: 0.07 in 2024 to 0.03 in 2025",
+    "Tuberculosis deaths (HIV-negative), Eswatini: 17 in 2024 to 7.9 in 2025",
+    "Tuberculosis deaths (HIV-negative), Uganda: 9.1 in 2024 to 15 in 2025",
+    "Tuberculosis treatment coverage, Sudan: 51 in 2024 to 85 in 2025",
+    "Deaths from unsafe water, sanitation and hygiene, Central African Republic: 3069.7 in 2022 to 284.44 in 2023",
+    "Deaths from unsafe water, sanitation and hygiene, Libya: 3.94 in 2022 to 7.37 in 2023",
+    "Deaths from unsafe water, sanitation and hygiene, Mauritius: 3.27 in 2022 to 5.07 in 2023",
+    "DTP3 vaccine coverage, Sudan: 39 in 2024 to 71 in 2025",
+    "Hepatitis B vaccine coverage (third dose), Sudan: 39 in 2024 to 71 in 2025",
+    "Maternal mortality, Tanzania: 151.65 in 2022 to 275.84 in 2023",
+    "Maternal mortality, Seychelles: 88.59 in 2022 to 41.89 in 2023",
+    "Under-five mortality, Libya: 31.7 in 2023 to 9.76 in 2024",
+    "Life expectancy at birth, Central African Republic: 28.9 in 2022 to 52.7 in 2023",
+    "Healthy life expectancy at birth, Central African Republic: 24.6 in 2022 to 44.7 in 2023",
+    "Health spending, South Sudan: 6.57 in 2022 to 11.61 in 2023"
+   ],
+   "more": 0
+  },
+  {
+   "id": "Surveys and maps-10",
+   "group": "Surveys and maps",
+   "level": "note",
+   "title": "In 8 countries fewer than 7 in 10 survey regions match the map",
+   "detail": "Usually because the survey reports by broad zones rather than provinces. Unmatched figures are listed without shading, never drawn on the wrong area.",
+   "items": [
+    "Egypt: 0 of 4 survey regions match the map",
+    "Morocco: 11 of 19 survey regions match the map",
+    "Tunisia: 1 of 6 survey regions match the map",
+    "Liberia: 15 of 26 survey regions match the map",
+    "Central African Republic: 1 of 6 survey regions match the map",
+    "Gabon: 7 of 11 survey regions match the map",
+    "São Tomé and Príncipe: 1 of 4 survey regions match the map",
+    "Sudan: 3 of 6 survey regions match the map"
+   ],
+   "more": 0
+  },
+  {
+   "id": "Surveys and maps-11",
+   "group": "Surveys and maps",
+   "level": "note",
+   "title": "The newest survey is more than six years old in 20 countries",
+   "detail": "The atlas marks these as old. Only a new survey can fix this.",
+   "items": [
+    "Egypt: 2014 DHS (12 years old)",
+    "Morocco: 2003-04 DHS (23 years old)",
+    "Tunisia: 1988 DHS (38 years old)",
+    "Benin: 2017-18 DHS (9 years old)",
+    "Gambia: 2019-20 DHS (7 years old)",
+    "Sierra Leone: 2019 DHS (7 years old)",
+    "Togo: 2017 MIS (9 years old)",
+    "Burundi: 2016-17 DHS (10 years old)",
+    "Central African Republic: 1994-95 DHS (32 years old)",
+    "Chad: 2014-15 DHS (12 years old)",
+    "Congo: 2011-12 DHS (15 years old)",
+    "Gabon: 2019-21 DHS (7 years old)",
+    "São Tomé and Príncipe: 2008-09 DHS (18 years old)",
+    "Comoros: 2012 DHS (14 years old)",
+    "Eritrea: 2002 DHS (24 years old)",
+    "Sudan: 1989-90 DHS (36 years old)",
+    "Eswatini: 2006-07 DHS (20 years old)",
+    "Namibia: 2013 DHS (13 years old)",
+    "South Africa: 2016 DHS (10 years old)",
+    "Zimbabwe: 2015 DHS (11 years old)"
+   ],
+   "more": 0
+  },
+  {
+   "id": "Surveys and maps-12",
+   "group": "Surveys and maps",
+   "level": "note",
+   "title": "11 countries have no survey results below national level",
+   "detail": "Their provinces are drawn without figures.",
+   "items": [
+    "Algeria",
+    "Libya",
+    "Cabo Verde",
+    "Guinea-Bissau",
+    "Equatorial Guinea",
+    "Djibouti",
+    "Mauritius",
+    "Seychelles",
+    "Somalia",
+    "South Sudan",
+    "Botswana"
+   ],
+   "more": 0
+  },
+  {
+   "id": "Cross-checks-14",
+   "group": "Cross-checks",
+   "level": "note",
+   "title": "1 national figure sits outside the range of that country's own provinces",
+   "detail": "The national figure is a WHO estimate and the province figures are from a household survey in the same year. They measure slightly different things, but a wide gap deserves a look before either is quoted.",
+   "items": [
+    "Under-five mortality, São Tomé and Príncipe, 2008: national figure 46.88, but provinces range from 57 to 85"
+   ],
+   "more": 0
+  },
+  {
+   "id": "Cross-checks-15",
+   "group": "Cross-checks",
+   "level": "note",
+   "title": "WHO and the World Bank disagree on 9 of 216 figures",
+   "detail": "Same country, same year, two publishers. They use different methods, so some gap is normal; these are the widest. Quote either with care.",
+   "items": [
+    "Life expectancy at birth, Benin, 2023: WHO 65, World Bank 60.8",
+    "Life expectancy at birth, Nigeria, 2023: WHO 62.9, World Bank 54.5",
+    "Life expectancy at birth, Central African Republic, 2023: WHO 52.7, World Bank 57.4",
+    "Life expectancy at birth, Chad, 2023: WHO 61.2, World Bank 55.1",
+    "Life expectancy at birth, South Sudan, 2023: WHO 61.7, World Bank 57.6",
+    "Life expectancy at birth, Eswatini, 2023: WHO 59.1, World Bank 64.1",
+    "Maternal mortality, Kenya, 2023: WHO 378.8, World Bank 149",
+    "Tuberculosis incidence, Djibouti, 2024: WHO 253, World Bank 495",
+    "Tuberculosis incidence, Zimbabwe, 2024: WHO 161, World Bank 203"
+   ],
+   "more": 0
+  },
+  {
+   "id": "Sources-1",
+   "group": "Sources",
+   "level": "ok",
+   "title": "All 6 sources refreshed within the last eight days",
+   "detail": "Every source answered and returned data in the expected shape.",
+   "items": [],
+   "more": 0
+  },
+  {
+   "id": "Health indicators-3",
+   "group": "Health indicators",
+   "level": "ok",
+   "title": "All other values in 47 indicators are within their possible range",
+   "detail": "No negative numbers, no percentages above 100, no impossible life expectancies.",
+   "items": [],
+   "more": 0
+  },
+  {
+   "id": "Demographics-6",
+   "group": "Demographics",
+   "level": "ok",
+   "title": "Population figures are for 2025",
+   "detail": "54 of 54 countries, about 1.55 billion people in total.",
+   "items": [],
+   "more": 0
+  },
+  {
+   "id": "Readiness-7",
+   "group": "Readiness",
+   "level": "ok",
+   "title": "Readiness scores are for 2025",
+   "detail": "Every country has reported for that year.",
+   "items": [],
+   "more": 0
+  },
+  {
+   "id": "Outbreak notices-8",
+   "group": "Outbreak notices",
+   "level": "ok",
+   "title": "Newest notice is 5 days old",
+   "detail": "37 notices naming African countries are on the board, out of 300 read.",
+   "items": [],
+   "more": 0
+  },
+  {
+   "id": "Rainfall-9",
+   "group": "Rainfall",
+   "level": "ok",
+   "title": "All 54 capitals have rainfall for the last 30 days and a forecast",
+   "detail": "Read on 2026-12-09.",
+   "items": [],
+   "more": 0
+  },
+  {
+   "id": "Surveys and maps-13",
+   "group": "Surveys and maps",
+   "level": "ok",
+   "title": "Survey regions and map areas are in step for 43 countries",
+   "detail": "No new survey and no drop in how well regions match the map since the last review.",
+   "items": [],
+   "more": 0
+  },
+  {
+   "id": "Surveys and maps-16",
+   "group": "Surveys and maps",
+   "level": "ok",
+   "title": "No newer boundary files have been published",
+   "detail": "Checked 54 countries against geoBoundaries.",
+   "items": [],
+   "more": 0
+  }
+ ],
+ "boundaries": {
+  "DZA": "99c13937ec0c",
+  "EGY": "6f521038eaf8",
+  "LBY": "c18d3921ded4",
+  "MRT": "da1de144b4ad",
+  "MAR": "21841ea58103",
+  "TUN": "c8961d7e9330",
+  "BEN": "455c45033f20",
+  "BFA": "651c170ce557",
+  "CPV": "32def75ded7a",
+  "CIV": "8d443ead174b",
+  "GMB": "7e5d8406beac",
+  "GHA": "d5a094926ef5",
+  "GIN": "7cf3189bd308",
+  "GNB": "bdc005f86e5c",
+  "LBR": "f6f4ed18e1e2",
+  "MLI": "195355e4823f",
+  "NER": "905e8b778314",
+  "NGA": "edd28050c7f1",
+  "SEN": "ea2855a28825",
+  "SLE": "79ab7eb1c081",
+  "TGO": "743dc17ca6a9",
+  "BDI": "2e134d7b93d0",
+  "CMR": "e1e5baf149de",
+  "CAF": "f9180594ed02",
+  "TCD": "082cf567a6ce",
+  "COG": "2aea50c78d9c",
+  "COD": "bf6096f1c16f",
+  "GNQ": "abd66dd05acf",
+  "GAB": "6ee4c6990d09",
+  "STP": "08be7b52bcc1",
+  "COM": "051ee00ddb7f",
+  "DJI": "8efa9ba614e2",
+  "ERI": "bd6d3c2f0533",
+  "ETH": "43adf22c2dfb",
+  "KEN": "4d9e1b8a6d30",
+  "MDG": "f5e920b0fe27",
+  "MUS": "afcee56e2ce4",
+  "RWA": "426c73767ed4",
+  "SYC": "c7563fa9ac3c",
+  "SOM": "a3d87cc4bc6f",
+  "SSD": "4c3d08c1be9b",
+  "SDN": "744c303ce714",
+  "TZA": "8b84f3f0a9e6",
+  "UGA": "0a13e10b3bc6",
+  "AGO": "71796d87bc11",
+  "BWA": "78bf6665b04a",
+  "SWZ": "09ee41e82845",
+  "LSO": "2c931ba136f1",
+  "MWI": "7716d02edbdb",
+  "MOZ": "453908a723bc",
+  "NAM": "28958763e966",
+  "ZAF": "e0be7fc729e4",
+  "ZMB": "e6186a6f403e",
+  "ZWE": "34c868953add"
+ },
+ "memory": {
+  "coverage": {
+   "malaria_incidence": 50,
+   "malaria_deaths": 50,
+   "tb_incidence": 54,
+   "tb_deaths": 53,
+   "tb_treatment": 54,
+   "hiv_incidence": 50,
+   "hiv_prevalence": 51,
+   "hiv_deaths": 51,
+   "art_coverage": 51,
+   "hepb_under5": 54,
+   "ntd_interventions": 54,
+   "leprosy_cases": 54,
+   "sleeping_sickness": 24,
+   "wash_mortality": 54,
+   "measles_cases": 54,
+   "mcv1": 54,
+   "dtp3": 54,
+   "hepb3": 54,
+   "diphtheria_cases": 54,
+   "yellow_fever_cases": 54,
+   "rubella_cases": 54,
+   "neonatal_tetanus_cases": 54,
+   "ncd_premature": 54,
+   "diabetes": 54,
+   "hypertension": 54,
+   "hypertension_diagnosed": 54,
+   "hypertension_controlled": 54,
+   "suicide": 54,
+   "obesity": 54,
+   "tobacco": 44,
+   "alcohol": 54,
+   "air_pollution_deaths": 54,
+   "road_deaths": 54,
+   "water_basic": 54,
+   "sanitation_basic": 54,
+   "maternal_mortality": 54,
+   "under5_mortality": 54,
+   "neonatal_mortality": 54,
+   "stunting": 54,
+   "anaemia_women": 54,
+   "life_expectancy": 54,
+   "healthy_life_expectancy": 54,
+   "uhc_index": 54,
+   "doctors": 54,
+   "nurses": 54,
+   "health_spending": 54,
+   "out_of_pocket": 54
+  },
+  "popTotal": 1546877498,
+  "surveyIds": {
+   "EGY": [
+    "EG2000DHS",
+    "EG2005DHS",
+    "EG2008DHS",
+    "EG2014DHS"
+   ],
+   "MRT": [
+    "MR2000DHS",
+    "MR2020DHS"
+   ],
+   "MAR": [
+    "MA1987DHS",
+    "MA1992DHS",
+    "MA2003DHS"
+   ],
+   "TUN": [
+    "TN1988DHS"
+   ],
+   "BEN": [
+    "BJ2001DHS",
+    "BJ2006DHS",
+    "BJ2012DHS",
+    "BJ2017DHS"
+   ],
+   "BFA": [
+    "BF2003DHS",
+    "BF2010DHS",
+    "BF2014MIS",
+    "BF2017MIS",
+    "BF2021DHS"
+   ],
+   "CIV": [
+    "CI1998DHS",
+    "CI2005AIS",
+    "CI2012DHS",
+    "CI2021DHS"
+   ],
+   "GMB": [
+    "GM2013DHS",
+    "GM2019DHS"
+   ],
+   "GHA": [
+    "GH2003DHS",
+    "GH2008DHS",
+    "GH2014DHS",
+    "GH2016MIS",
+    "GH2019MIS",
+    "GH2022DHS"
+   ],
+   "GIN": [
+    "GN2005DHS",
+    "GN2012DHS",
+    "GN2018DHS",
+    "GN2021MIS",
+    "GN2024DHS"
+   ],
+   "LBR": [
+    "LB2007DHS",
+    "LB2009MIS",
+    "LB2011MIS",
+    "LB2013DHS",
+    "LB2016MIS",
+    "LB2019DHS",
+    "LB2022MIS"
+   ],
+   "MLI": [
+    "ML2001DHS",
+    "ML2006DHS",
+    "ML2012DHS",
+    "ML2015MIS",
+    "ML2018DHS",
+    "ML2021MIS",
+    "ML2023DHS"
+   ],
+   "NER": [
+    "NI1992DHS",
+    "NI1998DHS",
+    "NI2006DHS",
+    "NI2012DHS",
+    "NI2021MIS"
+   ],
+   "NGA": [
+    "NG2013DHS",
+    "NG2015MIS",
+    "NG2018DHS",
+    "NG2021MIS",
+    "NG2024DHS",
+    "NG2025DHS"
+   ],
+   "SEN": [
+    "SN1993DHS",
+    "SN2005DHS",
+    "SN2010DHS",
+    "SN2015DHS",
+    "SN2016DHS",
+    "SN2017DHS",
+    "SN2018DHS",
+    "SN2019DHS",
+    "SN2020MIS",
+    "SN2023DHS"
+   ],
+   "SLE": [
+    "SL2008DHS",
+    "SL2013DHS",
+    "SL2016MIS",
+    "SL2019DHS"
+   ],
+   "TGO": [
+    "TG1988DHS",
+    "TG1998DHS",
+    "TG2013DHS",
+    "TG2017MIS"
+   ],
+   "BDI": [
+    "BU1987DHS",
+    "BU2010DHS",
+    "BU2012MIS",
+    "BU2016DHS"
+   ],
+   "CMR": [
+    "CM2004DHS",
+    "CM2011DHS",
+    "CM2018DHS",
+    "CM2022MIS"
+   ],
+   "CAF": [
+    "CF1994DHS"
+   ],
+   "TCD": [
+    "TD1997DHS",
+    "TD2004DHS",
+    "TD2014DHS"
+   ],
+   "COG": [
+    "CG2005DHS",
+    "CG2009AIS",
+    "CG2011DHS"
+   ],
+   "COD": [
+    "CD2007DHS",
+    "CD2013DHS",
+    "CD2023DHS"
+   ],
+   "GAB": [
+    "GA2000DHS",
+    "GA2012DHS",
+    "GA2019DHS"
+   ],
+   "STP": [
+    "ST2008DHS"
+   ],
+   "COM": [
+    "KM1996DHS",
+    "KM2012DHS"
+   ],
+   "ERI": [
+    "ER1995DHS",
+    "ER2002DHS"
+   ],
+   "ETH": [
+    "ET2005DHS",
+    "ET2011DHS",
+    "ET2016DHS",
+    "ET2019DHS",
+    "ET2024DHS"
+   ],
+   "KEN": [
+    "KE2003DHS",
+    "KE2008DHS",
+    "KE2014DHS",
+    "KE2015MIS",
+    "KE2020MIS",
+    "KE2022DHS",
+    "KE2025DHS"
+   ],
+   "MDG": [
+    "MD1997DHS",
+    "MD2004DHS",
+    "MD2008DHS",
+    "MD2013MIS",
+    "MD2016MIS",
+    "MD2021DHS"
+   ],
+   "RWA": [
+    "RW2010DHS",
+    "RW2015DHS",
+    "RW2017MIS",
+    "RW2019DHS",
+    "RW2023MIS",
+    "RW2025DHS"
+   ],
+   "SDN": [
+    "SD1990DHS"
+   ],
+   "TZA": [
+    "TZ2003AIS",
+    "TZ2007AIS",
+    "TZ2010DHS",
+    "TZ2012AIS",
+    "TZ2015DHS",
+    "TZ2017MIS",
+    "TZ2022DHS"
+   ],
+   "UGA": [
+    "UG2004AIS",
+    "UG2006DHS",
+    "UG2009MIS",
+    "UG2011AIS",
+    "UG2011DHS",
+    "UG2014MIS",
+    "UG2016DHS",
+    "UG2018MIS",
+    "UG2024MIS"
+   ],
+   "AGO": [
+    "AO2006MIS",
+    "AO2011MIS",
+    "AO2015DHS",
+    "AO2023DHS"
+   ],
+   "SWZ": [
+    "SZ2006DHS"
+   ],
+   "LSO": [
+    "LS2004DHS",
+    "LS2009DHS",
+    "LS2014DHS",
+    "LS2023DHS"
+   ],
+   "MWI": [
+    "MW2004DHS",
+    "MW2010DHS",
+    "MW2014MIS",
+    "MW2015DHS",
+    "MW2017MIS",
+    "MW2024DHS"
+   ],
+   "MOZ": [
+    "MZ2003DHS",
+    "MZ2009AIS",
+    "MZ2011DHS",
+    "MZ2015AIS",
+    "MZ2018MIS",
+    "MZ2022DHS"
+   ],
+   "NAM": [
+    "NM1992DHS",
+    "NM2000DHS",
+    "NM2006DHS",
+    "NM2013DHS"
+   ],
+   "ZAF": [
+    "ZA1998DHS",
+    "ZA2016DHS"
+   ],
+   "ZMB": [
+    "ZM2007DHS",
+    "ZM2013DHS",
+    "ZM2018DHS",
+    "ZM2024DHS"
+   ],
+   "ZWE": [
+    "ZW2005DHS",
+    "ZW2010DHS",
+    "ZW2015DHS"
+   ]
+  },
+  "matchRate": {
+   "EGY": 0,
+   "MRT": 71,
+   "MAR": 58,
+   "TUN": 17,
+   "BEN": 100,
+   "BFA": 100,
+   "CIV": 80,
+   "GMB": 100,
+   "GHA": 85,
+   "GIN": 100,
+   "LBR": 58,
+   "MLI": 100,
+   "NER": 100,
+   "NGA": 95,
+   "SEN": 79,
+   "SLE": 76,
+   "TGO": 83,
+   "BDI": 100,
+   "CMR": 83,
+   "CAF": 17,
+   "TCD": 85,
+   "COG": 77,
+   "COD": 100,
+   "GAB": 64,
+   "STP": 25,
+   "COM": 100,
+   "ERI": 100,
+   "ETH": 83,
+   "KEN": 83,
+   "MDG": 91,
+   "RWA": 100,
+   "SDN": 50,
+   "TZA": 97,
+   "UGA": 89,
+   "AGO": 100,
+   "SWZ": 100,
+   "LSO": 100,
+   "MWI": 89,
+   "MOZ": 82,
+   "NAM": 100,
+   "ZAF": 100,
+   "ZMB": 100,
+   "ZWE": 100
+  }
+ }
+}

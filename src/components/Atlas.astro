@@ -13,6 +13,8 @@ import { countries, regions, areas, indicators, latestMap, recentCountries, rece
 import { coverageOf } from '../lib/coverage';
 import { fmtNum, fmtDate } from '../lib/format';
 import { u } from '../lib/paths';
+import { LIMITS } from '../lib/limits';
+import { sayContinent } from '../lib/insights';
 
 const byIso = new Map(countries.map((c) => [c.iso3, c]));
 const recent = recentCountries(120);
@@ -106,6 +108,7 @@ const tip = (iso: string) => {
           <div><dt>Median life expectancy</dt><dd>{fmtNum(lifeMed, 1)} years</dd></div>
           <div><dt>With a recent outbreak notice</dt><dd>{recent.length}</dd></div>
         </dl>
+        <div class="atlas-story"><p class="kicker">In plain words</p>{sayContinent().map((t) => <p>{t}</p>)}</div>
         <p class="muted small">Select a country on the map or in the list. The map zooms in to its {fmtNum(totalAreas)} provinces, regions and counties across the continent, with survey results below national level for {withSurvey} countries.</p>
 
         <h3 class="atlas-h">Outbreak notices now</h3>
@@ -120,6 +123,11 @@ const tip = (iso: string) => {
         <ul class="atlas-list">
           {africaPosts.map((p) => <li><a href={u(`/briefings/${p.id}/`)}>{p.data.title}</a><span>{p.data.type} · {fmtDate(p.data.date)}</span></li>)}
         </ul>
+        <details class="atlas-limits">
+          <summary>What this atlas cannot tell you<span>{LIMITS.atlas.limits.length} limits</span></summary>
+          <ul class="limits-list">{LIMITS.atlas.limits.map((l) => <li>{l}</li>)}</ul>
+          <p class="small" style="margin:0 0 0.8rem"><a href={u('/limitations/#atlas')}>All limitations, page by page</a></p>
+        </details>
         <p class="small muted" style="margin-bottom:0">Population: {demographics.source.split(',')[0]}. Life expectancy and notices: World Health Organization.</p>
       </div>
       <div data-a="detail" hidden></div>

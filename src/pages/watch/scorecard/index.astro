@@ -1,4 +1,7 @@
 ---
+import Reading from '../../../components/Reading.astro';
+import { LIMITS } from '../../../lib/limits';
+import { sayScorecard } from '../../../lib/insights';
 import Base from '../../../layouts/Base.astro';
 import PageHero from '../../../components/PageHero.astro';
 import WatchNav from '../../../components/WatchNav.astro';
@@ -20,8 +23,8 @@ const best = rows[0];
 const widest = [...perTarget].sort((a, b) => b.met - a.met)[0];
 const hardest = [...perTarget].sort((a, b) => a.met - b.met || b.far - a.far)[0];
 ---
-<Base title="Africa Health Scorecard: 54 countries against 13 global targets" description="Every African country read against published global health targets for mothers and children, vaccines, HIV, tuberculosis, malaria, chronic disease and health workers.">
-  <PageHero eyebrow={`Watch · ${targets.length} targets · ${countries.length} countries`} title="Africa Health Scorecard" lede="Governments have signed up to specific, dated health targets. This page reads each country's latest published figure against thirteen of them, using one stated rule per target." crumbs={[{ href: '/watch/', label: 'Watch' }, { href: '/watch/scorecard/', label: 'Scorecard' }]}>
+<Base wide title="Africa Health Scorecard: 54 countries against 13 global targets" description="Every African country read against published global health targets for mothers and children, vaccines, HIV, tuberculosis, malaria, chronic disease and health workers.">
+  <PageHero compact eyebrow={`Watch · ${targets.length} targets · ${countries.length} countries`} title="Africa Health Scorecard" lede="Governments have signed up to specific, dated health targets. This page reads each country's latest published figure against thirteen of them, using one stated rule per target." crumbs={[{ href: '/watch/', label: 'Watch' }, { href: '/watch/scorecard/', label: 'Scorecard' }]}>
     <div class="numbers mt2">
       <div><b>{met}</b><span>of {pairs} country targets met</span></div>
       <div><b>{Math.round((met / pairs) * 100)}%</b><span>of rated country targets met</span></div>
@@ -30,6 +33,7 @@ const hardest = [...perTarget].sort((a, b) => a.met - b.met || b.far - a.far)[0]
     </div>
   </PageHero>
   <WatchNav />
+  <Reading says={sayScorecard()} how="Each row is a target and each bar counts countries: green have met it, sand are close, red are off track, grey have no usable figure." limits={LIMITS.scorecard} />
 
   <section class="section tight">
     <div class="wrap">

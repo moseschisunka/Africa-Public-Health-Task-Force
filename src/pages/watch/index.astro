@@ -1,4 +1,7 @@
 ---
+import Reading from '../../components/Reading.astro';
+import { LIMITS } from '../../lib/limits';
+import { sayContinent } from '../../lib/insights';
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import AfricaMap from '../../components/AfricaMap.astro';
@@ -15,9 +18,10 @@ const affected = recentCountries(120);
 const ihrVals = Object.values(ihrLatest()).map((v) => v.value);
 const wet = rainSummary().sort((a, b) => b.next7 - a.next7).slice(0, 3);
 ---
-<Base title="Surveillance desk" description="Live outbreak signals, disease trends, preparedness scores and climate watch for every African country.">
-  <PageHero eyebrow="Watch · Surveillance desk" title="What is moving on the continent, and how ready we are for it" lede="Every panel here refreshes itself from an open source, shows where the numbers came from and when, and lets you download the data behind it." crumbs={[{ href: '/watch/', label: 'Watch' }]} />
+<Base wide title="Surveillance desk" description="Live outbreak signals, disease trends, preparedness scores and climate watch for every African country.">
+  <PageHero compact eyebrow="Watch · Surveillance desk" title="What is moving on the continent, and how ready we are for it" lede="Every panel here refreshes itself from an open source, shows where the numbers came from and when, and lets you download the data behind it." crumbs={[{ href: '/watch/', label: 'Watch' }]} />
   <WatchNav />
+  <Reading says={sayContinent()} how="Start with the map of recent outbreak notices, then open any panel for the full board behind it." limits={LIMITS.desk} />
 
   <section class="section tight">
     <div class="wrap grid g2">

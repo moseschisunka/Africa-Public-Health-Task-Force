@@ -1,0 +1,10 @@
+[
+  {
+    "starts": "Tuberculosis treatment coverage",
+    "why": "Coverage is the number of people treated divided by WHO's estimate of new cases. Where the estimate is too low, coverage comes out above 100%. This is a known feature of the measure, not an error in our copy."
+  },
+  {
+    "starts": "Life expectancy at birth, Central African Republic",
+    "why": "These are the figures in WHO's own published series for those years, far below the years on either side. We have not changed them. Treat them with care; WHO may revise them."
+  }
+]

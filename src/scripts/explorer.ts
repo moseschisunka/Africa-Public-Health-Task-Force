@@ -193,6 +193,21 @@ function init(root: HTMLElement) {
         stat('Countries with data', `${sv.length}`, `of ${scopeCountries.length} in ${regionName(st.region)}`)
       : stat('No data', 'n/a', `No country in ${regionName(st.region)} has a value for ${year}`);
 
+    // The same figures as sentences, for readers who would rather read than decode a chart.
+    const says = document.getElementById('ex-says');
+    if (says) {
+      const where = regionName(st.region);
+      const u1 = counts ? '' : ` ${shortUnit(ind.unit)}`.replace(' %', '%');
+      const lines = sv.length
+        ? [
+            `${ind.label}${sexLabel ? ` (${sexLabel})` : ''}: the ${counts ? `total for ${where}` : `figure for the typical country in ${where}`} was ${big(b!)}${u1} in ${year}${change != null && Math.abs(change) >= 1 ? `, ${change < 0 ? 'down' : 'up'} ${fmt(Math.abs(change), 0)}% since ${first}` : ''}.`,
+            `The highest is ${country.get(sorted[0][0])!.name} (${big(sorted[0][1])}) and the lowest is ${country.get(sorted.at(-1)![0])!.name} (${big(sorted.at(-1)![1])}). ${sv.length} of ${scopeCountries.length} countries have a figure for ${year}.`,
+            ind.kind === 'estimate' ? 'These are modelled estimates, not counts.' : 'These are cases that countries reported, so they depend on how well each country detects and reports.',
+          ]
+        : [`No country in ${where} has a figure for ${ind.label.toLowerCase()} in ${year}.`];
+      says.innerHTML = lines.map((l) => `<p>${esc(l)}</p>`).join('');
+    }
+
     // Map
     const { breaks, floor } = breaksFor([...vals.values()]);
     const spread = SPREAD[breaks.length + 1];

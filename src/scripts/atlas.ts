@@ -14,8 +14,8 @@ interface CountryData {
   demog: Figure[]; figures: { group: string; items: Figure[] }[];
   notices: { disease: string; date: string; first: string; n: number; url: string; shared: boolean }[];
   writing: { t: string; h: string; date: string; kind: string; by: string; areas: string[]; names: string[] }[];
-  africaWide: number;
-  sub: null | { surveys: Record<string, { year: number; label: string }>; catalogue: SubMeasure[]; measures: Record<string, { survey: string; rows: Row[] }[]> };
+  africaWide: number; limits: string[];
+  sub: null | { first?: string; surveys: Record<string, { year: number; label: string }>; catalogue: SubMeasure[]; measures: Record<string, { survey: string; rows: Row[] }[]> };
   sources: Record<string, string>;
 }
 interface Geo { box: number[]; areas: { id: string; name: string; type: string; d: string; c: [number, number]; box: number[]; km2: number }[] }
@@ -108,7 +108,9 @@ function init(el: HTMLElement) {
     let w = Math.max(b[2] - b[0], 6), h = Math.max(b[3] - b[1], 6);
     const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
     w *= 1 + pad * 2; h *= 1 + pad * 2;
-    const ratio = FULL[2] / FULL[3];
+    // Fill whatever shape the map area has on this screen.
+    const r = svg.getBoundingClientRect();
+    const ratio = r.width > 40 && r.height > 40 ? r.width / r.height : FULL[2] / FULL[3];
     if (w / h > ratio) h = w / ratio; else w = h * ratio;
     return [cx - w / 2, cy - h / 2, w, h];
   };
@@ -273,7 +275,7 @@ function init(el: HTMLElement) {
         <p class="callout">Our sources hold no recent survey results below national level for ${esc(d.name)}. Its ${geo.areas.length} areas are on the map, and briefings can be tagged to them.</p>
         <div class="atlas-chips">${geo.areas.map((a) => `<button type="button" class="tag ${a.id === state.a ? 'solid' : ''}" data-act="area" data-v="${a.id}">${esc(a.name)}</button>`).join('')}</div>`;
     }
-    const m = d.sub.catalogue.find((x) => x.key === state.m) ?? d.sub.catalogue[0];
+    const m = d.sub.catalogue.find((x) => x.key === state.m) ?? d.sub.catalogue.find((x) => x.key === d.sub!.first) ?? d.sub.catalogue[0];
     const run = d.sub.measures[m.key][0];
     const survey = d.sub.surveys[run.survey];
     const rows = run.rows.slice().sort((a, b) => b[1] - a[1]);
@@ -314,7 +316,12 @@ function init(el: HTMLElement) {
       <h2 tabindex="-1">${esc(d.name)}</h2>
       <div class="btn-row atlas-links"><a class="btn sm" href="${esc(d.profile)}">Full profile</a><a class="btn ghost sm" href="${esc(d.brief)}">Two-page brief</a></div>
       <div class="seg atlas-tabs" role="group" aria-label="Sections">${tabs.map(([k, l]) => `<button type="button" data-act="tab" data-v="${k}" aria-pressed="${state.t === k}">${esc(l)}</button>`).join('')}</div>
-      <div class="atlas-body">${state.t === 'inside' ? inside(d, geo) : state.t === 'news' ? news(d) : overview(d)}</div>`;
+      <div class="atlas-body">${state.t === 'inside' ? inside(d, geo) : state.t === 'news' ? news(d) : overview(d)}</div>
+      <details class="atlas-limits"${state.t === 'inside' ? ' open' : ''}>
+        <summary>What this cannot tell you about ${esc(d.name)}<span>${d.limits.length} limits</span></summary>
+        <ul class="limits-list">${d.limits.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+        <p class="small" style="margin:0 0 0.8rem"><a href="${cfg.root}limitations/#atlas">All limitations, page by page</a></p>
+      </details>`;
     if (focus) pane.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
   };
 
@@ -377,7 +384,7 @@ function init(el: HTMLElement) {
       if (state.c !== slug) return;
       cur = { data, geo };
       state.a = geo.areas.some((x) => x.id === opts.a) ? opts.a! : '';
-      state.m = data.sub?.catalogue.some((x) => x.key === opts.m) ? opts.m! : (data.sub?.catalogue[0]?.key ?? '');
+      state.m = data.sub?.catalogue.some((x) => x.key === opts.m) ? opts.m! : (data.sub?.first ?? data.sub?.catalogue[0]?.key ?? '');
       state.t = ['overview', 'inside', 'news'].includes(opts.t ?? '') ? opts.t! : state.a ? 'inside' : 'overview';
       const kind = geo.areas[0]?.type && geo.areas.every((x) => x.type === geo.areas[0].type) ? geo.areas[0].type : 'Area';
       $('area-label').textContent = kind;

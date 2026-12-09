@@ -2,15 +2,27 @@ name: Refresh data and deploy
 
 # Runs when content changes, once a day on a schedule (so dashboards stay
 # current without anyone touching the site), and on demand.
+#
+# Once a week, at midnight on Sunday in Zambia (22:00 UTC on Saturday), the same
+# job also runs the full source review: it asks a second publisher whether it
+# agrees with our figures, looks for new surveys and newer boundary files, and
+# opens or updates one issue listing anything a person should look at.
 on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 4 * * *' # 04:17 UTC daily
+    - cron: '17 4 * * *' # 04:17 UTC daily: refresh and quick review
+    - cron: '0 22 * * 6' # Sunday 00:00 in Zambia: full weekly review
   workflow_dispatch:
+    inputs:
+      full_review:
+        description: Run the full weekly source review now
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+  issues: write
   pages: write
   id-token: write
 
@@ -32,6 +44,41 @@ jobs:
       # A failed fetch keeps the previous snapshot, so the build below still succeeds.
       - name: Refresh open data snapshots
         run: npm run data
+        continue-on-error: true
+
+      # Checks the snapshots and writes what it finds for the /sources/ page.
+      # It reports; it never changes a figure.
+      - name: Review the sources
+        id: review
+        run: |
+          if [ "${{ github.event.schedule }}" = "0 22 * * 6" ] || [ "${{ inputs.full_review }}" = "true" ]; then
+            node scripts/review-sources.mjs --full --summary "$RUNNER_TEMP/review.md"
+            echo "weekly=true" >> "$GITHUB_OUTPUT"
+          else
+            node scripts/review-sources.mjs
+          fi
+          echo "flags=$(node -p "require('./src/data/generated/review.json').totals.flag")" >> "$GITHUB_OUTPUT"
+        continue-on-error: true
+
+      # One standing issue holds the weekly result, so flags reach a person by email.
+      - name: Report the weekly review
+        if: steps.review.outputs.weekly == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FLAGS: ${{ steps.review.outputs.flags }}
+        run: |
+          number=$(gh issue list --state all --search "Weekly source review in:title" --json number,title --jq '[.[] | select(.title == "Weekly source review")][0].number')
+          if [ -z "$number" ]; then
+            gh issue create --title "Weekly source review" --body-file "$RUNNER_TEMP/review.md"
+          else
+            gh issue edit "$number" --body-file "$RUNNER_TEMP/review.md"
+            if [ "$FLAGS" != "0" ]; then
+              gh issue reopen "$number" || true
+              gh issue comment "$number" --body "This week's review raised $FLAGS flag(s). The details are in the issue text above and on the site at /sources/."
+            else
+              gh issue close "$number" || true
+            fi
+          fi
         continue-on-error: true
 
       - name: Save refreshed snapshots to the repository

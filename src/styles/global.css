@@ -990,3 +990,108 @@ a.org-box { text-decoration: none; }
   .atlas-map svg { max-height: 52vh; }
   .hunds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ───────── Visual-first layout: data pages ───────── */
+/* Charts, maps and tables get a wider canvas and a slim page header, so the
+   first screen shows the data rather than the introduction. */
+/* One canvas width for the whole site, so the header never shifts between pages. */
+:root { --wrap: 1400px; }
+.page-hero.compact { padding-block: 0.8rem 0.95rem; }
+.page-hero.compact .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 0.3rem 1.5rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+.page-hero.compact .crumbs, .page-hero.compact .eyebrow { margin: 0; }
+.page-hero.compact .hero-main { display: grid; grid-template-columns: fit-content(48%) minmax(0, 1fr); gap: 0.35rem clamp(1.5rem, 4vw, 3.5rem); align-items: end; }
+.page-hero.compact h1 { font-size: clamp(1.55rem, 2.5vw, 2.2rem); line-height: 1.1; margin: 0; max-width: none; }
+.page-hero.compact .lede { font-size: 0.95rem; line-height: 1.45; margin: 0; max-width: 74ch; padding-bottom: 0.12rem; }
+body.wide .section.tight { padding-block: clamp(1rem, 2.2vw, 1.5rem); }
+@media (max-width: 860px) {
+  .page-hero.compact .hero-main { grid-template-columns: 1fr; }
+  .page-hero.compact .hero-top .eyebrow { display: none; }
+}
+
+/* Country atlas: the map is the page. */
+.atlas-bar { padding: 0.5rem 0.75rem; gap: 0.5rem 1.1rem; align-items: center; }
+@media (min-width: 761px) {
+  .atlas-bar .fgroup { display: flex; flex-direction: row; align-items: center; gap: 0.6rem; flex: 0 1 auto; max-width: none; }
+  .atlas-bar .flabel { white-space: nowrap; margin: 0; }
+  .atlas-bar select { min-width: 12.5rem; padding: 0.42rem 0.7rem; }
+}
+.atlas-grid { margin-top: 0.75rem; }
+@media (min-width: 980px) {
+  .atlas-grid { grid-template-columns: minmax(0, 1.4fr) minmax(380px, 1fr); }
+  .atlas-map { top: 122px; height: calc(100vh - 136px); min-height: 480px; display: flex; flex-direction: column; }
+  .atlas-map svg { flex: 1 1 auto; min-height: 0; width: 100%; height: auto; aspect-ratio: auto; max-height: none; }
+  .atlas-map .legend, .atlas-map .atlas-cap { flex: none; }
+}
+@media (min-width: 1180px) { .atlas-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.page-hero.compact .stats.mt2, .page-hero.compact .btn-row.mt2 { margin-top: 0.9rem; }
+
+/* Page headers everywhere: title on the left, introduction on the right, so the
+   width of the screen is used and the page content starts sooner. */
+@media (min-width: 980px) {
+  .page-hero:not(.compact) .wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); column-gap: clamp(2rem, 5vw, 5rem); align-items: end; }
+  .page-hero:not(.compact) .wrap > * { grid-column: 1 / -1; }
+  .page-hero:not(.compact) .wrap > h1 { grid-column: 1; margin-bottom: 0; }
+  .page-hero:not(.compact) .wrap > .lede { grid-column: 2; margin: 0; padding-bottom: 0.3rem; }
+  .page-hero:not(.compact) { padding-block: clamp(1.6rem, 3.2vw, 2.6rem) clamp(1.4rem, 2.6vw, 2.1rem); }
+}
+.card .tag, .tags .tag { max-width: 100%; white-space: normal; }
+@media (max-width: 640px) {
+  .page-hero.compact .lede { font-size: 0.92rem; }
+  .page-hero.compact { padding-block: 0.6rem 0.7rem; }
+}
+
+/* ───────── Words beside the visuals ───────── */
+.reading-band { border-bottom: 1px solid var(--line); background: var(--surface); }
+.reading { display: grid; gap: 1rem clamp(1.5rem, 4vw, 3.5rem); padding-block: 1rem 1.1rem; grid-template-columns: 1fr; }
+@media (min-width: 900px) { .reading { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+.reading .kicker { font: 500 0.68rem var(--font-mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 0.45rem; }
+.reading-says { border-left: 3px solid var(--accent); padding-left: 1rem; }
+.reading-says p { margin: 0 0 0.4rem; font-size: 1.02rem; line-height: 1.5; color: var(--ink); max-width: 72ch; }
+.reading-how { font-size: 0.9rem; color: var(--ink-2); line-height: 1.5; }
+.reading-how p:last-child { margin: 0; max-width: 60ch; }
+@media (min-width: 900px) and (max-width: 1179px) {
+  .reading.has-how .reading-limits { grid-column: 2; grid-row: 1 / span 2; }
+  .reading.has-how .reading-how { padding-left: calc(1rem + 3px); }
+}
+@media (min-width: 1180px) {
+  .reading.has-how { grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 1.1fr); }
+  .reading-how { border-left: 1px solid var(--line); padding-left: clamp(1.2rem, 2vw, 2rem); }
+  .reading-limits { border-left: 1px solid var(--line); padding-left: clamp(1.2rem, 2vw, 2rem); }
+  .reading { column-gap: clamp(1.2rem, 2vw, 2rem); }
+}
+.reading-limits { font-size: 0.86rem; color: var(--ink-2); line-height: 1.45; }
+.reading-limits ul, .limits-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.reading-limits li, .limits-list li { padding-left: 1.1rem; position: relative; }
+.reading-limits li::before, .limits-list li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 0.5rem; height: 2px; background: var(--alert); }
+.reading-limits details { margin-top: 0.4rem; }
+.reading-limits summary { cursor: pointer; font: 500 0.74rem var(--font-mono); letter-spacing: 0.03em; color: var(--ink-2); padding: 0.2rem 0; }
+.reading-limits details[open] summary { margin-bottom: 0.4rem; }
+.reading-more { margin: 0.6rem 0 0; font-size: 0.8rem; }
+.atlas-limits { margin-top: 1.4rem; border: 1px solid var(--line-2); border-radius: var(--radius); padding: 0.2rem 0.9rem; background: var(--bg); }
+.atlas-limits summary { cursor: pointer; padding: 0.65rem 0; font-weight: 500; font-size: 0.92rem; display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+.atlas-limits summary span { font: 400 0.72rem var(--font-mono); color: var(--ink-3); }
+.atlas-limits .limits-list { font-size: 0.85rem; color: var(--ink-2); line-height: 1.45; padding-bottom: 0.8rem; }
+.limits-page h2 { font-size: 1.35rem; margin: 0 0 0.6rem; }
+.limits-page .card { scroll-margin-top: 130px; }
+.limits-page .limits-list { font-size: 0.93rem; color: var(--ink-2); line-height: 1.5; }
+
+/* ───────── Source review ───────── */
+.stat .value.sm { font-size: clamp(1.15rem, 1.8vw, 1.45rem); line-height: 1.25; margin-top: 0.5rem; }
+.review-stats { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.review-list { display: grid; gap: 0.9rem; grid-template-columns: 1fr; }
+@media (min-width: 900px) { .review-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1300px) { .review-group#passed .review-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.review-item { border: 1px solid var(--line); border-left: 3px solid var(--line-2); border-radius: var(--radius); background: var(--surface); padding: 1rem 1.1rem; min-width: 0; }
+.review-item.flag { border-left-color: var(--alert); }
+.review-item.note { border-left-color: var(--accent); }
+.review-item.ok { border-left-color: var(--ok); }
+.review-head { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.55rem; }
+.review-group-name { font: 500 0.7rem var(--font-mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-3); }
+.review-item h3 { font-size: 1.08rem; line-height: 1.3; margin: 0 0 0.35rem; }
+.review-item p { margin: 0; color: var(--ink-2); font-size: 0.93rem; line-height: 1.5; }
+.review-item details { margin-top: 0.6rem; }
+.review-item summary { cursor: pointer; font: 500 0.76rem var(--font-mono); letter-spacing: 0.03em; color: var(--brand); padding: 0.2rem 0; }
+.review-item details[open] summary { margin-bottom: 0.5rem; }
+.review-item .limits-list { font-size: 0.86rem; color: var(--ink-2); line-height: 1.45; overflow-wrap: anywhere; }
+.review-empty { border: 1px dashed var(--line-2); border-radius: var(--radius); padding: 1rem 1.1rem; color: var(--ink-2); margin: 0; }
+.review-group { scroll-margin-top: 130px; }

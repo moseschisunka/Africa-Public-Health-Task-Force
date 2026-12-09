@@ -17,8 +17,10 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  /** Data pages use a wider canvas so charts and maps get the room. */
+  wide?: boolean;
 }
-const { title, description = site.description, image = '/og.png' } = Astro.props;
+const { title, description = site.description, image = '/og.png', wide = false } = Astro.props;
 const fullTitle = title ? `${title} · ${site.short}` : `${site.name}: ${site.tagline}`;
 const path = Astro.url.pathname;
 const canonical = new URL(path, Astro.site);
@@ -61,7 +63,7 @@ const built = new Date().toISOString();
       })();
     </script>
   </head>
-  <body>
+  <body class:list={[wide && 'wide']}>
     <a class="skip" href="#main">Skip to content</a>
     <div class="statusbar">
       <div class="wrap">
@@ -147,7 +149,8 @@ const built = new Date().toISOString();
             <h4>Trust</h4>
             <ul>
               <li><a href={u('/standards/')}>Standards and methods</a></li>
-              <li><a href={u('/standards/#data')}>Data sources</a></li>
+              <li><a href={u('/sources/')}>Source review</a></li>
+              <li><a href={u('/limitations/')}>Limitations</a></li>
               <li><a href={u('/glossary/')}>Glossary</a></li>
               <li><a href={u('/roadmap/')}>Roadmap</a></li>
               <li><a href={site.repo}>Source on GitHub</a></li>

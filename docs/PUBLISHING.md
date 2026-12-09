@@ -74,6 +74,32 @@ areas: [Copperbelt, Lusaka]
 
 ## The country atlas and its data
 
-- Boundaries come from Natural Earth and are rebuilt by hand with `node scripts/build-geo.mjs`. Some countries have reorganised their provinces since that map was drawn.
+- Boundaries come from Natural Earth and are rebuilt by hand with `node scripts/build-geo.mjs <path to the Natural Earth admin-1 file>`. Where Natural Earth is behind a reform, the `NEWER` table at the top of that script swaps in a newer file from geoBoundaries (Kenya, Ghana, DR Congo, Uganda and others). To move another country to newer boundaries, add it to that table, rebuild, then run `npm run data` so the surveys are matched to the new areas.
+- Known gaps in the boundaries are written down in `BOUNDARY_NOTES` in `src/lib/limits.ts` and shown on the country panel and on `/limitations/`. When you fix a gap, remove its note.
 - Population figures come from the World Bank; province-level figures come from Demographic and Health Surveys. Both refresh with `npm run data`.
 - The sentences under "In plain words" and the "out of every 100" pictures are generated from those figures in `src/lib/story.ts`. Change the wording there, never by hand on a page.
+
+## Limitations
+
+Every map, chart and tool shows what it cannot tell you, beside the visual. The wording lives in one file, `src/lib/limits.ts`:
+
+- `LIMITS` holds the limits of each feature. The same text appears on the page and on `/limitations/`.
+- `countryLimits()` builds the list for one country from the data itself: how old its newest survey is, how many survey regions do not match the map, where its boundaries came from.
+
+Keep a limit only if a reader could act on it. Write it in plain words.
+
+## The source review
+
+`npm run review` checks the saved copies of our sources and writes what it finds to `src/data/generated/review.json`, which the `/sources/` page reads. It reports; it never changes a figure.
+
+- A quick review runs on every build, after the daily refresh.
+- The full review runs every Sunday at 00:00 in Zambia (22:00 UTC on Saturday). It also compares our figures with the World Bank and looks for new surveys and newer boundary files. Run it by hand with `npm run review -- --full`, or from the Actions tab: run the workflow and tick "Run the full weekly source review now".
+- The weekly result is written to one standing issue called "Weekly source review". It is reopened when there is a flag and closed when there is none, so a flag reaches you by email.
+
+There are three levels. A **flag** means a person should look. A **note** is a known gap. **Passed** checks are listed so readers can see what was looked at.
+
+When a flag turns out to be a feature of the source rather than an error, add it to `src/data/review-acknowledged.json` with the reason in plain words. It then shows as a note, with your reason beside the figures. Never acknowledge a flag you have not looked into.
+
+When geoBoundaries publishes a newer file for a country, the review says so. Rebuild the boundaries, check the map, then run `npm run review -- --full --accept-boundaries` to record the new files as the baseline.
+
+Scheduled jobs run only from the repository's default branch.

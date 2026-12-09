@@ -17,8 +17,8 @@ const people = await getCollection('people');
 const names = (ids: string[]) => ids.map((id) => people.find((p) => p.id === id)?.data.name ?? id).join(', ');
 const def = models[m.data.engine];
 ---
-<Base title={`${m.data.title}: ${m.data.disease} model`} description={m.data.summary}>
-  <PageHero eyebrow={`Model Lab · ${m.data.disease}`} title={m.data.title} lede={m.data.question} crumbs={[{ href: '/models/', label: 'Model Lab' }, { href: `/models/${m.id}/`, label: m.data.title }]}>
+<Base wide title={`${m.data.title}: ${m.data.disease} model`} description={m.data.summary}>
+  <PageHero compact eyebrow={`Model Lab · ${m.data.disease}`} title={m.data.title} lede={m.data.question} crumbs={[{ href: '/models/', label: 'Model Lab' }, { href: `/models/${m.id}/`, label: m.data.title }]}>
     <div class="tags mt1"><span class="tag warn">{m.data.status}</span><span class="tag">Version {m.data.version}</span><span class="tag">Updated {fmtDate(m.data.updated)}</span>{m.data.authors.length > 0 && <span class="tag">By {names(m.data.authors)}</span>}</div>
   </PageHero>
   <section class="section tight">

@@ -9,6 +9,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "data": "node scripts/fetch-data.mjs",
+    "review": "node scripts/review-sources.mjs",
     "check": "astro check",
     "logo": "node scripts/build-logo.mjs"
   },

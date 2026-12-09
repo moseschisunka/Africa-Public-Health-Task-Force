@@ -4,6 +4,7 @@ import { countries, indicators, latest, latestMap, seriesOf, median, outbreakEve
 import { coverageOf } from '../../../lib/coverage';
 import { u } from '../../../lib/paths';
 import { countryStory, hundreds } from '../../../lib/story';
+import { countryLimits } from '../../../lib/limits';
 
 export function getStaticPaths() {
   return countries.map((c) => ({ params: { slug: c.slug }, props: { c } }));
@@ -85,7 +86,12 @@ export const GET: APIRoute = async ({ props }) => {
       if (runs.length) measures[m.key] = runs;
     }
     const used = new Set(Object.values(measures).flatMap((l: any) => l.map((r: any) => r.survey)));
-    if (used.size) sub = { surveys: Object.fromEntries(Object.entries(src.surveys).filter(([k]) => used.has(k))), catalogue: subnational.catalogue.filter((m) => measures[m.key]), measures };
+    // Open on a measure the map can actually shade: the first whose newest survey
+    // lines up with most of the areas drawn.
+    const fit = (k: string) => { const rows = measures[k][0].rows; return rows.filter((r: SubRow) => r[2]).length / rows.length; };
+    const keys = subnational.catalogue.map((m) => m.key).filter((k) => measures[k]);
+    const first = keys.find((k) => fit(k) >= 0.6) ?? keys.slice().sort((a, b) => fit(b) - fit(a))[0];
+    if (used.size) sub = { first, surveys: Object.fromEntries(Object.entries(src.surveys).filter(([k]) => used.has(k))), catalogue: subnational.catalogue.filter((m) => measures[m.key]), measures };
   }
 
   const body = {
@@ -94,6 +100,7 @@ export const GET: APIRoute = async ({ props }) => {
     areaCount: areas[iso]?.areas.length ?? 0,
     story: countryStory(iso), hundred: hundreds(iso),
     demog, figures, notices, writing, africaWide, sub,
+    limits: countryLimits(iso),
     sources: { figures: 'WHO Global Health Observatory', demog: demographics.source, sub: subnational.source, notices: 'WHO Disease Outbreak News' },
   };
   return new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } });

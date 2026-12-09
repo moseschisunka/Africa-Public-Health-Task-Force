@@ -418,6 +418,8 @@ export const SUBNATIONAL = [
 const norm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, 'and')
   .replace(/\b(province|region|state|county|district|governorate|city|urban|rural|wilaya|prefecture|federal capital territory|administration|zone)\b/g, '')
   .replace(/[^a-z0-9]/g, '');
+// Countries whose map shows the borders from before a reform in the given year.
+const OLD_MAP = { SLE: 2017, TZA: 2016 };
 async function fetchSubnational() {
   const areas = JSON.parse(await readFile(path.join(root, 'src/data/areas.json'), 'utf8'));
   const list = (await getJson('https://api.dhsprogram.com/rest/dhs/countries?f=json&perpage=300')).Data.filter((c) => ISO.has(c.ISO3_CountryCode));
@@ -438,17 +440,37 @@ async function fetchSubnational() {
       // An area's own name always wins over another area's alternative spelling.
       for (const a of areas[iso]?.areas ?? []) lookup.set(norm(a.name), a.id);
       for (const a of areas[iso]?.areas ?? []) for (const n of a.alt) if (norm(n) && !lookup.has(norm(n))) lookup.set(norm(n), a.id);
+      // The survey programme marks a region whose borders changed, e.g.
+      // "Volta (post 2022)" or "Equateur (>= 2015)". The marked one is today's
+      // region; an unmarked or "pre" label with the same name has other borders
+      // and must not be drawn on today's map.
+      // Where our map still shows the older borders (OLD_MAP), it is the other way
+      // round: the "before" label is the one that fits the map.
+      const current = OLD_MAP[iso]
+        ? new RegExp(`\\s*\\((?:before|pre)\\s*${OLD_MAP[iso]}\\)\\s*$`, 'i')
+        : /\s*\((?:post|>=|since)\s*\d{4}\)\s*$/i;
+      const label = (r) => String(r.CharacteristicLabel).replace(/^\.+/, '').trim();
+      const changed = new Set(rows.map(label).filter((n) => current.test(n)).map((n) => norm(n.replace(current, ''))));
       const surveys = {};
       const measures = {};
       for (const r of rows) {
         const d = byId.get(r.IndicatorId);
         if (!d || r.Value == null || !r.IsPreferred) continue;
-        const name = String(r.CharacteristicLabel).replace(/^\.+/, '').trim();
+        let name = label(r);
         if (!name) continue;
         surveys[r.SurveyId] = { year: r.SurveyYear, label: `${r.SurveyYearLabel} ${r.SurveyType}` };
         const m = (measures[d.key] ??= {});
-        const lvl = ((m[r.SurveyId] ??= {})[r.LevelRank ?? 1] ??= []);
-        const row = [name, r.Value, lookup.get(norm(name)) ?? null];
+        // Rows without a level are groupings of several regions; keep them apart.
+        const lvl = ((m[r.SurveyId] ??= {})[r.LevelRank || 9] ??= []);
+        let id = null;
+        if (current.test(name)) {
+          const plain = name.replace(current, '').trim();
+          id = lookup.get(norm(plain)) ?? null;
+          if (id) name = plain;
+        } else if (!changed.has(norm(name))) {
+          id = lookup.get(norm(name)) ?? null;
+        }
+        const row = [name, r.Value, id];
         if (r.CILow && r.CIHigh) row.push(r.CILow, r.CIHigh);
         lvl.push(row);
       }

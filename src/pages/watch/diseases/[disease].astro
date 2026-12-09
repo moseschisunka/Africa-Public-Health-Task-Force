@@ -1,4 +1,6 @@
 ---
+import Reading from '../../../components/Reading.astro';
+import { LIMITS } from '../../../lib/limits';
 import Base from '../../../layouts/Base.astro';
 import PageHero from '../../../components/PageHero.astro';
 import WatchNav from '../../../components/WatchNav.astro';
@@ -44,15 +46,28 @@ const panels = t.indicators.map((key) => {
   return { key, ind, year, values, vals, count, worse, ranked, cont, now, start, change, byRegion, spec, hi };
 });
 const table = countries.filter((c) => panels.some((p) => p.values[c.iso3]));
+// The reading that goes with the charts, written from the same numbers.
+const says = panels.slice(0, 2).flatMap((p) => {
+  const unit = p.count ? '' : ` ${short(p.ind.unit)}`.replace(' %', '%');
+  const f = (v: number) => (p.count ? fmtCompact(v) : fmtNum(v, p.ind.decimals));
+  const trend = p.change != null && Math.abs(p.change) >= 1 ? `, ${p.change < 0 ? 'down' : 'up'} ${fmtNum(Math.abs(p.change), 0)}% since ${p.start![0]}` : '';
+  const top = p.hi[0], low = p.hi.at(-1)!;
+  return [
+    `${p.ind.label}: the ${p.count ? 'African total' : 'figure for the typical African country'} was ${f(p.now)}${unit} in ${p.year}${trend}.`,
+    `The highest is ${byIso.get(top[0])!.name} (${f(top[1].value)}) and the lowest is ${byIso.get(low[0])!.name} (${f(low[1].value)}). ${p.vals.length} of ${countries.length} countries have a figure.`,
+  ];
+}).slice(0, 3);
+const topicLimits = { ...LIMITS.diseases, limits: [...(t.caveats ?? []), ...LIMITS.diseases.limits.slice(0, 3)] };
 ---
-<Base title={`${t.name} in Africa: data by country`} description={t.lede}>
-  <PageHero eyebrow={`Disease atlas · ${fam.short}`} title={`${t.name} in Africa`} lede={t.lede} crumbs={[{ href: '/watch/', label: 'Watch' }, { href: '/watch/diseases/', label: 'Disease atlas' }, { href: `/watch/diseases/${t.slug}/`, label: t.name }]}>
+<Base wide title={`${t.name} in Africa: data by country`} description={t.lede}>
+  <PageHero compact eyebrow={`Disease atlas · ${fam.short}`} title={`${t.name} in Africa`} lede={t.lede} crumbs={[{ href: '/watch/', label: 'Watch' }, { href: '/watch/diseases/', label: 'Disease atlas' }, { href: `/watch/diseases/${t.slug}/`, label: t.name }]}>
     <div class="chips mt2">
       {siblings.map((x) => <a href={u(`/watch/diseases/${x.slug}/`)} aria-current={x.slug === t.slug ? 'page' : undefined}>{x.name}</a>)}
       <a href={u('/watch/diseases/')}>All topics →</a>
     </div>
   </PageHero>
   <WatchNav />
+  <Reading says={says} how="The map shades each country, the ranking lists the ten highest, and the line shows how the continent has moved since 2000." limits={topicLimits} />
 
   <section class="section tight">
     <div class="wrap" data-tabs>

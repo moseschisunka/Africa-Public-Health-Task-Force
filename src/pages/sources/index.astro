@@ -1,0 +1,131 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Reading from '../../components/Reading.astro';
+import { LIMITS } from '../../lib/limits';
+import { fmtDate } from '../../lib/format';
+import { u } from '../../lib/paths';
+import reviewRaw from '../../data/generated/review.json';
+
+interface Check { id: string; group: string; level: 'flag' | 'note' | 'ok'; title: string; detail: string; items: string[]; more: number }
+interface Source { key: string; publisher: string; what: string; lastSuccess: string | null; ok: boolean; ageDays: number | null; error: string | null }
+const review = reviewRaw as unknown as { checkedAt: string; fullCheckedAt: string | null; totals: { flag: number; note: number; ok: number }; sources: Source[]; checks: Check[] };
+
+const { totals } = review;
+const all = totals.flag + totals.note + totals.ok;
+const of = (level: Check['level']) => review.checks.filter((c) => c.level === level);
+const groups = [
+  { level: 'flag' as const, tag: 'Flag', cls: 'alert', title: 'Flags', sub: 'Something looks wrong. A person should look before the figure is quoted.', empty: 'No flags. Nothing in this review needs a person to step in.' },
+  { level: 'note' as const, tag: 'Note', cls: 'warn', title: 'Notes', sub: 'Known gaps and oddities. Not errors, but worth knowing before you rely on a figure.', empty: 'No notes this time.' },
+  { level: 'ok' as const, tag: 'Passed', cls: 'brand', title: 'Passed', sub: 'Listed so you can see what was looked at, not only what went wrong.', empty: 'Nothing passed. See the flags above.' },
+];
+
+// The full review runs at 00:00 on Sunday in Zambia, which is 22:00 UTC on Saturday.
+const now = new Date();
+const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 22));
+next.setUTCDate(next.getUTCDate() + ((6 - next.getUTCDay() + 7) % 7));
+if (next <= now) next.setUTCDate(next.getUTCDate() + 7);
+const nextSunday = new Date(next.getTime() + 2 * 3600 * 1000);
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const says = [
+  totals.flag
+    ? `${plural(totals.flag, 'check needs', 'checks need')} a person to look, out of ${all} run on ${fmtDate(review.checkedAt)}.`
+    : `None of the ${all} checks run on ${fmtDate(review.checkedAt)} needs a person to step in.`,
+  `${plural(totals.note, 'is a known gap', 'are known gaps')} we are watching, such as old surveys and figures two publishers do not agree on. ${plural(totals.ok, 'check', 'checks')} passed.`,
+  review.sources.every((s) => s.ok)
+    ? `All ${review.sources.length} sources answered on their last refresh.`
+    : `${plural(review.sources.filter((s) => !s.ok).length, 'source', 'sources')} did not answer on the last refresh. The last good copy is still shown, with its date.`,
+];
+---
+<Base title="Source review: what this week's check of our data found" description="Every week our sources are checked for stale data, gaps, impossible values, disagreement with a second publisher, new surveys and newer boundaries. The results are published here, flags included.">
+  <PageHero eyebrow={`Trust · reviewed ${fmtDate(review.checkedAt)}`} title="Source review" lede="Every figure on this site is a copy of something a public body has published. A machine refreshes those copies every day and reviews them in depth every Sunday. This page shows what the last review found, flags included." crumbs={[{ href: '/standards/', label: 'Standards' }, { href: '/sources/', label: 'Source review' }]} />
+
+  <Reading says={says} how="Start with the flags. Then read the notes for the country or measure you care about. Open any line to see the exact figures behind it." limits={LIMITS.review} />
+
+  <section class="section tight">
+    <div class="wrap">
+      <div class="stats review-stats">
+        <div class={`stat ${totals.flag ? 'bad' : 'good'}`}><div class="label">Flags</div><div class="value">{totals.flag}</div><div class="note">A person should look</div></div>
+        <div class="stat"><div class="label">Notes</div><div class="value">{totals.note}</div><div class="note">Known, worth watching</div></div>
+        <div class="stat good"><div class="label">Passed</div><div class="value">{totals.ok}</div><div class="note">Checked and in order</div></div>
+        <div class="stat"><div class="label">Last full review</div><div class="value sm">{review.fullCheckedAt ? fmtDate(review.fullCheckedAt) : 'Not yet run'}</div><div class="note">Includes a second publisher</div></div>
+        <div class="stat"><div class="label">Next full review</div><div class="value sm">{fmtDate(nextSunday)}</div><div class="note">Sunday, 00:00 in Zambia</div></div>
+      </div>
+    </div>
+  </section>
+
+  {groups.map((g) => (
+    <section class="section tight review-group" id={g.level === 'ok' ? 'passed' : `${g.level}s`}>
+      <div class="wrap">
+        <div class="section-head"><div><p class="eyebrow">{of(g.level).length} in this review</p><h2>{g.title}</h2><p>{g.sub}</p></div></div>
+        {of(g.level).length === 0 ? <p class="review-empty">{g.empty}</p> : (
+          <div class="review-list">
+            {of(g.level).map((c) => (
+              <article class={`review-item ${g.level}`}>
+                <div class="review-head">
+                  <span class={`tag ${g.cls}`}>{g.tag}</span>
+                  <span class="review-group-name">{c.group}</span>
+                </div>
+                <h3>{c.title}</h3>
+                <p>{c.detail}</p>
+                {c.items.length > 0 && (
+                  <details>
+                    <summary>Show {c.items.length + c.more === 1 ? 'the figure' : `all ${c.items.length + c.more}`}</summary>
+                    <ul class="limits-list">
+                      {c.items.map((i) => <li>{i}</li>)}
+                      {c.more > 0 && <li>and {c.more} more, in the <a href={u('/data/review.json')}>full file</a>.</li>}
+                    </ul>
+                  </details>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  ))}
+
+  <section class="section tight" id="freshness">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">Freshness</p><h2>When each source last answered</h2><p>If a source is down, the last good copy stays on the site and its date is shown. Nothing is filled in or guessed.</p></div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Publisher</th><th>Used for</th><th>Last good copy</th><th>Age</th><th>Status</th></tr></thead>
+          <tbody>
+            {review.sources.map((s) => (
+              <tr>
+                <td><strong>{s.publisher}</strong></td>
+                <td>{s.what}</td>
+                <td>{s.lastSuccess ? fmtDate(s.lastSuccess) : 'n/a'}</td>
+                <td class="num">{s.ageDays == null ? 'n/a' : s.ageDays === 0 ? 'today' : plural(s.ageDays, 'day', 'days')}</td>
+                <td>{s.ok ? <span class="tag brand">Answered</span> : <span class="tag alert">No answer</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">How it works</p>
+        <h2>Refreshed daily, reviewed weekly, changed by a person</h2>
+        <p class="muted">Three rules keep the figures current without letting a machine redraw a map on its own.</p>
+        <div class="btn-row mt2">
+          <a class="btn sm" href={u('/data/review.json')}>Download this review</a>
+          <a class="btn ghost sm" href={u('/limitations/')}>All limitations</a>
+          <a class="btn ghost sm" href={u('/standards/#data')}>Sources and licences</a>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><div><strong>Every day: refresh</strong><span>Each source is read again and the site is rebuilt, so a new outbreak notice or a revised figure appears within a day. A quick review runs on the fresh copies.</span></div></li>
+        <li><div><strong>Every Sunday at 00:00 in Zambia: full review</strong><span>Our figures are compared with a second publisher, each survey is checked against the map, and we look for new surveys and newer boundary files. The result is published here and sent to the task force.</span></div></li>
+        <li><div><strong>Figures update on their own. Structure does not.</strong><span>A newer number replaces an older one without anyone touching it. A change of structure, such as a new set of provinces or a survey that reports by different regions, is flagged for a person to make, so no map is ever redrawn silently.</span></div></li>
+        <li><div><strong>Nothing is hidden</strong><span>A flag stays on this page until it is fixed or explained. When a flag is explained rather than fixed, the explanation is shown beside the figures.</span></div></li>
+      </ol>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,50 @@
+---
+/**
+ * The words that go with a visual. Every data page pairs its charts and maps with
+ * three things a reader needs and most dashboards leave out:
+ *   1. what the data say, in plain sentences written from the numbers themselves;
+ *   2. how to read the visual;
+ *   3. what it cannot tell you.
+ */
+import { u } from '../lib/paths';
+import type { FeatureLimits } from '../lib/limits';
+interface Props {
+  /** Plain sentences generated from the data on this page. */
+  says: string[];
+  /** One line on how to read the main visual. */
+  how?: string;
+  limits: FeatureLimits;
+  /** Give the sentences an id when a script rewrites them as the reader changes filters. */
+  saysId?: string;
+  /** How many limits to show before the rest fold away. */
+  show?: number;
+}
+const { says, how, limits, show = 2, saysId } = Astro.props;
+const first = limits.limits.slice(0, show);
+const rest = limits.limits.slice(show);
+---
+<section class="reading-band" aria-label="What this page shows, and its limits">
+  <div class:list={['wrap', 'reading', how && 'has-how']}>
+    <div class="reading-says">
+      <p class="kicker">In plain words</p>
+      <div id={saysId} aria-live={saysId ? 'polite' : undefined}>{says.map((s) => <p>{s}</p>)}</div>
+    </div>
+    {how && (
+      <div class="reading-how">
+        <p class="kicker">How to read this page</p>
+        <p>{how}</p>
+      </div>
+    )}
+    <aside class="reading-limits">
+      <p class="kicker">What this cannot tell you</p>
+      <ul>{first.map((l) => <li>{l}</li>)}</ul>
+      {rest.length > 0 && (
+        <details>
+          <summary>{rest.length} more {rest.length === 1 ? 'limit' : 'limits'}</summary>
+          <ul>{rest.map((l) => <li>{l}</li>)}</ul>
+        </details>
+      )}
+      <p class="reading-more"><a href={u(`/limitations/#${limits.id}`)}>All limitations, page by page</a></p>
+    </aside>
+  </div>
+</section>
