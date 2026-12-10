@@ -766,6 +766,15 @@ a.org-box { text-decoration: none; }
 .byline-who small { color: var(--ink-3); font-size: 0.8rem; }
 .byline-who:hover strong { text-decoration: underline; }
 .byline .btn { margin-left: auto; }
+/* Review status: icon + words, worked out by src/lib/review.ts */
+.review-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.7rem; margin-bottom: 0; max-width: 72ch; }
+.rv { display: inline-flex; align-items: center; gap: 0.4em; font: 600 0.72rem/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; padding: 0.36rem 0.55rem; border-radius: 3px; border: 1px solid currentColor; white-space: nowrap; align-self: center; }
+.rv svg { flex: none; }
+.rv-external, .rv-cross { color: var(--ok-ink); }
+.rv-same { color: var(--accent-ink); }
+.rv-none { color: var(--ink-3); border-style: dashed; }
+.meta .rv { margin-top: 0.5rem; }
+.rv-detail a { white-space: nowrap; }
 .readnext { display: grid; gap: 0; margin: 1.6rem 0; border-top: 2px solid var(--ink); }
 .readnext .kicker { padding: 0.7rem 0 0.2rem; }
 .readnext a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; padding: 0.7rem 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); }
@@ -1263,6 +1272,8 @@ a.plain:hover { text-decoration: underline; }
 .proof td { min-width: 14rem; color: var(--ink-2); }
 .proof td a { text-decoration: underline; text-underline-offset: 3px; }
 .proof tbody tr:last-child > * { border-bottom: 0; }
+.proof td.num, .proof th.num { min-width: 0; width: 7rem; }
+@media (max-width: 700px) { .proof td.num { width: 100%; text-align: left; } }
 @media (min-width: 821px) { .story > div:first-child { position: sticky; top: 96px; align-self: start; } }
 @media (max-width: 700px) {
   .proof thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

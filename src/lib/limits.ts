@@ -127,7 +127,7 @@ export const LIMITS: Record<string, FeatureLimits> = {
   briefings: {
     id: 'briefings', name: 'Briefings and member notes', href: '/briefings/',
     limits: [
-      'Briefings are the work of their named authors. Each one shows whether a second discipline has reviewed it.',
+      'Briefings are the work of their named authors. Each one shows its review status, worked out from the working groups of its authors and reviewers.',
       'Member notes are personal views and are not reviewed.',
       'Nothing on this site is clinical advice or replaces national guidelines.',
     ],

@@ -8,6 +8,8 @@ import { models } from '../../models/registry';
 import { fmtDate } from '../../lib/format';
 import { u } from '../../lib/paths';
 import { site } from '../../site';
+import { reviewStatus } from '../../lib/review';
+import ReviewBadge from '../../components/ReviewBadge.astro';
 
 export async function getStaticPaths() {
   return (await getCollection('models')).map((m) => ({ params: { slug: m.id }, props: { m } }));
@@ -17,11 +19,13 @@ const { Content } = await render(m);
 const people = await getCollection('people');
 const names = (ids: string[]) => ids.map((id) => people.find((p) => p.id === id)?.data.name ?? id).join(', ');
 const def = models[m.data.engine];
+const rv = reviewStatus(m.data, people, `Model ${m.id}`);
 ---
 <Base wide title={`${m.data.title}: ${m.data.disease} model`} description={m.data.summary}>
   <PageHero compact eyebrow={`Model Lab · ${m.data.disease}`} title={m.data.title} lede={m.data.question} crumbs={[{ href: '/models/', label: 'Model Lab' }, { href: `/models/${m.id}/`, label: m.data.title }]}>
     <div class="mt1"><TrialStamp status={m.data.status} confirmedBy={m.data.confirmedBy} /></div>
     <div class="tags mt1"><span class="tag">Version {m.data.version}</span><span class="tag">Updated {fmtDate(m.data.updated)}</span>{m.data.authors.length > 0 && <span class="tag">By {names(m.data.authors)}</span>}</div>
+    <p class="review-line mt1"><ReviewBadge s={rv} /></p>
   </PageHero>
   <section class="section tight">
     <div class="wrap"><ModelLab engine={m.data.engine} /></div>

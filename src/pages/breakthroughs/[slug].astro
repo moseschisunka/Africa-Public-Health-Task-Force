@@ -5,6 +5,8 @@ import TrialStamp from '../../components/TrialStamp.astro';
 import { getCollection, render } from 'astro:content';
 import { fmtDate } from '../../lib/format';
 import { u } from '../../lib/paths';
+import { reviewStatus } from '../../lib/review';
+import ReviewBadge from '../../components/ReviewBadge.astro';
 
 export async function getStaticPaths() {
   return (await getCollection('breakthroughs')).map((b) => ({ params: { slug: b.id }, props: { b } }));
@@ -14,10 +16,12 @@ const { Content } = await render(b);
 const people = await getCollection('people');
 const names = (ids: string[]) => ids.map((id) => people.find((p) => p.id === id)?.data.name ?? id).join(', ');
 const d = b.data;
+const rv = reviewStatus(d, people, `Breakthrough ${b.id}`);
 ---
 <Base wide title={`${d.title}: ${d.product.name}`} description={d.summary}>
   <PageHero compact eyebrow={`Breakthroughs · ${d.product.name}`} title={d.title} lede={d.problem} crumbs={[{ href: '/breakthroughs/', label: 'Breakthroughs' }, { href: `/breakthroughs/${b.id}/`, label: d.title }]}>
     <div class="mt1"><TrialStamp status={d.status} confirmedBy={d.confirmedBy} /></div>
+    <p class="review-line mt1"><ReviewBadge s={rv} /></p>
   </PageHero>
   {d.evidence.length > 0 && (
     <section class="section tight">

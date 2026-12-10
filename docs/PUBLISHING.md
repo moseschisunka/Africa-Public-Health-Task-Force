@@ -48,7 +48,20 @@ Our lines, for reuse: *So the next pandemic finds Africa ready.* · *See the out
 ## Before you publish a briefing
 
 - Tick **Draft** while you are still writing.
-- Ask a member from a different discipline to review, and add them under **Reviewers**.
+- Ask a member from a different discipline to review, and add them under **Reviewers who are members**. Reviewers from outside the task force go under **Reviewers outside the task force**, with their organisation. Add the **Date of review**.
+
+### How the review status is worked out
+
+Nobody types "reviewed". The site reads the authors and reviewers, looks up each member's working group, and shows one of four statuses (logic in `src/lib/review.ts`, explained to readers at `/standards/#review`):
+
+| Status | When |
+| --- | --- |
+| Independent review | At least one reviewer from outside the task force, named with their organisation |
+| Second-discipline review | A member reviewer whose working group none of the authors belong to |
+| Same-discipline review | Member reviewers only, all sharing a working group with an author |
+| Not yet reviewed | No reviewer |
+
+The build stops if a reviewer is not a member, or is also an author. If the piece's **Last updated** date is after the **Date of review**, the page says it has changed since review. Models and breakthroughs use the same fields.
 - Every number needs a source. Say whether it is a reported count or a modelled estimate.
 - Write for a busy district health officer: the answer first, then the evidence.
 - Link to other pages on the site with root-relative links such as `/models/` or `/watch/readiness/`.

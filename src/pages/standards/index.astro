@@ -7,12 +7,21 @@ import { fmtDate } from '../../lib/format';
 import { site } from '../../site';
 import { u } from '../../lib/paths';
 import status from '../../data/generated/status.json';
+import { getCollection } from 'astro:content';
+import { reviewStatus, REVIEW_LEVELS } from '../../lib/review';
 const sources = [
   { name: 'WHO Disease Outbreak News', used: 'Outbreak signals', cadence: 'Daily', at: signals.fetchedAt, url: signals.sourceUrl, ok: (status as any).signals?.ok },
   { name: 'WHO Global Health Observatory', used: `${Object.keys(indicators).length} indicators across infectious, vaccine-preventable and chronic disease, risk factors, maternal and child health and health systems`, cadence: 'Daily check; WHO updates annually', at: (status as any).indicators?.lastSuccess, url: 'https://www.who.int/data/gho', ok: (status as any).indicators?.ok },
   { name: 'WHO e-SPAR (IHR self-assessment)', used: 'Readiness scores', cadence: 'Daily check; WHO updates annually', at: ihr.fetchedAt, url: ihr.sourceUrl, ok: (status as any).ihr?.ok },
   { name: 'Open-Meteo', used: 'Rainfall, recorded and forecast', cadence: 'Daily', at: rainfall.fetchedAt, url: rainfall.sourceUrl, ok: (status as any).rainfall?.ok },
 ];
+const people = await getCollection('people');
+const pieces = [
+  ...(await getCollection('briefings', (p) => !p.data.draft)).map((p) => reviewStatus(p.data, people, `Briefing ${p.id}`)),
+  ...(await getCollection('models')).map((m) => reviewStatus(m.data, people, `Model ${m.id}`)),
+  ...(await getCollection('breakthroughs')).map((b) => reviewStatus(b.data, people, `Breakthrough ${b.id}`)),
+];
+const tally = REVIEW_LEVELS.map((l) => ({ ...l, n: pieces.filter((x) => x.level === l.id).length }));
 ---
 <Base title="Standards and methods" description="How the Africa Public Health Task Force sources data, reviews its work, labels models, corrects errors and protects privacy.">
   <PageHero eyebrow="Trust" title="Standards and methods" lede="Public health advice is only as good as the trust people place in it. This page sets out how we work, so you can hold us to it." crumbs={[{ href: '/standards/', label: 'Standards' }]} />
@@ -21,12 +30,36 @@ const sources = [
       <div><h2>Editorial standards</h2><p class="muted">For every briefing, dashboard and model.</p></div>
       <ol class="steps">
         <li><div><strong>Named authors</strong><span>Everything is signed. Authors declare relevant funding and interests.</span></div></li>
-        <li><div><strong>Cross-discipline review</strong><span>Before publication, a member from a different discipline reviews the piece. Reviewers are named.</span></div></li>
+        <li><div><strong>Review by a second discipline</strong><span>We ask a member from a different working group, or a named expert outside the task force, to review each piece. Every briefing, model and method shows its review status, and the site works that status out for itself. <a href="#review">How review works</a>.</span></div></li>
         <li><div><strong>Sources and dates on every number</strong><span>Each chart shows where its data came from and when it was retrieved, with a download link.</span></div></li>
         <li><div><strong>Estimates are labelled as estimates</strong><span>We distinguish modelled estimates from reported counts, and say when a figure is self-assessed.</span></div></li>
         <li><div><strong>Corrections in public</strong><span>Errors are fixed with a dated note. The full history of every page is in our public repository.</span></div></li>
         <li><div><strong>No clinical advice</strong><span>We write for health professionals and decision-makers. Nothing here replaces national guidelines or a clinician.</span></div></li>
       </ol>
+    </div>
+  </section>
+  <section class="section" id="review">
+    <div class="wrap split">
+      <div>
+        <h2>How review works</h2>
+        <p class="muted">“Reviewed” is not a word anyone types. The site reads who wrote a piece and who reviewed it, looks up each person’s working group, and shows the result.</p>
+      </div>
+      <div>
+        <div class="table-wrap">
+          <table class="proof">
+            <caption class="visually-hidden">Review levels, strongest first, and how many pieces are at each level today</caption>
+            <thead><tr><th scope="col">Status</th><th scope="col">What it means</th><th scope="col" class="num">Pieces today</th></tr></thead>
+            <tbody>{tally.map((l) => <tr><th scope="row">{l.label}</th><td data-label="What it means">{l.meaning}</td><td class="num" data-label="Pieces today">{l.n}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <ul class="checks mt2">
+          <li>Every member belongs to one working group, recorded on their profile. A reviewer counts as a second discipline only if none of the authors belong to the same group.</li>
+          <li>Authors cannot review their own work. If someone is listed as both, the site refuses to publish.</li>
+          <li>A reviewer must be a member with a profile, or be named with their organisation. Unknown names stop the build.</li>
+          <li>If a piece is changed after its review date, it says so beside the status.</li>
+          <li>Counted across {pieces.length} briefings, models and methods. Member notes are personal views and are not reviewed.</li>
+        </ul>
+      </div>
     </div>
   </section>
   <section class="section" id="data">

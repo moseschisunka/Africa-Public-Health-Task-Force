@@ -23,6 +23,18 @@ const needsCountryMsg = { message: 'Choose at least one country, or set the scop
  * Every model and method is published "On trial": tested by us, on simulated data or with partners.
  * It becomes "Confirmed" only when a body outside the task force has tested it and says so, named here.
  */
+/**
+ * Who reviewed a piece before publication. The site works out the review level itself
+ * from members' working groups (see src/lib/review.ts); nobody types "reviewed" by hand.
+ */
+const review = {
+  /** Members who reviewed it (ids from the people collection). Authors cannot review their own work. */
+  reviewers: z.array(z.string()).default([]),
+  /** Reviewers from outside the task force, named with their organisation. */
+  externalReviewers: z.array(z.object({ name: z.string(), affiliation: z.string(), discipline: z.string().optional() })).default([]),
+  reviewedOn: z.coerce.date().optional(),
+};
+
 const trialStatus = z.enum(['On trial', 'Confirmed']).default('On trial');
 const confirmation = z.object({ body: z.string(), date: z.coerce.date(), url: z.string().url() });
 const confirmedNeedsBody = (d: { status: string; confirmedBy?: unknown }) => d.status !== 'Confirmed' || Boolean(d.confirmedBy);
@@ -38,7 +50,7 @@ const briefings = defineCollection({
     updated: z.coerce.date().optional(),
     type: z.enum(['Situation analysis', 'Methods note', 'Policy brief', 'Field note', 'Announcement']),
     authors: z.array(z.string()).default([]),
-    reviewers: z.array(z.string()).default([]),
+    ...review,
     tags: z.array(z.string()).default([]),
     cover: z.string().optional(),
     coverAlt: z.string().optional(),
@@ -182,6 +194,7 @@ const models = defineCollection({
     version: z.string().default('0.1'),
     updated: z.coerce.date(),
     authors: z.array(z.string()).default([]),
+    ...review,
     question: z.string(),
     assumptions: z.array(z.string()).default([]),
     limitations: z.array(z.string()).default([]),
@@ -214,6 +227,7 @@ const breakthroughs = defineCollection({
     sources: z.array(z.object({ label: z.string(), url: z.string().url() })).default([]),
     updated: z.coerce.date(),
     authors: z.array(z.string()).default([]),
+    ...review,
     order: z.number().default(100),
   }).refine(confirmedNeedsBody, confirmedNeedsBodyMsg),
 });

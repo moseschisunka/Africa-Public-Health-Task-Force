@@ -5,6 +5,8 @@ import { fmtDate } from '../../lib/format';
 import { u } from '../../lib/paths';
 import { site } from '../../site';
 import { coverageOf, atlasHref } from '../../lib/coverage';
+import { reviewStatus } from '../../lib/review';
+import ReviewBadge from '../../components/ReviewBadge.astro';
 
 export async function getStaticPaths() {
   return (await getCollection('briefings', (p) => !p.data.draft)).map((p) => ({ params: { slug: p.id }, props: { p } }));
@@ -14,6 +16,7 @@ const { Content } = await render(p);
 const cov = coverageOf(p.data);
 const people = await getCollection('people');
 const who = (ids: string[]) => ids.map((id) => people.find((x) => x.id === id)?.data ?? { name: id, role: '' });
+const rv = reviewStatus(p.data, people, `Briefing ${p.id}`);
 const authors = p.data.authors.map((id) => people.find((x) => x.id === id)).filter(Boolean) as typeof people;
 const others = (await getCollection('briefings', (b) => !b.data.draft && b.id !== p.id)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 2);
 const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: p.data.title, description: p.data.summary, datePublished: p.data.date.toISOString(), dateModified: (p.data.updated ?? p.data.date).toISOString(), author: who(p.data.authors).map((a) => ({ '@type': 'Person', name: a.name })), publisher: { '@type': 'Organization', name: site.name } };
@@ -48,12 +51,10 @@ const isFile = p.data.video && !player;
             </a>
           ))}
           {authors.length === 0 && <span class="small muted">By {who(p.data.authors).map((a) => a.name).join(', ')}</span>}
-          <span class="small muted">
-            {p.data.reviewers.length > 0 ? <>Reviewed by {who(p.data.reviewers).map((a) => a.name).join(', ')}</> : 'Not yet reviewed by a second discipline'}
-            {p.data.updated && <> · Updated {fmtDate(p.data.updated)}</>}
-          </span>
+          {p.data.updated && <span class="small muted">Updated {fmtDate(p.data.updated)}</span>}
           <button type="button" class="btn ghost sm" data-print>Print or save as PDF</button>
         </div>
+        <p class="review-line mt1"><ReviewBadge s={rv} /></p>
       </div>
     </section>
     <section class="section tight">
