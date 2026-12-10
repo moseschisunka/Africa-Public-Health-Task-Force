@@ -131,7 +131,8 @@ const projects = defineCollection({
     date: z.coerce.date(),
     updated: z.coerce.date().optional(),
     cover: z.string().optional(),
-    url: z.string().url().optional(),
+    /** A full address, or a path on this site such as /watch/explorer/. */
+    url: z.union([z.string().url(), z.string().regex(/^\/(?!\/)/)]).optional(),
     repo: z.string().url().optional(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),

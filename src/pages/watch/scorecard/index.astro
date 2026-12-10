@@ -38,7 +38,7 @@ const hardest = [...perTarget].sort((a, b) => a.met - b.met || b.far - a.far)[0]
   <section class="section tight">
     <div class="wrap">
       <div class="figure">
-        <h3>How many countries meet each target</h3>
+        <h2 class="h3">How many countries meet each target</h2>
         <p class="sub">Number of countries by status, latest published figure</p>
         <div class="legend sc-legend">
           {(['met', 'near', 'far', 'none'] as const).map((s) => <span class="key"><i class={`sc ${s}`}>{statusMark[s]}</i>{statusLabel[s]}</span>)}
@@ -115,7 +115,7 @@ const hardest = [...perTarget].sort((a, b) => a.met - b.met || b.far - a.far)[0]
             <li><strong>No data:</strong> no recent figure, no baseline, or the disease is not present.</li>
           </ul>
         </div>
-        <p class="callout info"><strong>Read with care.</strong> This is a simplified reading by the task force, not an official assessment by WHO, UNAIDS or any government. Most figures are modelled estimates with wide uncertainty, the latest year differs between measures, and several targets fall due in 2030, so "off track" today describes distance, not failure. The rules are in <a href="https://github.com/moseschisunka/Africa-Public-Health-Task-Force/blob/main/src/lib/targets.ts">one short file</a> anyone can check.</p>
+        <p class="callout info"><strong>Read with care.</strong> This is a simplified reading by the task force, not an official assessment by WHO, UNAIDS or any government. Most figures are modelled estimates with wide uncertainty, the latest year differs between measures, and several targets fall due in 2030, so "off track" today describes distance, not failure. The rules are set out above.</p>
       </div>
     </div>
   </section>

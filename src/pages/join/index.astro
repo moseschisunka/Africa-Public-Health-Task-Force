@@ -53,7 +53,7 @@ const seats = (await getCollection('seats', (s) => s.data.open)).sort((a, b) => 
             ]}
           />
         </div>
-        <p class="small muted mt1">Prefer to contribute code or corrections straight away? The whole site, its data pipeline and its models are open on <a href={site.repo}>GitHub</a>.</p>
+        <p class="small muted mt1">Found an error on the site? <a href={`${site.repo}/issues/new?title=${encodeURIComponent('Correction')}`}>Tell us</a> and we will correct it in public.</p>
         <p class="mt2"><a class="btn ghost" href={u('/task-force/#open-seats')}>See all {seats.length} open seats</a></p>
       </div>
     </div>

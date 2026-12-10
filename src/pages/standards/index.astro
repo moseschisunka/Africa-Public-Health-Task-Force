@@ -38,7 +38,7 @@ const sources = [
           <tbody>{sources.map((s) => <tr><td><a href={s.url} rel="noopener"><strong>{s.name}</strong></a></td><td>{s.used}</td><td>{s.cadence}</td><td>{s.at ? fmtDate(s.at) : 'n/a'}</td><td>{s.ok ? <span class="tag brand">OK</span> : <span class="tag alert">Using last snapshot</span>}</td></tr>)}</tbody>
         </table>
       </div>
-      <p class="small muted mt1">WHO data are reproduced under the terms of WHO's open data licence (CC BY-NC-SA 3.0 IGO); WHO does not endorse this site. Weather data by Open-Meteo.com (CC BY 4.0). Country boundaries from Natural Earth; boundaries shown do not imply any opinion on the legal status of any territory. The pipeline is <a href={`${site.repo}/blob/main/scripts/fetch-data.mjs`}>one open script</a>.</p>
+      <p class="small muted mt1">WHO data are reproduced under the terms of WHO's open data licence (CC BY-NC-SA 3.0 IGO); WHO does not endorse this site. Weather data by Open-Meteo.com (CC BY 4.0). Country boundaries from Natural Earth; boundaries shown do not imply any opinion on the legal status of any territory. Where each figure comes from is listed under <a href={u('/sources/')}>Sources</a>.</p>
     </div>
   </section>
   <section class="section">

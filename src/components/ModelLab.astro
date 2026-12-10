@@ -10,7 +10,7 @@ const result = def.run(defaults(def));
 <div class="lab" data-engine={engine}>
   <form class="controls" aria-label="Model parameters">
     <div>
-      <h3>Scenarios</h3>
+      <h2>Scenarios</h2>
       <div class="presets mt1">
         {def.presets.map((p, i) => <button type="button" data-preset={i}>{p.label}</button>)}
         <button type="button" data-reset>Reset</button>
@@ -35,7 +35,7 @@ const result = def.run(defaults(def));
       ))}
     </div>
     <div class="figure">
-      <h3>{def.chartTitle}</h3>
+      <h2 class="h3">{def.chartTitle}</h2>
       <p class="sub">{def.chartSub}</p>
       <div class="lc" data-live="1">
         <div class="lc-legend" set:html={legendHTML(result.spec)} />

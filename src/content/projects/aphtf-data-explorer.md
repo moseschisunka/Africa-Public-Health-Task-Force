@@ -7,6 +7,6 @@ kind: Data
 status: Ongoing
 date: 2026-12-03
 tags: [Open data, Dashboards]
-url: https://github.com/moseschisunka/Africa-Public-Health-Task-Force
+url: /watch/explorer/
 ---
 Everything is open: the data pipeline, the charts and the tables behind them.

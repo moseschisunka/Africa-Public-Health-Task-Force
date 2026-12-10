@@ -30,4 +30,4 @@ The fuller picture needs sources that are not yet open or machine-readable: nati
 
 ## Check our work
 
-The pipeline is a single open script in our [repository](https://github.com/moseschisunka/Africa-Public-Health-Task-Force/blob/main/scripts/fetch-data.mjs). If you find a notice we have missed or grouped wrongly, tell us.
+The pipeline is a single script that runs every day. If you find a notice we have missed or grouped wrongly, tell us.
