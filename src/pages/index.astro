@@ -7,7 +7,7 @@ import AfricaMap from '../components/AfricaMap.astro';
 import LineChart from '../components/LineChart.astro';
 import Stamp from '../components/Stamp.astro';
 import { getCollection } from 'astro:content';
-import { site, groups, purpose } from '../site';
+import { site, groups } from '../site';
 import { u } from '../lib/paths';
 import { fmtDate, fmtNum } from '../lib/format';
 import { ihr, ihrLatest, median, signals, outbreakEvents, countries, indicators, catalogue, families, continental, sparkPath, recentEvents, recentCountries, rainSummary } from '../lib/data';
@@ -59,12 +59,6 @@ const mover = (key: string) => {
 };
 const infectious = ['under5_mortality', 'malaria_incidence', 'hiv_incidence', 'tb_incidence', 'maternal_mortality'].map(mover);
 const chronic = ['obesity', 'diabetes', 'hypertension', 'ncd_premature', 'road_deaths'].map(mover);
-const cycle = [
-  { n: '01 · Detect', t: 'Watch', href: '/watch/', d: 'A surveillance desk that reads outbreak notices, disease trends and readiness for every African country, and refreshes itself.', go: 'Open the desk' },
-  { n: '02 · Understand', t: 'Model Lab', href: '/models/', d: 'Open, interactive models of transmission and control. Change an assumption and see what it does to the outbreak.', go: 'Run a model' },
-  { n: '03 · Advise', t: 'Briefings', href: '/briefings/', d: 'Analysis, methods notes and policy briefs written by practitioners, and an advisory bench for ministries and partners.', go: 'Read the briefings' },
-  { n: '04 · Build', t: 'Software', href: '/software/', d: 'Surveillance, outbreak-management and facility-records tools made for real clinics, low bandwidth and power cuts.', go: 'See what we build' },
-];
 const wk = isoWeek(signals.fetchedAt);
 const heavyRain = rainSummary().filter((r) => r.next7 >= 50).length;
 const scRows = scorecard(countries.map((c) => c.iso3));
@@ -117,7 +111,7 @@ const sc = { met: scRows.reduce((n, r) => n + r.met, 0), pairs: scRows.reduce((n
 
   <section class="section tight" id="who" style="border-top:0;padding-top:0">
     <div class="wrap">
-      <div class="section-head"><div><p class="eyebrow">Who we work for</p><h2>Three groups, one promise: something you can act on this week</h2><p>Built for the district as well as the capital. Tested in public, with the limits stated. Free to use.</p></div></div>
+      <div class="section-head"><div><h2>Three groups, one promise: something you can act on this week</h2><p>Built for the district as well as the capital. Tested in public, with the limits stated. Free to use.</p></div></div>
       <div class="grid g3">
         {who.map((w) => (
           <div class="card who">
@@ -127,18 +121,6 @@ const sc = { met: scRows.reduce((n, r) => n + r.met, 0), pairs: scRows.reduce((n
             <div class="foot"><a class="btn sm" href={w.href} rel={w.out ? 'noopener' : undefined}>{w.go}{w.out ? ' ↗' : ''}</a></div>
           </div>
         ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="section tight" style="border-top:0;padding-top:0">
-    <div class="wrap">
-      <div class="numbers">
-        <div><b>{countries.length}</b><span>countries, each with its own profile</span></div>
-        <div><b>{catalogue.length}</b><span>health indicators, refreshed daily</span></div>
-        <div><b>{topics.length}</b><span>chronic and infectious disease topics</span></div>
-        <div><b>{programmes.length}</b><span>research programmes</span></div>
-        <div><b>{modelList.length}</b><span>open, interactive models</span></div>
       </div>
     </div>
   </section>
@@ -173,7 +155,6 @@ const sc = { met: scRows.reduce((n, r) => n + r.met, 0), pairs: scRows.reduce((n
         <span class="go">Read or print this week's issue →</span>
       </a>
       <div>
-        <p class="eyebrow">Accountability</p>
         <h2>{countries.length} countries against {targets.length} global targets</h2>
         <p class="muted">Governments have signed up to dated health targets. The scorecard reads each country's latest published figure against them, with one stated rule per target.</p>
         <div class="tbars compact">
@@ -192,41 +173,9 @@ const sc = { met: scRows.reduce((n, r) => n + r.met, 0), pairs: scRows.reduce((n
     </div>
   </section>
 
-  <section class="section tight" style="border-top:0">
-    <div class="wrap">
-      <div class="cycle">
-        {cycle.map((c) => (
-          <a href={u(c.href)}>
-            <span class="n">{c.n}</span>
-            <h3>{c.t}</h3>
-            <p>{c.d}</p>
-            <span class="go">{c.go} →</span>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="purpose">
-    <div class="wrap">
-      <div class="mvv">
-        <div class="mvv-vision">
-          <p class="eyebrow">Our vision</p>
-          <p class="mvv-big">{purpose.vision}</p>
-        </div>
-        <div class="mvv-mission">
-          <p class="eyebrow"><span class="dot"></span>Our mission</p>
-          <p class="mvv-mid">{purpose.mission}</p>
-          <div class="tags">{purpose.values.map((v) => <span class="tag">{v.name}</span>)}</div>
-          <p class="mb0"><a class="more" href={u('/task-force/#mission')}>Our mission, vision and values</a></p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section class="section">
     <div class="wrap">
-      <div class="section-head"><div><p class="eyebrow">The double burden</p><h2>Infections are falling. Chronic disease is rising.</h2><p>Change in the African median since {infectious[0].y0}, for the middle country on each measure. Africa's health systems now have to finish one job while starting another.</p></div><a class="more" href={u('/watch/explorer/')}>Explore all {catalogue.length} indicators</a></div>
+      <div class="section-head"><div><h2>Infections are falling. Chronic disease is rising.</h2><p>Change in the African median since {infectious[0].y0}, for the middle country on each measure. Africa's health systems now have to finish one job while starting another.</p></div><a class="more" href={u('/watch/explorer/')}>Explore all {catalogue.length} indicators</a></div>
       <div class="movers">
         {[{ title: 'Infectious disease and child survival', list: infectious }, { title: 'Chronic disease and injuries', list: chronic }].map((col) => (
           <div class="figure">
@@ -245,26 +194,28 @@ const sc = { met: scRows.reduce((n, r) => n + r.met, 0), pairs: scRows.reduce((n
           </div>
         ))}
       </div>
-      <div class="grid g3 mt2">
+      <h3 class="index-title">Every disease area, by country</h3>
+      <ul class="index-list">
         {families.map((f) => {
           const list = topics.filter((t) => t.family === f.id);
           return (
-            <a class={`card topic f${f.slot}`} href={u(`/watch/diseases/?family=${encodeURIComponent(f.id)}`)}>
-              <span class="kicker"><i class={`fam f${f.slot}`}></i>{list.length} {list.length === 1 ? 'topic' : 'topics'} · {catalogue.filter((c) => c.group === f.id).length} indicators</span>
-              <h3>{f.id}</h3>
-              <p>{list.map((t) => t.name).join(' · ')}</p>
-              <div class="foot"><span>Maps, rankings and trends</span><span>Open →</span></div>
-            </a>
+            <li>
+              <a href={u(`/watch/diseases/?family=${encodeURIComponent(f.id)}`)}>
+                <i class={`fam f${f.slot}`} aria-hidden="true"></i>
+                <span class="ix-name">{f.id}</span>
+                <span class="ix-topics">{list.map((t) => t.name).join(' · ')}</span>
+                <span class="ix-n">{catalogue.filter((c) => c.group === f.id).length} indicators</span>
+              </a>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </div>
   </section>
 
   <section class="section" id="climate">
     <div class="wrap split even" style="align-items:center">
       <div>
-        <p class="eyebrow">The third side</p>
         <h2>Climate shapes both burdens</h2>
         <p class="lede">Floods bring cholera. Heat strains hearts and kidneys. Drought and failed harvests move people away from their clinics. Climate change, infectious disease and chronic disease each make the others worse, so we work on all three together.</p>
         <div class="btn-row mt2">
@@ -293,14 +244,9 @@ const sc = { met: scRows.reduce((n, r) => n + r.met, 0), pairs: scRows.reduce((n
         <Stamp source="WHO, State Party Self-Assessment" sourceUrl={ihr.sourceUrl} fetchedAt={ihr.fetchedAt} period={`${ihr.latestYear} self-assessment`} note="Self-assessed by each government" />
       </div>
       <div>
-        <p class="eyebrow">The gap we work on</p>
         <h2>Readiness is uneven, and the gaps have names</h2>
         <p class="lede">Every country scores its own ability to detect and respond to a health emergency. Across Africa the median is {fmtNum(median(scores))} out of 100, and {below} of {scores.length} countries score below 60.</p>
         <p class="muted">Behind each score are specific capacities: surveillance, laboratories, trained people, emergency management. Those are the things a standing task force can strengthen, in peacetime, one district and one system at a time.</p>
-        <div class="stats mt2">
-          <div class="stat"><div class="label">Countries profiled</div><div class="value">{countries.length}</div><div class="note">Each with its own page</div></div>
-          <div class="stat"><div class="label">Outbreak events tracked</div><div class="value">{outbreakEvents().length}</div><div class="note">Since {fmtDate(signals.items.at(-1)!.date)}</div></div>
-        </div>
         <div class="btn-row mt2"><a class="btn ghost" href={u('/watch/readiness/')}>Explore readiness</a><a class="btn ghost" href={u('/watch/countries/')}>Find a country</a></div>
       </div>
     </div>
@@ -309,7 +255,6 @@ const sc = { met: scRows.reduce((n, r) => n + r.met, 0), pairs: scRows.reduce((n
   <section class="section band">
     <div class="wrap split even" style="align-items:center">
       <div>
-        <p class="eyebrow">Model Lab</p>
         <h2>Forty-six days. Same outbreak, same response.</h2>
         <p class="lede">In this simple model of a city of {fmtNum(scenario.population)}, an identical response started on day 60 ends with {fmtNum(num(late.readouts[1].value))} people infected. Started on day 14, it ends with {fmtNum(num(early.readouts[1].value))}. Early detection is the intervention.</p>
         <div class="btn-row mt2"><a class="btn on-deep" href={u('/models/seir-response-timing/')}>Try it yourself</a><a class="btn ghost on-deep" href={u('/models/')}>All {modelList.length} models</a></div>
@@ -325,48 +270,35 @@ const sc = { met: scRows.reduce((n, r) => n + r.met, 0), pairs: scRows.reduce((n
 
   <section class="section">
     <div class="wrap">
-      <div class="section-head"><div><p class="eyebrow">Briefings</p><h2>Latest analysis</h2></div><a class="more" href={u('/briefings/')}>All briefings</a></div>
-      <div class="grid g3">
-        {posts.map((p) => (
-          <article class="card link">
-            {p.data.cover && <img class="card-cover" src={u(p.data.cover)} alt={p.data.coverAlt ?? ''} loading="lazy" />}
-            <span class="kicker">{p.data.type}</span>
-            <h3><a href={u(`/briefings/${p.id}/`)}>{p.data.title}</a></h3>
-            <p>{p.data.summary}</p>
-            <div class="foot"><span>Published {fmtDate(p.data.date)}</span><span>Read →</span></div>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head"><div><p class="eyebrow">Research</p><h2>The questions we are working on</h2><p>Programmes led by our working groups, with a public register of everything we and our members publish.</p></div><a class="more" href={u('/research/')}>Research and publications</a></div>
-      <div class="grid g3">
-        {programmes.slice(0, 3).map((p) => (
-          <a class="card" href={u(`/research/#${p.id}`)}>
-            <span class={`stage ${p.data.stage === 'Active' ? 'active' : p.data.stage === 'Recruiting collaborators' ? 'recruiting' : ''}`}>{p.data.stage}</span>
-            <h3>{p.data.title}</h3>
-            <p>{p.data.question}</p>
-            <div class="foot"><span>Updated {fmtDate(p.data.updated)}</span><span>→</span></div>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head"><div><p class="eyebrow">Software</p><h2>What we are building</h2></div><a class="more" href={u('/software/')}>All software</a></div>
-      <div class="grid g3">
-        {software.map((s) => (
-          <a class="card" href={u(`/software/#${s.id}`)}>
-            <div class="tags"><span class={`tag ${s.data.stage === 'Concept' ? '' : 'warn'}`}>{s.data.stage}</span><span class="tag">{s.data.category}</span>{s.data.demo && <span class="tag brand">Live demonstration</span>}</div>
-            <h3>{s.data.name}</h3>
-            <p>{s.data.summary}</p>
-          </a>
-        ))}
+      <h2>Latest from the task force</h2>
+      <div class="digest">
+        <div>
+          <h3><a href={u('/briefings/')}>Briefings</a></h3>
+          <ul>
+            {posts.map((p) => (
+              <li><a href={u(`/briefings/${p.id}/`)}>{p.data.title}</a><span>{p.data.type} · {fmtDate(p.data.date)}</span></li>
+            ))}
+          </ul>
+          <a class="more" href={u('/briefings/')}>All briefings</a>
+        </div>
+        <div>
+          <h3><a href={u('/research/')}>Research questions</a></h3>
+          <ul>
+            {programmes.slice(0, 3).map((p) => (
+              <li><a href={u(`/research/#${p.id}`)}>{p.data.question}</a><span>{p.data.title} · {p.data.stage}</span></li>
+            ))}
+          </ul>
+          <a class="more" href={u('/research/')}>All programmes and publications</a>
+        </div>
+        <div>
+          <h3><a href={u('/software/')}>Software</a></h3>
+          <ul>
+            {software.map((x) => (
+              <li><a href={u(`/software/#${x.id}`)}>{x.data.name}</a><span>{x.data.category} · {x.data.stage}{x.data.demo ? ' · live demonstration' : ''}</span></li>
+            ))}
+          </ul>
+          <a class="more" href={u('/software/')}>All software</a>
+        </div>
       </div>
     </div>
   </section>
@@ -397,7 +329,6 @@ const sc = { met: scRows.reduce((n, r) => n + r.met, 0), pairs: scRows.reduce((n
   <section class="section band">
     <div class="wrap split even" style="align-items:center">
       <div>
-        <p class="eyebrow">For ministries, funders and partners</p>
         <h2>Facing an outbreak, or funding readiness for the next one?</h2>
         <p class="lede">Ministries can ask us for outbreak analytics, scenario modelling, surveillance reviews and preparedness planning. Funders and NGOs can back work that is tested in public and free to keep.</p>
       </div>

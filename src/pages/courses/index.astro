@@ -95,11 +95,11 @@ const planned = [
       <div class="wrap">
         <h2>Our first courses are being written</h2>
         <p class="lede">No course is open yet. These are the topics we plan to teach first, drawn from the training we offer health teams. Each will appear here, with a link to {where}, as soon as it opens.</p>
-        <ol class="v-series-list five mt2">
-          {planned.map((c, i) => (
-            <li class="card dashed"><span class="kicker">Course {String(i + 1).padStart(2, '0')} · {c.p}</span><h3>{c.t}</h3><p>{c.d}</p></li>
+        <ul class="text-grid mt2">
+          {planned.map((c) => (
+            <li><span class="tg-label">{c.p}</span><h3>{c.t}</h3><p>{c.d}</p></li>
           ))}
-        </ol>
+        </ul>
         <p class="mt2"><a class="btn ghost" href={ask}>Tell us what you want to learn</a></p>
       </div>
     </section>

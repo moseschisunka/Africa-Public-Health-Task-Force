@@ -1,0 +1,29 @@
+/*
+ * Shows the briefings feed as a readable page when someone opens rss.xml in a browser.
+ * Feed readers ignore it. Plain CSS on XML works in every current browser (XSLT does not).
+ */
+@namespace dc url("http://purl.org/dc/elements/1.1/");
+@namespace atom url("http://www.w3.org/2005/Atom");
+@namespace h url("http://www.w3.org/1999/xhtml");
+@namespace show url("https://moseschisunka.github.io/Africa-Public-Health-Task-Force/rss/");
+:root { color-scheme: light; background: #f6f3ec; }
+rss { display: block; max-width: 46rem; margin: 0 auto; padding: 0 1.25rem 3rem; color: #14211c; font: 400 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+rss::before { content: "Africa Public Health Task Force"; display: block; padding: 1rem 0; background: #0f2a23; box-shadow: 0 0 0 100vmax #0f2a23; clip-path: inset(0 -100vmax); color: #e9efe9; font: 600 1rem Georgia, "Iowan Old Style", serif; }
+channel { display: block; }
+channel > title { display: block; margin: 2.5rem 0 0.6rem; font: 560 clamp(1.8rem, 5vw, 2.4rem)/1.12 Georgia, "Iowan Old Style", serif; letter-spacing: -0.015em; }
+channel > description { display: block; color: #3f4b45; margin-bottom: 1.2rem; }
+channel > description::after { content: "This is an RSS feed. Copy this page's address into a feed reader, such as Feedly, Inoreader or the reader in your email app, and new briefings will reach you as they are published. No sign-up, and we never see who subscribes."; display: block; margin-top: 1.2rem; padding: 1rem 1.1rem; background: #fffdf8; border: 1px solid #ddd7ca; border-left: 3px solid #0e5a48; border-radius: 6px; font-size: 0.95rem; }
+channel > link, channel > language, channel > lastBuildDate, channel > generator { display: none; }
+item { display: flex; flex-wrap: wrap; align-items: baseline; padding: 1.3rem 0; border-bottom: 1px solid #ddd7ca; }
+item:first-of-type { margin-top: 1.5rem; border-top: 2px solid #14211c; }
+item > *, atom|link { display: none; }
+item > category:first-of-type, item > show|date { display: inline; order: 1; font: 500 0.72rem ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #5b6660; }
+item > category:first-of-type { order: 0; }
+item > category:first-of-type::after { content: "\00a0·\00a0"; }
+item > title { display: block; order: 2; flex-basis: 100%; margin: 0.35rem 0 0.4rem; font: 500 1.3rem/1.3 Georgia, "Iowan Old Style", serif; color: #14211c; }
+item > description { display: block; order: 3; flex-basis: 100%; color: #3f4b45; }
+item > h|a { display: inline-block; order: 5; margin-top: 0.6rem; color: #0e5a48; font-weight: 600; font-size: 0.95rem; text-underline-offset: 3px; }
+item > h|a::after { content: " \2192"; }
+channel > h|a { display: inline-block; margin: 0 0 0.5rem; color: #0e5a48; font-weight: 600; text-underline-offset: 3px; }
+item > dc|creator { display: block; order: 4; flex-basis: 100%; margin-top: 0.35rem; font-size: 0.88rem; color: #5b6660; }
+item > dc|creator::before { content: "By "; }

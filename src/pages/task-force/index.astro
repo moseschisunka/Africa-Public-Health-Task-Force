@@ -15,17 +15,12 @@ const initials = (n: string) => n.split(' ').map((w) => w[0]).slice(0, 2).join('
 
   <section class="section" id="mission">
     <div class="wrap">
-      <div class="mvv">
-        <div class="mvv-vision">
-          <p class="eyebrow">Our vision</p>
-          <p class="mvv-big">{purpose.vision}</p>
-        </div>
-        <div class="mvv-mission">
-          <p class="eyebrow"><span class="dot"></span>Our mission</p>
-          <p class="mvv-mid">{purpose.mission}</p>
-          <p class="muted mb0">{purpose.how}</p>
-        </div>
-      </div>
+      <dl class="purpose">
+        <dt>Mission</dt>
+        <dd><p class="purpose-mission">{purpose.mission}</p><p class="muted mb0">{purpose.how}</p></dd>
+        <dt>Vision</dt>
+        <dd><p class="purpose-vision mb0">{purpose.vision}</p></dd>
+      </dl>
       <div class="story mt3" id="why">
         <div><p class="eyebrow">Why we exist</p><h2>The data are not missing. The time to read them is.</h2></div>
         <div class="story-body">
@@ -34,28 +29,27 @@ const initials = (n: string) => n.split(' ').map((w) => w[0]).slice(0, 2).join('
           <div class="btn-row mt2"><a class="btn" href={u('/partners/')}>Help us prove it</a><a class="btn ghost" href={u('/breakthroughs/')}>See the evidence so far</a></div>
         </div>
       </div>
-      <div class="section-head mt3"><div><p class="eyebrow">Core values</p><h2>What we hold ourselves to</h2></div></div>
-      <ol class="values">
-        {purpose.values.map((v, i) => (
-          <li><span class="n">{String(i + 1).padStart(2, '0')}</span><h3>{v.name}</h3><p>{v.text}</p></li>
+      <h2 class="mt3">What we hold ourselves to</h2>
+      <ul class="values">
+        {purpose.values.map((v) => (
+          <li><h3>{v.name}</h3><p>{v.text}</p></li>
         ))}
-      </ol>
+      </ul>
     </div>
   </section>
 
   <section class="section">
     <div class="wrap">
-      <div class="section-head"><div><p class="eyebrow">Working groups</p><h2>Six groups, one pipeline</h2></div></div>
-      <div class="grid g3">
-        {groups.map((g, i) => {
+      <div class="section-head"><div><h2>Six working groups, one pipeline</h2><p>A signal is spotted, understood, treated, traced to its causes, built into tools and turned into advice. Each step has its own group.</p></div><a class="more" href="#open-seats">Open seats</a></div>
+      <div class="rows groups-rows">
+        {groups.map((g) => {
           const n = people.filter(({ p }) => p.data.group === g.id).length;
           const open = seats.filter((s) => s.data.group === g.id).length;
           return (
-            <div class="card">
-              <span class="kicker">Group {String(i + 1).padStart(2, '0')}</span>
+            <div class="row">
               <h3>{g.name}</h3>
               <p>{g.blurb}</p>
-              <div class="foot"><span>{n ? `${n} ${n === 1 ? 'member' : 'members'}` : 'Recruiting founding members'}</span><span>{open} open {open === 1 ? 'seat' : 'seats'}</span></div>
+              <div class="meta">{n > 0 && <>{n} {n === 1 ? 'member' : 'members'}<br /></>}{open} open {open === 1 ? 'seat' : 'seats'}</div>
             </div>
           );
         })}
@@ -65,38 +59,38 @@ const initials = (n: string) => n.split(' ').map((w) => w[0]).slice(0, 2).join('
 
   <section class="section" id="governance">
     <div class="wrap">
-      <div class="section-head"><div><p class="eyebrow">Governance</p><h2>How the task force is run</h2><p>A small structure, written down from the first day, so that anyone can see who decides what and how our work is checked.</p></div><a class="more" href={u('/standards/')}>Standards and methods</a></div>
+      <div class="section-head"><div><h2>How the task force is run</h2><p>A small structure, written down from the first day, so that anyone can see who decides what and how our work is checked.</p></div><a class="more" href={u('/standards/')}>Standards and methods</a></div>
       <div class="org" role="group" aria-label="Structure: an independent advisory board, to be appointed, advises the Managing Director, who coordinates six working groups.">
         <div class="org-row">
           <div class="org-box ghost"><span class="kicker">Independent advice</span><strong>Advisory Board</strong><small>To be appointed. Senior practitioners from outside the task force who review our direction and our conduct.</small></div>
           <a class="org-box lead" href={lead ? u(`/task-force/${lead.id}/`) : undefined}><span class="kicker">Executive</span>
             <span class="org-lead">{lead?.data.photo && <img class="avatar" src={u(lead.data.photo)} alt={`Portrait of ${lead.data.name}`} />}<span><strong>{lead ? lead.data.name : 'To be appointed'}</strong><em>{lead?.data.role ?? 'Managing Director'}</em></span></span>
             <small>{lead?.data.credentials && `${lead.data.credentials.split(',')[0]}. `}Accountable for what we publish and for how we work.</small></a>
-          <div class="org-box ghost"><span class="kicker">Quality</span><strong>Cross-discipline review</strong><small>Every output is checked by a member from a different working group before it is published.</small></div>
+          <a class="org-box ghost" href={u('/standards/#review')}><span class="kicker">Quality</span><strong>Review by a second discipline</strong><small>Each briefing, model and method shows whether a member from a different working group, or an outside expert, has reviewed it.</small></a>
         </div>
         <div class="org-line" aria-hidden="true"></div>
         <div class="org-groups">
-          {groups.map((g, i) => <div class="org-box"><span class="kicker">Group {String(i + 1).padStart(2, '0')}</span><strong>{g.short}</strong><small>{((n, o) => (n ? `${n} ${n === 1 ? 'member' : 'members'}` : 'Recruiting') + (o ? ` · ${o} open ${o === 1 ? 'seat' : 'seats'}` : ''))(people.filter(({ p }) => p.data.group === g.id).length, seats.filter((s) => s.data.group === g.id).length)}</small></div>)}
+          {groups.map((g) => <div class="org-box"><strong>{g.short}</strong><small>{((n, o) => (n ? `${n} ${n === 1 ? 'member' : 'members'}` : 'Recruiting') + (o ? ` · ${o} open ${o === 1 ? 'seat' : 'seats'}` : ''))(people.filter(({ p }) => p.data.group === g.id).length, seats.filter((s) => s.data.group === g.id).length)}</small></div>)}
         </div>
       </div>
-      <div class="grid g3 mt2">
-        <div class="card flat"><span class="kicker">Who can publish</span><h3>Admins edit the platform</h3><p>Members keep their own profiles, projects and notes. Only admins can change data pages, briefings, models and the research register, and every change is recorded in a public history.</p></div>
-        <div class="card flat"><span class="kicker">Corrections</span><h3>Errors are fixed in the open</h3><p>When we get something wrong, we correct the page, date the correction and say what changed. Report an error through the contact on the <a href={u('/advisory/')}>advisory page</a>.</p></div>
-        <div class="card flat"><span class="kicker">Funding and interests</span><h3>Declared, always</h3><p>Funders and any conflicts of interest will be listed on this page. None are listed at present. The task force is not a government body and does not speak for one.</p></div>
+      <div class="plain-cols mt3">
+        <div><h3>Who can publish</h3><p>Members keep their own profiles, projects and notes. Only admins can change data pages, briefings, models and the research register, and every change is recorded in a public history.</p></div>
+        <div><h3>Corrections</h3><p>When we get something wrong, we correct the page, date the correction and say what changed. Report an error through the contact on the <a href={u('/advisory/')}>advisory page</a>.</p></div>
+        <div><h3>Funding and interests</h3><p>Funders and any conflicts of interest will be listed on this page. None are listed at present. The task force is not a government body and does not speak for one.</p></div>
       </div>
     </div>
   </section>
 
   <section class="section" id="people">
     <div class="wrap" data-filter="m">
-      <div class="section-head"><div><p class="eyebrow">People</p><h2>Member directory</h2><p>Each member keeps their own profile: what they do, what they have built and published, and what they are open to. The task force is at its founding stage, so this list will grow as seats are filled.</p></div><a class="btn ghost" href={u('/members/')}>Member sign-in</a></div>
-      <div class="filterbar">
+      <div class="section-head"><div><h2>Member directory</h2><p>Each member keeps their own profile: what they do, what they have built and published, and what they are open to. The task force is at its founding stage, so this list will grow as seats are filled.</p></div><a class="btn ghost" href={u('/members/')}>Member sign-in</a></div>
+      {people.length >= 6 && <div class="filterbar">
         <label class="fgroup wide"><span class="flabel">Search</span><input type="search" data-f-search placeholder="Name, skill, disease or country" /></label>
         <div class="fgroup grow"><span class="flabel">Working group</span>
           <div class="seg" data-f-key="group"><button type="button" data-value="">All</button>{groups.map((g) => <button type="button" data-value={g.id}>{g.short} <small>{people.filter(({ p }) => p.data.group === g.id).length}</small></button>)}</div>
         </div>
         <div class="fmeta"><span data-f-count></span><button type="button" data-f-reset hidden>Clear filters</button></div>
-      </div>
+      </div>}
       <div class="grid g2">
         {people.map(({ p }) => (
           <a class="card member-card" href={u(`/task-force/${p.id}/`)} id={p.id} data-f-item data-group={p.data.group} data-text={`${p.data.name} ${p.data.role} ${p.data.discipline} ${p.data.country ?? ''} ${p.data.skills.join(' ')} ${p.data.interests.join(' ')} ${p.data.headline ?? ''}`}>

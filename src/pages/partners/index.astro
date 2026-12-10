@@ -45,7 +45,7 @@ const why = [
   { t: 'Tested in the open', d: 'Our methods face trials with rules fixed in advance, and every result is published, good or bad. You can check our work before you fund it.' },
   { t: 'Built for where the work is', d: 'Low bandwidth, power cuts, one shared computer. Our health software runs offline and keeps no patient records, so it works in a district office, not just a capital city.' },
   { t: 'Open source, owned by everyone', d: 'EpiSphere is free under the AGPL-3.0 licence. A ministry that adopts it is never locked in: it can run, inspect and change the code itself.' },
-  { t: 'African-led and multidisciplinary', d: `Based in the ${site.base}. Pharmacists, doctors, epidemiologists, environmental health practitioners and engineers work together, and every output is reviewed by someone from another discipline.` },
+  { t: 'African-led and multidisciplinary', d: `Based in the ${site.base}. Pharmacists, doctors, epidemiologists, environmental health practitioners and engineers work together, and every piece of work shows whether someone from another discipline has reviewed it.` },
   { t: 'One lens on three problems', d: 'We look at climate, infectious disease and chronic disease together, because that is how they reach people, and how a health system has to answer.' },
   { t: 'Skills that stay', d: `Videos, courses on ${site.learning.name} and hands-on training mean the people we work with can carry on without us.` },
 ];
@@ -91,19 +91,14 @@ const ways = [
   <section class="section tight">
     <div class="wrap">
       <div class="section-head"><div>
-        <p class="eyebrow">The problem</p>
         <h2>Three problems, one population</h2>
         <p>The evidence behind the story. Climate change, infectious disease and chronic disease each make the others worse. We work where they meet.</p>
       </div></div>
-      <div class="grid g3">
+      <ul class="text-grid">
         {problem.map((p) => (
-          <article class={`card pillar ${p.c}`}>
-            <span class="kicker">{p.k}</span>
-            <h3>{p.t}</h3>
-            <p set:html={p.d} />
-          </article>
+          <li><span class="tg-label">{p.k}</span><h3>{p.t}</h3><p set:html={p.d} /></li>
         ))}
-      </div>
+      </ul>
       <p class="mt2"><a class="more" href={u('/climate/')}>How the three connect, with every source</a></p>
     </div>
   </section>
@@ -111,7 +106,6 @@ const ways = [
   <section class="section">
     <div class="wrap">
       <div class="section-head"><div>
-        <p class="eyebrow">What exists today</p>
         <h2>Not a plan: working tools and published evidence</h2>
         <p>Each card says honestly how far along it is.</p>
       </div></div>
@@ -131,12 +125,11 @@ const ways = [
   <section class="section band">
     <div class="wrap">
       <div class="section-head"><div>
-        <p class="eyebrow">Why us</p>
         <h2>What you get with the task force that you will not easily find elsewhere</h2>
       </div></div>
-      <ol class="steps two-col">
-        {why.map((w) => <li><div><strong>{w.t}</strong><span>{w.d}</span></div></li>)}
-      </ol>
+      <ul class="text-grid">
+        {why.map((w) => <li><h3>{w.t}</h3><p>{w.d}</p></li>)}
+      </ul>
     </div>
   </section>
 

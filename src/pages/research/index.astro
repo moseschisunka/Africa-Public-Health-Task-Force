@@ -21,19 +21,12 @@ const lastUpdated = outputs.map((o) => o.updated ?? o.date).sort((a, b) => +b - 
 ---
 <Base title="Research and publications" description="Research programmes, publications and other outputs from the Africa Public Health Task Force and its members.">
   <PageHero eyebrow="Research" title="Research programmes and publications" lede="The questions we are organising work around, and a register of everything the task force and its members have published: papers, preprints, theses, briefings, models, software and data." crumbs={[{ href: '/research/', label: 'Research' }]}>
-    <div class="numbers mt2">
-      <div><b>{programmes.length}</b><span>research programmes</span></div>
-      <div><b>{outputs.length}</b><span>outputs on the register</span></div>
-      {pubs.length > 0
-        ? <div><b>{pubs.length}</b><span>peer-reviewed and academic publications</span></div>
-        : <div><b>{programmes.filter((p) => p.p.data.stage === 'Active').length}</b><span>programmes active now</span></div>}
-      <div><b>{fmtDate(lastUpdated)}</b><span>register last updated</span></div>
-    </div>
+    <p class="hero-meta mt2">{programmes.length} programmes, {programmes.filter((p) => p.p.data.stage === 'Active').length} active · {outputs.length} outputs on the register{pubs.length > 0 && <> · {pubs.length} publications</>} · Updated {fmtDate(lastUpdated)}</p>
   </PageHero>
 
   <section class="section" id="programmes">
     <div class="wrap">
-      <div class="section-head"><div><p class="eyebrow">Programmes</p><h2>What we are working on</h2><p>Each programme belongs to a working group, states its question, and shows honestly how far it has got.</p></div><a class="btn ghost" href={u('/join/')}>Collaborate with us</a></div>
+      <div class="section-head"><div><h2>What we are working on</h2><p>Each programme belongs to a working group, states its question, and shows honestly how far it has got.</p></div><a class="btn ghost" href={u('/join/')}>Collaborate with us</a></div>
       <div class="grid g2">
         {programmes.map(({ p, Content }) => (
           <article class="card" id={p.id}>

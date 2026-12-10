@@ -23,8 +23,7 @@ const count = (f: (v: (typeof videos)[number]) => boolean) => videos.filter(f).l
   <PageHero eyebrow="Videos · Watch and share" title="Public health you can watch" lede="Short videos from the task force: the ideas behind our work, how our methods work, plain-language explainers on infectious and chronic disease, and how climate shapes our health. Free to watch and to share." crumbs={[{ href: '/videos/', label: 'Videos' }]}>
     <div class="btn-row mt2">
       {videos.length > 0 && <a class="btn" href="#all">Browse {videos.length === 1 ? 'the video' : `all ${videos.length} videos`}</a>}
-      <a class={videos.length ? 'btn ghost' : 'btn'} href={u('/climate/')}>Why climate is part of our work</a>
-      <a class="btn ghost" href={suggest}>Suggest a topic</a>
+      <a class={videos.length ? 'btn ghost' : 'btn'} href={suggest}>Suggest a topic</a>
     </div>
   </PageHero>
 
@@ -72,27 +71,25 @@ const count = (f: (v: (typeof videos)[number]) => boolean) => videos.filter(f).l
   <section class="section tight">
     <div class="wrap">
       <div class="section-head"><div>
-        <p class="eyebrow">{videos.length ? 'Coming next' : 'Our first videos are being made'}</p>
-        <h2>{videos.length ? 'Series still in the making' : 'Four series, one aim: health you can understand and act on'}</h2>
-        <p>{videos.length ? 'These series have no video yet. Tell us what you would like explained first.' : 'Each series is written for the people who will watch it, checked by a second member before it is published, and linked to its sources.'}</p>
+        <h2>{videos.length ? 'Series still in the making' : 'Our first videos are in production'}</h2>
+        <p>{videos.length ? 'These series have no video yet. Tell us what you would like explained first.' : 'Four series, each written for the people who will watch it and linked to its sources.'}</p>
       </div></div>
-      <ol class="v-series-list">
-        {(videos.length ? coming : series).map((s, i) => (
-          <li class="card dashed"><span class="kicker">Series {String(series.indexOf(s) + 1).padStart(2, '0')}</span><h3>{s.id}</h3><p>{s.blurb}</p></li>
+      <ul class="text-grid four">
+        {(videos.length ? coming : series).map((s) => (
+          <li><h3>{s.id}</h3><p>{s.blurb}</p></li>
         ))}
-      </ol>
+      </ul>
       {(videos.length ? coming.length : 1) > 0 && <p class="mt2"><a class="btn ghost" href={suggest}>Suggest a topic by email</a></p>}
     </div>
   </section>
 
-  <section class="section" id="field">
-    <div class="wrap">
-      <div class="section-head"><div>
-        <p class="eyebrow">From the field</p>
-        <h2>Our work in communities</h2>
-        <p>Photos from volunteer work, health education and field visits by task force members.</p>
-      </div></div>
-      {photos.length > 0 ? (
+  {photos.length > 0 && (
+    <section class="section" id="field">
+      <div class="wrap">
+        <div class="section-head"><div>
+          <h2>Our work in communities</h2>
+          <p>Photos from volunteer work, health education and field visits by task force members. Everyone recognisable has agreed to appear; we never show patients.</p>
+        </div></div>
         <div class="field-grid">
           {photos.map((p) => (
             <figure class="field-photo">
@@ -101,31 +98,14 @@ const count = (f: (v: (typeof videos)[number]) => boolean) => videos.filter(f).l
             </figure>
           ))}
         </div>
-      ) : (
-        <div class="split field-empty">
-          <div>
-            <p class="lede">No photos yet. When members begin community work, real photos will appear here: never stock images, and never staged.</p>
-            <p class="muted">Want to host the task force for a health talk, a screening day or a clean-up? <a href={u('/partners/')}>Partner with us</a>.</p>
-          </div>
-          <div class="card flat">
-            <h3>How we take and publish photos</h3>
-            <ul class="checks">
-              <li><strong>Consent first.</strong> Everyone recognisable has agreed to appear, and can ask us to remove the photo at any time.</li>
-              <li><strong>No patients.</strong> We never show a patient's face, a record or anything that identifies a person's illness.</li>
-              <li><strong>Children with care.</strong> Children appear only with a parent's or guardian's consent, and never by name.</li>
-              <li><strong>Dignity.</strong> People are shown as they would want to be seen: as partners, not as subjects of need.</li>
-              <li><strong>Honest captions.</strong> Each photo says where and when it was taken, and by whom.</li>
-            </ul>
-          </div>
-        </div>
-      )}
-    </div>
-  </section>
+      </div>
+    </section>
+  )}
 
+  {videos.length > 0 && (
   <section class="section band">
     <div class="wrap split">
       <div>
-        <p class="eyebrow">Share and use</p>
         <h2>Show these videos in a clinic, a classroom or a community meeting</h2>
       </div>
       <div>
@@ -134,4 +114,5 @@ const count = (f: (v: (typeof videos)[number]) => boolean) => videos.filter(f).l
       </div>
     </div>
   </section>
+  )}
 </Base>

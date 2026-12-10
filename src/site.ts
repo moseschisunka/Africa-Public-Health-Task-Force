@@ -43,7 +43,7 @@ export const purpose = {
     { name: 'Evidence before opinion', text: 'We follow the data, show our sources and methods, and say plainly what we do not know. When we are wrong, we correct it in public.' },
     { name: 'Independence', text: 'We answer to the evidence and to the people it affects. Our advice is not for sale, and our funding will always be declared.' },
     { name: 'Openness', text: 'Our data and our published analysis are public, with sources named, so that any ministry, student or journalist can check our numbers and build on them. Where we keep a method to ourselves, we publish the evidence that it works: how it was tested, against what, and how often it was wrong.' },
-    { name: 'One team, many disciplines', text: 'Epidemiologists, clinicians, environmental specialists and engineers work side by side. Nothing is published until someone from another discipline has tried to break it.' },
+    { name: 'One team, many disciplines', text: 'Epidemiologists, clinicians, environmental specialists and engineers work side by side. We ask someone from another discipline to try to break each piece of work, and every piece shows whether that has happened yet.' },
     { name: 'Usefulness on the ground', text: 'We measure ourselves by whether a health worker or a decision-maker could act on what we produced this week.' },
     { name: 'Equity', text: 'Every country and every district counts. We pay most attention where the burden is heaviest and the data are thinnest.' },
   ],
