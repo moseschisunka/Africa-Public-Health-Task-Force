@@ -53,12 +53,11 @@ const built = new Date().toISOString();
     {path === import.meta.env.BASE_URL && <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@type': 'NGO', name: site.name, alternateName: site.short, url: Astro.site, logo: new URL(u('/brand/seal.png'), Astro.site), description: site.description, foundingDate: String(site.founded), foundingLocation: site.base, slogan: site.tagline, sameAs: [site.repo] })} />}
     <slot name="head" />
     <script is:inline>
-      // Apply the reader's theme before the page paints. "auto" follows the device.
+      // Apply the reader's theme before the page paints. Light unless the reader has chosen dark.
       (() => {
-        let t = 'auto';
-        try { t = localStorage.getItem('theme') || 'auto'; } catch {}
-        const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        let t = 'light';
+        try { t = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch {}
+        document.documentElement.dataset.theme = t;
         document.documentElement.dataset.themeChoice = t;
       })();
     </script>
@@ -68,7 +67,7 @@ const built = new Date().toISOString();
     <aside class="statusbar" aria-label="Site status">
       <div class="wrap">
         <span><span class="pulse"></span>Data refreshed {fmtDate(refreshed)}</span>
-        <a href={u('/watch/signals/')}>{active30} WHO outbreak {active30 === 1 ? 'event' : 'events'} in Africa in the last 30 days</a>
+        <a href={u('/watch/signals/')}>{active30} WHO outbreak {active30 === 1 ? 'event' : 'events'}<span class="sb-long"> in Africa</span> in the last 30 days</a>
         <a class="right" href={u('/join/')}>Join the task force →</a>
       </div>
     </aside>
@@ -85,15 +84,15 @@ const built = new Date().toISOString();
             <div class="nav-more-list">{nav.filter((n) => n.more).map((n) => <a href={u(n.href)} aria-current={isActive(n.href, path) ? 'page' : undefined}>{n.label}<small>{n.hint}</small></a>)}</div>
           </details>
           <button type="button" class="search-btn" data-search-open aria-label="Search the site"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.25" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M12.6 12.6 17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg><span>Search</span><kbd>/</kbd></button>
-          <button type="button" class="theme" data-theme-toggle aria-label="Change colour theme" title="Change colour theme">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"></path></svg>
+          <button type="button" class="theme" data-theme-toggle aria-label="Dark theme" title="Switch to dark theme">
+            <svg class="i-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg><svg class="i-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
           </button>
           <a class="btn sm" href={u('/join/')}>Join</a>
         </nav>
         <div class="mobile-tools">
           <button type="button" class="theme" data-search-open aria-label="Search the site"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.25" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M12.6 12.6 17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></button>
-          <button type="button" class="theme" data-theme-toggle aria-label="Change colour theme">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"></path></svg>
+          <button type="button" class="theme" data-theme-toggle aria-label="Dark theme" title="Switch to dark theme">
+            <svg class="i-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg><svg class="i-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
           </button>
         <details class="menu">
           <summary>Menu</summary>
@@ -205,24 +204,21 @@ const built = new Date().toISOString();
         const r = el.getBoundingClientRect();
         show(el, r.left + r.width / 2, r.top);
       });
-      // Theme: auto → light → dark → auto.
-      const order = ['auto', 'light', 'dark'];
-      const names: Record<string, string> = { auto: 'Theme: follows your device', light: 'Theme: light', dark: 'Theme: dark' };
+      // Theme: light by default; the button switches between light and dark and remembers the choice.
+      const names: Record<string, string> = { light: 'Switch to dark theme', dark: 'Switch to light theme' };
       const applyTheme = (t: string) => {
-        const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
         document.documentElement.dataset.themeChoice = t;
-        document.querySelectorAll('[data-theme-toggle]').forEach((b) => (b.setAttribute('title', names[t]), b.setAttribute('aria-label', `${names[t]}. Select to change.`)));
+        document.querySelectorAll('[data-theme-toggle]').forEach((b) => (b.setAttribute('title', names[t]), b.setAttribute('aria-label', 'Dark theme'), b.setAttribute('aria-pressed', String(t === 'dark'))));
       };
-      applyTheme(document.documentElement.dataset.themeChoice ?? 'auto');
+      applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
       document.querySelectorAll('[data-theme-toggle]').forEach((b) =>
         b.addEventListener('click', () => {
-          const next = order[(order.indexOf(document.documentElement.dataset.themeChoice ?? 'auto') + 1) % 3];
+          const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
           try { localStorage.setItem('theme', next); } catch {}
           applyTheme(next);
         }),
       );
-      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(document.documentElement.dataset.themeChoice ?? 'auto'));
       // Close the mobile menu when a link is chosen.
       document.querySelector('.menu nav')?.addEventListener('click', () => document.querySelector('.menu')?.removeAttribute('open'));
       // "More" in the main navigation closes on a click elsewhere or on Escape, and returns focus to its button.

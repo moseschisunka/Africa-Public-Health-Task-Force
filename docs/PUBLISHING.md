@@ -24,6 +24,27 @@ Everything on the site is a file in this repository. You can publish from your b
 - **Video.** Upload long recordings to YouTube or Vimeo and paste the link into the *Video link* field; the site embeds a privacy-friendly player. Short clips (under 25 MB) can be uploaded as `.mp4` files.
 - **Never upload patient-identifiable information**, including photos of patients, registers or line lists with names.
 
+## How we sound
+
+We write like a careful colleague who has checked the numbers: clear, calm and honest about what we do not know.
+
+| We are | But not |
+|---|---|
+| Rigorous | Academic or full of jargon |
+| Urgent | Alarmist |
+| Confident | Boastful: show the evidence instead |
+| Warm | Sentimental or pitying |
+| Plain-spoken | Simplistic |
+| African-led | Parochial: built here, for anyone |
+
+- **Health workers and communities are the heroes.** We are the people who hand them better tools. Never write as if we are rescuing anyone.
+- **Lead with what a reader can do.** "Call these three units" beats "Our innovative platform leverages data".
+- **Prove, do not praise.** Link the evidence; leave out words like *innovative*, *revolutionary*, *game-changing*, *cutting-edge*, *empower* and *passionate*.
+- **Say what is not yet known.** If something was tested only on simulated data, say so in the same sentence.
+- **Show people with dignity.** Real photos only, taken with consent; never a patient, never staged suffering.
+
+Our lines, for reuse: *So the next pandemic finds Africa ready.* · *See the outbreak sooner. Act the same week.* · *The data are not missing. The time to read them is.* · *Tested in public before we ask anyone to trust it.*
+
 ## Before you publish a briefing
 
 - Tick **Draft** while you are still writing.

@@ -79,9 +79,9 @@ const sc = { met: scRows.reduce((n, r) => n + r.met, 0), pairs: scRows.reduce((n
   <section class="hero">
     <div class="wrap split wide-left" style="align-items:center">
       <div>
-        <p class="eyebrow"><span class="dot"></span>Independent · Practitioner-led · Founded {site.founded} in Zambia</p>
+        <p class="eyebrow"><span class="dot"></span>Independent · Practitioner-led · Tested in the open</p>
         <h1>See the outbreak sooner. <em>Act the same week.</em></h1>
-        <p class="lede mt2">We give district and national health teams in Africa free tools to read their own surveillance data, open models to test a response before it is needed, and practitioners to ask. Built in Africa and tested in the open, so the next pandemic finds Africa ready.</p>
+        <p class="lede mt2">The numbers that warn of an outbreak are usually already on a form. We give Africa's district and national health teams free tools that read them in time, models to test a response before it is needed, and practitioners to call on. Every method is tested in public before we ask anyone to trust it.</p>
         <div class="btn-row mt2">
           <a class="btn" href={tryUrl} rel="noopener">Try EpiSphere on your own data</a>
           <a class="btn ghost" href={u('/watch/')}>Open the surveillance desk</a>
@@ -160,14 +160,14 @@ const sc = { met: scRows.reduce((n, r) => n + r.met, 0), pairs: scRows.reduce((n
   </section>
 
   <section class="section">
-    <div class="wrap split even">
+    <div class="wrap split even" style="align-items:center">
       <a class="issue" href={u('/watch/bulletin/')}>
         <span class="issue-top"><span>{site.name}</span><span>Compiled automatically</span></span>
         <span class="issue-title">Africa Health Bulletin</span>
         <span class="issue-meta"><b>Week {wk.week}, {wk.year}</b><span>Issued {fmtDate(signals.fetchedAt)}</span></span>
         <span class="issue-lines">
-          <span><b>{recentEvents(30).length}</b> outbreak events with a WHO notice in 30 days</span>
-          <span><b>{heavyRain}</b> capitals forecast heavy rain this week</span>
+          <span><b>{recentEvents(30).length}</b> outbreak {recentEvents(30).length === 1 ? 'event' : 'events'} with a WHO notice in 30 days</span>
+          <span><b>{heavyRain}</b> {heavyRain === 1 ? 'capital' : 'capitals'} forecast heavy rain this week</span>
           <span><b>{sc.met}</b> of {sc.pairs} country targets met</span>
         </span>
         <span class="go">Read or print this week's issue →</span>
@@ -376,7 +376,7 @@ const sc = { met: scRows.reduce((n, r) => n + r.met, 0), pairs: scRows.reduce((n
       <div>
         <p class="eyebrow"><span class="dot alert"></span>Recruiting the founding team</p>
         <h2>{seats.length} open seats across six working groups</h2>
-        <p class="lede">Doctors, laboratory scientists, field epidemiologists, modellers, environmental health officers, veterinarians, engineers and policy analysts. Volunteer, credited, and a few hours a week.</p>
+        <p class="lede">Doctors, pharmacists, laboratory scientists, field epidemiologists, modellers, environmental health practitioners, climate analysts, veterinarians, engineers, communicators and policy analysts. Volunteer, credited, and a few hours a week.</p>
         <div class="btn-row mt2"><a class="btn" href={u('/join/')}>Join the task force</a><a class="btn ghost" href={u('/task-force/')}>Meet the team</a></div>
       </div>
       <div class="rows">
@@ -397,11 +397,11 @@ const sc = { met: scRows.reduce((n, r) => n + r.met, 0), pairs: scRows.reduce((n
   <section class="section band">
     <div class="wrap split even" style="align-items:center">
       <div>
-        <p class="eyebrow">For ministries, institutes and partners</p>
-        <h2>Facing an outbreak, or planning for one?</h2>
-        <p class="lede">We offer rapid outbreak analytics, scenario modelling, surveillance reviews, preparedness planning and digital health support, working alongside national authorities.</p>
+        <p class="eyebrow">For ministries, funders and partners</p>
+        <h2>Facing an outbreak, or funding readiness for the next one?</h2>
+        <p class="lede">Ministries can ask us for outbreak analytics, scenario modelling, surveillance reviews and preparedness planning. Funders and NGOs can back work that is tested in public and free to keep.</p>
       </div>
-      <div class="btn-row" style="justify-content:flex-end"><a class="btn on-deep" href={u('/advisory/#request')}>Request a consultation</a><a class="btn ghost on-deep" href={u('/advisory/')}>How we work</a></div>
+      <div class="btn-row" style="justify-content:flex-end"><a class="btn on-deep" href={u('/advisory/#request')}>Request a consultation</a><a class="btn ghost on-deep" href={u('/partners/')}>Fund or partner with us</a></div>
     </div>
   </section>
 </Base>

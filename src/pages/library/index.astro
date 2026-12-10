@@ -25,6 +25,7 @@ const embed = (url?: string) => {
         </div>
         <div class="fmeta"><span data-f-count></span><button type="button" data-f-reset hidden>Clear filters</button></div>
       </div>
+    <h2 class="visually-hidden">Files and media</h2>
     <div class="grid g3">
       {items.map((i) => (
         <article class="card" data-f-item data-kind={i.data.kind} data-text={`${i.data.title} ${i.data.description} ${i.data.kind}`}>
@@ -58,7 +59,7 @@ const embed = (url?: string) => {
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th data-sort="text">Dataset</th><th data-sort="text">Kind</th><th class="num" data-sort="num">Countries</th><th data-sort="text">Data cover</th><th data-sort="text">Source updated</th><th data-sort="text">Retrieved</th><th></th></tr></thead>
+          <thead><tr><th data-sort="text">Dataset</th><th data-sort="text">Kind</th><th class="num" data-sort="num">Countries</th><th data-sort="text">Data cover</th><th data-sort="text">Source updated</th><th data-sort="text">Retrieved</th><th><span class="visually-hidden">Download</span></th></tr></thead>
           <tbody>
             {indicatorList.map((ind) => (
               <tr data-f-item data-family={ind.group} data-text={`${ind.label} ${ind.unit} ${ind.group}`}>

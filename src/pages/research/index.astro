@@ -24,7 +24,9 @@ const lastUpdated = outputs.map((o) => o.updated ?? o.date).sort((a, b) => +b - 
     <div class="numbers mt2">
       <div><b>{programmes.length}</b><span>research programmes</span></div>
       <div><b>{outputs.length}</b><span>outputs on the register</span></div>
-      <div><b>{pubs.length}</b><span>peer-reviewed and academic publications</span></div>
+      {pubs.length > 0
+        ? <div><b>{pubs.length}</b><span>peer-reviewed and academic publications</span></div>
+        : <div><b>{programmes.filter((p) => p.p.data.stage === 'Active').length}</b><span>programmes active now</span></div>}
       <div><b>{fmtDate(lastUpdated)}</b><span>register last updated</span></div>
     </div>
   </PageHero>

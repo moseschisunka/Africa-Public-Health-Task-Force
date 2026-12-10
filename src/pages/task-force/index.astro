@@ -11,7 +11,7 @@ const lead = people.find(({ p }) => /managing director/i.test(p.data.role))?.p;
 const initials = (n: string) => n.split(' ').map((w) => w[0]).slice(0, 2).join('');
 ---
 <Base title="The task force" description="Who we are: an independent, multidisciplinary African public health task force, its working groups, its people and its open seats.">
-  <PageHero eyebrow="Task force" title="One team for the whole chain, from signal to response" lede="Epidemiologists, biostatisticians, clinicians, laboratory and environmental health specialists and engineers, organised into six working groups that publish, model, advise and build together." crumbs={[{ href: '/task-force/', label: 'Task Force' }]} />
+  <PageHero eyebrow="Task force" title="One team for the whole chain, from signal to response" lede="Epidemiologists, biostatisticians, doctors, pharmacists, laboratory scientists, environmental health practitioners and engineers, organised into six working groups that publish, model, advise and build together." crumbs={[{ href: '/task-force/', label: 'Task Force' }]} />
 
   <section class="section" id="mission">
     <div class="wrap">
@@ -24,6 +24,14 @@ const initials = (n: string) => n.split(' ').map((w) => w[0]).slice(0, 2).join('
           <p class="eyebrow"><span class="dot"></span>Our mission</p>
           <p class="mvv-mid">{purpose.mission}</p>
           <p class="muted mb0">{purpose.how}</p>
+        </div>
+      </div>
+      <div class="story mt3" id="why">
+        <div><p class="eyebrow">Why we exist</p><h2>The data are not missing. The time to read them is.</h2></div>
+        <div class="story-body">
+          {purpose.story.map((p) => <p><strong>{p.lead}</strong> {p.text}</p>)}
+          <p class="story-end">{purpose.storyEnd}</p>
+          <div class="btn-row mt2"><a class="btn" href={u('/partners/')}>Help us prove it</a><a class="btn ghost" href={u('/breakthroughs/')}>See the evidence so far</a></div>
         </div>
       </div>
       <div class="section-head mt3"><div><p class="eyebrow">Core values</p><h2>What we hold ourselves to</h2></div></div>

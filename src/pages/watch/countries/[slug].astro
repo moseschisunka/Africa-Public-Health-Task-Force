@@ -113,7 +113,7 @@ const next = countries[(idx + 1) % countries.length];
       </div>
       <aside class="card flat">
         <span class="kicker">Inside {c.name}</span>
-        <h3>{myAreas.length} {myAreas.length === 1 ? 'area' : 'areas'} on the atlas</h3>
+        <h2 class="h3">{myAreas.length} {myAreas.length === 1 ? 'area' : 'areas'} on the atlas</h2>
         <p class="small">{hasSurvey ? `Survey results by ${(myAreas[0]?.type ?? 'area').toLowerCase()} for HIV, malaria, vaccination, nutrition, chronic disease risks and living conditions.` : 'No recent survey results below national level in our sources; areas are mapped so that writing can be tagged to them.'}</p>
         <p><a class="btn sm" href={u(`${atlasHref(c.slug)}&t=inside`)}>Zoom into {c.name}</a></p>
         {writing.length > 0 && <>

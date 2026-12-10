@@ -18,7 +18,7 @@ const tags = [...new Set(notes.flatMap((n) => n.data.tags))].sort();
       {notes.length === 0 ? (
         <div class="card dashed" style="max-width:60ch">
           <span class="kicker">Nothing published yet</span>
-          <h3>The first member notes will appear here</h3>
+          <h2 class="h3">The first member notes will appear here</h2>
           <p>Every member has their own space to write. Posts show on this page and on the author's profile.</p>
           <div class="btn-row mt1"><a class="btn sm" href={u('/members/')}>Member sign-in</a><a class="btn ghost sm" href={u('/briefings/')}>Read the briefings</a></div>
         </div>

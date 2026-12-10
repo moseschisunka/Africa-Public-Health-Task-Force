@@ -13,6 +13,7 @@ const phases = [
   <PageHero eyebrow="Roadmap" title="From a platform to a bench the continent can call on" lede="We would rather show you an honest plan than a finished-looking front. This is where we are and what comes next." crumbs={[{ href: '/roadmap/', label: 'Roadmap' }]} />
   <section class="section tight">
     <div class="wrap grid g2">
+      <h2 class="visually-hidden">Phases</h2>
       {phases.map((p) => (
         <div class="card">
           <div class="tags"><span class={p.cls}>{p.tag}</span><span class="tag">{p.when}</span></div>

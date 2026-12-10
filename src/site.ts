@@ -29,6 +29,16 @@ export const purpose = {
   mission:
     'To give African health systems a standing, multidisciplinary bench of practitioners who detect threats early, model what will contain them, advise the people who must decide, and build the tools that make the response work.',
   how: 'We do this in the open, across infectious disease, chronic disease and the climate that shapes both, starting in Zambia and southern Africa and working for the whole continent. The tools we build are free for anyone to use.',
+  /** Why we exist, told as a short story. Used on /task-force/ and /partners/. Facts here are sourced on /climate/ and /software/. */
+  story: [
+    { lead: 'At the start of each week, a district surveillance officer opens the reports.', text: 'Dozens of health units, each with counts of malaria, diarrhoea, measles and more. Somewhere in those numbers there may be the start of an outbreak: a few more cases than usual, or a clinic that has gone quiet.' },
+    { lead: 'The data are not missing. The time to read them is.', text: 'Fixed thresholds raise so many alarms that they are ignored. A slow rise looks normal until it is not. A unit that sends no report looks like a unit with no cases. In one study of 41 outbreak events in five countries, nearly half were not detected within seven days.' },
+    { lead: 'And the pressure is growing.', text: 'Floods bring cholera. Heat strains hearts and kidneys. Drought moves people away from their clinics. Climate change, infectious disease and chronic disease now arrive together, while most programmes still fund them one at a time.' },
+    { lead: 'We started the task force to close that gap.', text: 'Practitioners from different disciplines, based in the Copperbelt of Zambia, building free, open tools that read the data a district already has, models that test a response before it is needed, and courses that leave the skills behind.' },
+    { lead: 'We do not ask anyone to take our word for it.', text: 'Every method is tested in trials whose rules are written down before the results are seen, and every result is published, including the ones that went against us. The next step is the hardest: testing on real district reports, with partners.' },
+  ],
+  /** The future the story points to. */
+  storyEnd: 'If it works, an outbreak is found while it is still small, by the people closest to it, with tools they keep.',
   values: [
     { name: 'Evidence before opinion', text: 'We follow the data, show our sources and methods, and say plainly what we do not know. When we are wrong, we correct it in public.' },
     { name: 'Independence', text: 'We answer to the evidence and to the people it affects. Our advice is not for sale, and our funding will always be declared.' },

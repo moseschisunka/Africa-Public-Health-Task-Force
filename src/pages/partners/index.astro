@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import ContactForm from '../../components/ContactForm.astro';
 import { getCollection } from 'astro:content';
-import { site } from '../../site';
+import { site, purpose } from '../../site';
 import { u } from '../../lib/paths';
 
 const programmes = (await getCollection('programmes')).sort((a, b) => a.data.order - b.data.order);
@@ -50,6 +50,16 @@ const why = [
   { t: 'Skills that stay', d: `Videos, courses on ${site.learning.name} and hands-on training mean the people we work with can carry on without us.` },
 ];
 
+/** Every claim on this page, how to check it, and what is not yet proven. */
+const proof = [
+  { claim: 'Our detection methods work', check: 'Trials with rules fixed in advance, every result published, including losses', checkHref: evidence, gap: 'Tested on simulated reports only. Real district reports come next, in the partner trial.' },
+  { claim: 'Built for a district office', check: 'Runs offline in a browser, nothing to install, weekly counts only', checkHref: 'https://moseschisunka.github.io/EpiSphere/try/', gap: 'Not yet in daily use by a district team.' },
+  { claim: 'Free to keep', check: 'EpiSphere is open source under the AGPL-3.0 licence', checkHref: u('/software/'), gap: '' },
+  { claim: 'We show our sources', check: 'Watch is rebuilt every day from WHO and other public sources, named on every chart', checkHref: u('/standards/#data'), gap: '' },
+  { claim: 'A multidisciplinary African team', check: `Founded ${site.founded} in the ${site.base}; six working groups`, checkHref: u('/task-force/'), gap: `The founding team is still forming: ${seats.length} seats are open.` },
+  { claim: 'Accountable funding', check: 'Funding and conflicts of interest are declared on every output', checkHref: u('/standards/'), gap: 'No funder yet, so nothing to declare.' },
+];
+
 const ways = [
   { t: 'Fund a programme', d: 'Pay for a research programme, such as Climate, water and outbreaks, or The double burden. You receive the plan, the outputs and a plain account of what was done.', href: u('/research/'), a: 'Choose a programme' },
   { t: 'Host a partner trial', d: 'A district or national team runs EpiSphere on its own past reports, under a protocol frozen before any data are seen. Reports stay on your computer; only totals are shared. The trial needs 85 recorded outbreaks across partners.', href: `${evidence}partner-trial/`, a: 'Read the trial protocol' },
@@ -60,20 +70,30 @@ const ways = [
 ];
 ---
 <Base title="Partner with us" description={`Why NGOs, funders and donors partner with the ${site.name}: the problem we work on, what already exists, what makes us different, where we honestly stand, and how to work with us.`}>
-  <PageHero eyebrow="Partner · For NGOs, funders and donors" title="Help Africa see the next outbreak coming" lede="We build the tools, evidence and people that let African health systems detect outbreaks early, including those that climate change brings, and answer them well. Everything on this page exists today unless it says otherwise." crumbs={[{ href: '/partners/', label: 'Partner' }]}>
+  <PageHero eyebrow="Partner · For NGOs, funders and donors" title="Fund readiness you can check" lede="The numbers that warn of an outbreak are usually already on a form. We build free tools that read them in time, test those tools in public, and train the people who use them, so the next outbreak is found small. Everything on this page exists today unless it says otherwise." crumbs={[{ href: '/partners/', label: 'Partner' }]}>
     <div class="btn-row mt2">
       <a class="btn" href="#talk">Start a conversation</a>
       <a class="btn ghost" href="#ways">Ways to partner</a>
-      <a class="btn ghost" href="#status">Where we stand</a>
+      <a class="btn ghost" href="#proof">See the proof</a>
     </div>
   </PageHero>
+
+  <section class="section tight" id="story">
+    <div class="wrap story" style="border-top:0;padding-top:0">
+      <div><p class="eyebrow">Why we exist</p><h2>The data are not missing. The time to read them is.</h2></div>
+      <div class="story-body">
+        {purpose.story.map((p) => <p><strong>{p.lead}</strong> {p.text}</p>)}
+        <p class="story-end">{purpose.storyEnd} That is what we are asking you to help us prove.</p>
+      </div>
+    </div>
+  </section>
 
   <section class="section tight">
     <div class="wrap">
       <div class="section-head"><div>
         <p class="eyebrow">The problem</p>
         <h2>Three problems, one population</h2>
-        <p>Climate change, infectious disease and chronic disease each make the others worse. We work where they meet.</p>
+        <p>The evidence behind the story. Climate change, infectious disease and chronic disease each make the others worse. We work where they meet.</p>
       </div></div>
       <div class="grid g3">
         {problem.map((p) => (
@@ -117,6 +137,30 @@ const ways = [
       <ol class="steps two-col">
         {why.map((w) => <li><div><strong>{w.t}</strong><span>{w.d}</span></div></li>)}
       </ol>
+    </div>
+  </section>
+
+  <section class="section" id="proof">
+    <div class="wrap">
+      <div class="section-head"><div>
+        <p class="eyebrow">Proof</p>
+        <h2>Every claim, how to check it, and what we have not proven yet</h2>
+        <p>Judge us on evidence, not adjectives. The right-hand column is where your support makes the biggest difference.</p>
+      </div></div>
+      <div class="table-wrap">
+        <table class="proof">
+          <thead><tr><th scope="col">What we say</th><th scope="col">How you can check it</th><th scope="col">Not yet proven</th></tr></thead>
+          <tbody>
+            {proof.map((r) => (
+              <tr>
+                <th scope="row">{r.claim}</th>
+                <td data-label="How you can check it"><a href={r.checkHref} rel={r.checkHref.startsWith('http') ? 'noopener' : undefined}>{r.check}</a></td>
+                <td data-label="Not yet proven">{r.gap || <span class="muted">Nothing outstanding</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 

@@ -24,7 +24,7 @@ const scale = Math.max(...all.map((c) => c.wettest), 1);
   <section class="section tight">
     <div class="wrap grid g2">
       <div class="figure">
-        <h3>Most rain forecast, next 7 days</h3>
+        <h2 class="h3">Most rain forecast, next 7 days</h2>
         <p class="sub">Total millimetres from {fmtDate(rainfall.today)}</p>
         <Bars rows={ahead.map((c) => ({ name: `${c.city}, ${c.country.name}`, value: c.next7, href: `/watch/countries/${c.country.slug}/`, note: 'mm forecast' }))} ramp="cover" />
       </div>
