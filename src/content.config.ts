@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { ytId, series as videoSeries, pillars, audiences } from './lib/video';
 
 const md = (dir: string) => glob({ pattern: '**/*.{md,mdx}', base: `./src/content/${dir}` });
 const groupId = z.enum(['surveillance', 'modelling', 'clinical', 'environment', 'engineering', 'policy']);
@@ -258,4 +259,76 @@ const library = defineCollection({
   }),
 });
 
-export const collections = { briefings, people, seats, models, breakthroughs, software, library, publications, programmes, projects, notes };
+/** Videos: our own explainers, hosted on YouTube and shown here in privacy-enhanced mode. */
+const videos = defineCollection({
+  loader: md('videos'),
+  schema: z.object({
+    title: z.string(),
+    /** One or two sentences: what a viewer will understand after watching. */
+    summary: z.string(),
+    youtube: z.string().refine((s) => ytId(s) !== null, { message: 'Paste the link of a YouTube video, for example https://www.youtube.com/watch?v=… or https://youtu.be/…' }),
+    series: z.enum(videoSeries.map((s) => s.id) as [string, ...string[]]),
+    /** Which of our three areas the video is about: climate, infectious disease, chronic disease. */
+    pillars: z.array(z.enum(pillars)).default([]),
+    audience: z.enum(audiences).default('Everyone'),
+    date: z.coerce.date(),
+    minutes: z.number().positive().optional(),
+    language: z.string().default('English'),
+    /** Members who present the video (ids from the people collection). */
+    presenters: z.array(z.string()).default([]),
+    /** Optional own cover image; otherwise YouTube's thumbnail is shown. */
+    poster: z.string().optional(),
+    /** The evidence behind what the video says. */
+    sources: z.array(z.object({ label: z.string(), url: z.string().url() })).default([]),
+    featured: z.boolean().default(false),
+    draft: z.boolean().default(false),
+  }),
+});
+
+/** Photos of our work in communities. Published only with the consent of everyone recognisable in them. */
+const field = defineCollection({
+  loader: md('field'),
+  schema: z.object({
+    title: z.string(),
+    image: z.string(),
+    /** What the photo shows, for readers who cannot see it. */
+    alt: z.string().min(10),
+    date: z.coerce.date(),
+    place: z.string(),
+    caption: z.string().optional(),
+    credit: z.string().optional(),
+    consent: z.boolean().default(false),
+    draft: z.boolean().default(false),
+  }).refine((d) => d.consent, { message: 'Publish a photo only when everyone recognisable in it has agreed, and no patient can be identified. Tick consent to confirm.', path: ['consent'] }),
+});
+
+/** Courses written by members and taught on iLearnZed. This site describes each course and links to it. */
+const courses = defineCollection({
+  loader: md('courses'),
+  schema: z.object({
+    title: z.string(),
+    /** One or two sentences: what the course is and who it is for. */
+    summary: z.string(),
+    /** The course's own page on iLearnZed, where people sign up and learn. */
+    link: z.string().url().optional(),
+    status: z.enum(['Open', 'Coming soon']).default('Open'),
+    level: z.enum(['Introductory', 'Intermediate', 'Advanced']).default('Introductory'),
+    audience: z.enum(['Everyone', 'Students', 'Health workers', 'Researchers and partners']).default('Everyone'),
+    pillars: z.array(z.enum(pillars)).default([]),
+    hours: z.number().positive().optional(),
+    format: z.string().default('Self-paced, online'),
+    /** As it should read, for example "Free" or "K250". Leave empty if not yet set. */
+    cost: z.string().optional(),
+    certificate: z.boolean().default(false),
+    /** What a learner will be able to do at the end, one line each. */
+    outcomes: z.array(z.string()).default([]),
+    instructors: z.array(z.string()).default([]),
+    cover: z.string().optional(),
+    coverAlt: z.string().optional(),
+    date: z.coerce.date(),
+    order: z.number().default(100),
+    draft: z.boolean().default(false),
+  }).refine((d) => d.status !== 'Open' || Boolean(d.link), { message: 'An open course needs its iLearnZed link.', path: ['link'] }),
+});
+
+export const collections = { videos, field, courses, briefings, people, seats, models, breakthroughs, software, library, publications, programmes, projects, notes };

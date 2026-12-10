@@ -1,0 +1,79 @@
+---
+import Base from '../../layouts/Base.astro';
+import VideoPlayer from '../../components/VideoPlayer.astro';
+import { getCollection, render } from 'astro:content';
+import { fmtDate } from '../../lib/format';
+import { u } from '../../lib/paths';
+import { site } from '../../site';
+import { ytId, ytThumb, ytWatch, series } from '../../lib/video';
+
+export async function getStaticPaths() {
+  return (await getCollection('videos', (v) => !v.data.draft)).map((v) => ({ params: { slug: v.id }, props: { v } }));
+}
+const { v } = Astro.props;
+const d = v.data;
+const { Content } = await render(v);
+const id = ytId(d.youtube)!;
+const people = await getCollection('people');
+const presenters = d.presenters.map((p) => people.find((x) => x.id === p)).filter(Boolean) as typeof people;
+const blurb = series.find((s) => s.id === d.series)?.blurb;
+const all = (await getCollection('videos', (x) => !x.data.draft && x.id !== v.id)).sort((a, b) => +b.data.date - +a.data.date);
+const next = [...all.filter((x) => x.data.series === d.series), ...all.filter((x) => x.data.series !== d.series)].slice(0, 3);
+const ld = {
+  '@context': 'https://schema.org', '@type': 'VideoObject', name: d.title, description: d.summary,
+  thumbnailUrl: d.poster ? new URL(u(d.poster), Astro.site).href : ytThumb(id), uploadDate: d.date.toISOString(),
+  embedUrl: `https://www.youtube-nocookie.com/embed/${id}`, contentUrl: ytWatch(id), inLanguage: d.language,
+  ...(d.minutes ? { duration: `PT${Math.round(d.minutes)}M` } : {}),
+  publisher: { '@type': 'Organization', name: site.name },
+};
+---
+<Base title={d.title} description={d.summary} image={d.poster}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
+  <article>
+    <section class="page-hero">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href={u('/')}>Home</a><span>/</span><a href={u('/videos/')}>Videos</a></nav>
+        <p class="eyebrow"><span class="dot"></span>{d.series} · {fmtDate(d.date)}{d.minutes && ` · ${d.minutes} min`}</p>
+        <h1 style="max-width:24ch">{d.title}</h1>
+        <p class="lede">{d.summary}</p>
+        <div class="tags mt1">{d.pillars.map((p) => <span class="tag">{p}</span>)}<span class="tag">{d.audience === 'Everyone' ? 'For everyone' : `For ${d.audience.toLowerCase()}`}</span><span class="tag">{d.language}</span></div>
+      </div>
+    </section>
+    <section class="section tight">
+      <div class="wrap">
+        <div class="v-watch">
+          <VideoPlayer url={d.youtube} title={d.title} poster={d.poster} minutes={d.minutes} big />
+          <p class="small muted mt1">Plays from YouTube in privacy-enhanced mode once you press play. <a href={ytWatch(id)} rel="noopener">Watch on YouTube</a></p>
+        </div>
+        <div class="prose" style="margin-inline:auto">
+          {presenters.length > 0 && (
+            <div class="byline">
+              {presenters.map((a) => (
+                <a class="byline-who" href={u(`/task-force/${a.id}/`)}>
+                  {a.data.photo ? <img class="avatar" src={u(a.data.photo)} alt="" loading="lazy" /> : <span class="avatar" aria-hidden="true">{a.data.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}</span>}
+                  <span><strong>{a.data.name}</strong><small>Presenter · {a.data.role}</small></span>
+                </a>
+              ))}
+            </div>
+          )}
+          <Content />
+          {d.sources.length > 0 && (
+            <div class="card">
+              <span class="kicker">Sources behind this video</span>
+              <ol class="checks">{d.sources.map((s) => <li><a href={s.url} rel="noopener">{s.label}</a></li>)}</ol>
+            </div>
+          )}
+          <hr />
+          <p class="small muted">Part of the series <strong>{d.series}</strong>{blurb && `: ${blurb.charAt(0).toLowerCase()}${blurb.slice(1)}`} Found an error? <a href={`${site.repo}/issues/new?title=${encodeURIComponent(`Correction: ${d.title}`)}`}>Tell us</a> and we will correct it in public.</p>
+          {next.length > 0 && (
+            <div class="readnext">
+              <span class="kicker">Watch next</span>
+              {next.map((o) => <a href={u(`/videos/${o.id}/`)}><strong>{o.data.title}</strong><small>{o.data.series}{o.data.minutes && ` · ${o.data.minutes} min`}</small></a>)}
+            </div>
+          )}
+          <p><a class="more" href={u('/videos/')}>All videos</a></p>
+        </div>
+      </div>
+    </section>
+  </article>
+</Base>

@@ -1,0 +1,18 @@
+---
+/** One video in a grid: the player, then what it is and who it is for. */
+import type { CollectionEntry } from 'astro:content';
+import VideoPlayer from './VideoPlayer.astro';
+import { fmtDate } from '../lib/format';
+import { u } from '../lib/paths';
+interface Props { v: CollectionEntry<'videos'> }
+const { v } = Astro.props;
+const d = v.data;
+---
+<article class="card vcard" data-f-item data-series={d.series} data-pillar={d.pillars.join('|')} data-audience={d.audience}
+  data-text={`${d.title} ${d.summary} ${d.series} ${d.pillars.join(' ')}`}>
+  <VideoPlayer url={d.youtube} title={d.title} poster={d.poster} minutes={d.minutes} />
+  <div class="tags"><span class="tag brand">{d.series}</span>{d.pillars.map((p) => <span class="tag">{p}</span>)}</div>
+  <h3><a href={u(`/videos/${v.id}/`)}>{d.title}</a></h3>
+  <p>{d.summary}</p>
+  <div class="foot"><span>{d.audience === 'Everyone' ? 'For everyone' : `For ${d.audience.toLowerCase()}`} · {d.language} · {fmtDate(d.date)}</span><a href={u(`/videos/${v.id}/`)} aria-label={`Notes and sources for ${d.title}`}>Notes and sources →</a></div>
+</article>

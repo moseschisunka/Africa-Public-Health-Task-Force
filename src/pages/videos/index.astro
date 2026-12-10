@@ -1,0 +1,137 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import FilterScript from '../../components/FilterScript.astro';
+import VideoPlayer from '../../components/VideoPlayer.astro';
+import VideoCard from '../../components/VideoCard.astro';
+import { getCollection } from 'astro:content';
+import { site } from '../../site';
+import { series, pillars } from '../../lib/video';
+import { fmtDate } from '../../lib/format';
+import { u } from '../../lib/paths';
+
+const videos = (await getCollection('videos', (v) => !v.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+const photos = (await getCollection('field', (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+const featured = videos.find((v) => v.data.featured) ?? videos[0];
+const rest = videos.filter((v) => v !== featured);
+const live = series.filter((s) => rest.some((v) => v.data.series === s.id));
+const coming = series.filter((s) => !videos.some((v) => v.data.series === s.id));
+const suggest = `mailto:${site.contactEmail}?subject=${encodeURIComponent('Video topic suggestion')}`;
+const count = (f: (v: (typeof videos)[number]) => boolean) => videos.filter(f).length;
+---
+<Base title="Videos" description="Short videos from the Africa Public Health Task Force: the ideas behind our work, how our methods work, plain-language explainers on infectious and chronic disease, and climate and health.">
+  <PageHero eyebrow="Videos · Watch and share" title="Public health you can watch" lede="Short videos from the task force: the ideas behind our work, how our methods work, plain-language explainers on infectious and chronic disease, and how climate shapes our health. Free to watch and to share." crumbs={[{ href: '/videos/', label: 'Videos' }]}>
+    <div class="btn-row mt2">
+      {videos.length > 0 && <a class="btn" href="#all">Browse {videos.length === 1 ? 'the video' : `all ${videos.length} videos`}</a>}
+      <a class={videos.length ? 'btn ghost' : 'btn'} href={u('/climate/')}>Why climate is part of our work</a>
+      <a class="btn ghost" href={suggest}>Suggest a topic</a>
+    </div>
+  </PageHero>
+
+  {featured && (
+    <section class="section tight">
+      <div class="wrap v-feature">
+        <VideoPlayer url={featured.data.youtube} title={featured.data.title} poster={featured.data.poster} minutes={featured.data.minutes} big />
+        <div>
+          <p class="eyebrow"><span class="dot"></span>{featured.data.featured ? 'Featured' : 'Latest'} · {featured.data.series}</p>
+          <h2><a class="plain" href={u(`/videos/${featured.id}/`)}>{featured.data.title}</a></h2>
+          <p class="lede">{featured.data.summary}</p>
+          <div class="tags mt1">{featured.data.pillars.map((p) => <span class="tag">{p}</span>)}<span class="tag">{featured.data.language}</span></div>
+          <p class="mt1 muted small">{fmtDate(featured.data.date)}{featured.data.minutes && ` · ${featured.data.minutes} minutes`}</p>
+          <p class="mt1"><a class="more" href={u(`/videos/${featured.id}/`)}>Notes, sources and transcript</a></p>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {rest.length > 0 && (
+    <section class="section tight" id="all">
+      <div class="wrap" data-filter="v">
+        <div class="filterbar">
+          <label class="fgroup wide"><span class="flabel">Search</span><input type="search" data-f-search placeholder="Try malaria, heat, surveillance" /></label>
+          <div class="fgroup grow"><span class="flabel">Series</span>
+            <div class="seg" data-f-key="series"><button type="button" data-value="">All</button>{live.map((s) => <button type="button" data-value={s.id}>{s.id} <small>{count((v) => v !== featured && v.data.series === s.id)}</small></button>)}</div>
+          </div>
+          <div class="fgroup grow"><span class="flabel">About</span>
+            <div class="seg" data-f-key="pillar"><button type="button" data-value="">Everything</button>{pillars.map((p) => <button type="button" data-value={p}>{p}</button>)}</div>
+          </div>
+          <div class="fmeta"><span data-f-count></span><button type="button" data-f-reset hidden>Clear filters</button></div>
+        </div>
+        {live.map((s) => (
+          <div class="v-series" data-f-section>
+            <div class="section-head"><div><h2>{s.id}</h2><p>{s.blurb}</p></div></div>
+            <div class="grid g3 fill">{rest.filter((v) => v.data.series === s.id).map((v) => <VideoCard v={v} />)}</div>
+          </div>
+        ))}
+        <p class="empty mt1" data-f-empty hidden>No video matches these filters yet.</p>
+      </div>
+      <FilterScript />
+    </section>
+  )}
+
+  <section class="section tight">
+    <div class="wrap">
+      <div class="section-head"><div>
+        <p class="eyebrow">{videos.length ? 'Coming next' : 'Our first videos are being made'}</p>
+        <h2>{videos.length ? 'Series still in the making' : 'Four series, one aim: health you can understand and act on'}</h2>
+        <p>{videos.length ? 'These series have no video yet. Tell us what you would like explained first.' : 'Each series is written for the people who will watch it, checked by a second member before it is published, and linked to its sources.'}</p>
+      </div></div>
+      <ol class="v-series-list">
+        {(videos.length ? coming : series).map((s, i) => (
+          <li class="card dashed"><span class="kicker">Series {String(series.indexOf(s) + 1).padStart(2, '0')}</span><h3>{s.id}</h3><p>{s.blurb}</p></li>
+        ))}
+      </ol>
+      {(videos.length ? coming.length : 1) > 0 && <p class="mt2"><a class="btn ghost" href={suggest}>Suggest a topic by email</a></p>}
+    </div>
+  </section>
+
+  <section class="section" id="field">
+    <div class="wrap">
+      <div class="section-head"><div>
+        <p class="eyebrow">From the field</p>
+        <h2>Our work in communities</h2>
+        <p>Photos from volunteer work, health education and field visits by task force members.</p>
+      </div></div>
+      {photos.length > 0 ? (
+        <div class="field-grid">
+          {photos.map((p) => (
+            <figure class="field-photo">
+              <img src={u(p.data.image)} alt={p.data.alt} loading="lazy" decoding="async" />
+              <figcaption><strong>{p.data.title}</strong>{p.data.caption && <span>{p.data.caption}</span>}<small>{p.data.place} · {fmtDate(p.data.date)}{p.data.credit && ` · Photo: ${p.data.credit}`}</small></figcaption>
+            </figure>
+          ))}
+        </div>
+      ) : (
+        <div class="split field-empty">
+          <div>
+            <p class="lede">No photos yet. When members begin community work, real photos will appear here: never stock images, and never staged.</p>
+            <p class="muted">Want to host the task force for a health talk, a screening day or a clean-up? <a href={u('/partners/')}>Partner with us</a>.</p>
+          </div>
+          <div class="card flat">
+            <h3>How we take and publish photos</h3>
+            <ul class="checks">
+              <li><strong>Consent first.</strong> Everyone recognisable has agreed to appear, and can ask us to remove the photo at any time.</li>
+              <li><strong>No patients.</strong> We never show a patient's face, a record or anything that identifies a person's illness.</li>
+              <li><strong>Children with care.</strong> Children appear only with a parent's or guardian's consent, and never by name.</li>
+              <li><strong>Dignity.</strong> People are shown as they would want to be seen: as partners, not as subjects of need.</li>
+              <li><strong>Honest captions.</strong> Each photo says where and when it was taken, and by whom.</li>
+            </ul>
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section band">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Share and use</p>
+        <h2>Show these videos in a clinic, a classroom or a community meeting</h2>
+      </div>
+      <div>
+        <p>Share any link freely. Each video has a page with its key points and the sources behind what it says, so a health worker or teacher can check before showing it. Videos play from YouTube in privacy-enhanced mode, and nothing loads from YouTube until you press play.</p>
+        <div class="btn-row mt2"><a class="btn ghost on-deep" href={suggest}>Ask for a topic</a><a class="btn ghost on-deep" href={u('/press/')}>Press and media</a></div>
+      </div>
+    </div>
+  </section>
+</Base>

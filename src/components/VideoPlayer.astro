@@ -1,0 +1,48 @@
+---
+/**
+ * A YouTube video that costs nothing until it is wanted: a cover image and a play button.
+ * Pressing play swaps in YouTube's privacy-enhanced player (youtube-nocookie.com), so no
+ * YouTube cookies are set for visitors who only read the page. Without JavaScript the
+ * button is an ordinary link to the video on YouTube.
+ */
+import { ytId, ytWatch, ytThumb } from '../lib/video';
+import { u } from '../lib/paths';
+interface Props { url: string; title: string; poster?: string; minutes?: number; big?: boolean }
+const { url, title, poster, minutes, big = false } = Astro.props;
+const id = ytId(url)!;
+---
+<div class={`yt${big ? ' big' : ''}`} data-yt={id} data-title={title}>
+  <a class="yt-start" href={ytWatch(id)} rel="noopener">
+    <img src={poster ? u(poster) : ytThumb(id)} alt="" loading="lazy" decoding="async" width="480" height="360" onerror="this.style.visibility='hidden'" />
+    <span class="yt-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"></path></svg></span>
+    <span class="visually-hidden">Play video: {title}</span>
+    {minutes && <span class="yt-len" aria-hidden="true">{minutes} min</span>}
+  </a>
+</div>
+<script>
+  // One video at a time, played in place on the page: starting a video puts any other back to its cover.
+  const covers = new WeakMap<HTMLElement, Node[]>();
+  const stop = (box: HTMLElement) => {
+    const cover = covers.get(box);
+    if (cover) box.replaceChildren(...cover);
+    box.classList.remove('playing');
+  };
+  document.addEventListener('click', (e) => {
+    const start = (e.target as Element | null)?.closest<HTMLAnchorElement>('.yt-start');
+    if (!start || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const box = start.parentElement as HTMLElement;
+    e.preventDefault();
+    document.querySelectorAll<HTMLElement>('.yt.playing').forEach((other) => other !== box && stop(other));
+    covers.set(box, [...box.childNodes]);
+    const frame = document.createElement('iframe');
+    // privacy-enhanced player; no annotations; suggestions at the end only from our own channel
+    frame.src = `https://www.youtube-nocookie.com/embed/${box.dataset.yt}?autoplay=1&rel=0&playsinline=1&iv_load_policy=3`;
+    frame.title = box.dataset.title ?? 'Video';
+    frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    box.replaceChildren(frame);
+    box.classList.add('playing');
+    frame.focus();
+  });
+</script>

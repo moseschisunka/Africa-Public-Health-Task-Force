@@ -1,0 +1,135 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import FilterScript from '../../components/FilterScript.astro';
+import Logo from '../../components/Logo.astro';
+import { getCollection } from 'astro:content';
+import { site } from '../../site';
+import { pillars } from '../../lib/video';
+import { u } from '../../lib/paths';
+
+const courses = (await getCollection('courses', (c) => !c.data.draft)).sort((a, b) =>
+  a.data.status === b.data.status ? a.data.order - b.data.order || +b.data.date - +a.data.date : a.data.status === 'Open' ? -1 : 1,
+);
+const open = courses.filter((c) => c.data.status === 'Open');
+const home = site.learning.url;
+const where = site.learning.name;
+const ask = `mailto:${site.contactEmail}?subject=${encodeURIComponent('Course request')}`;
+
+/** Topics we plan to teach first. They mirror the advisory training offer; none is published yet. */
+const planned = [
+  { t: 'Outbreak analysis for district teams', d: 'Epidemic curves, thresholds and line lists: spotting an outbreak early in the data you already collect.', p: 'Infectious disease' },
+  { t: 'Data quality you can check yourself', d: 'Finding late, missing and duplicated reports, and fixing them before they mislead a decision.', p: 'Infectious disease' },
+  { t: 'R and Python for surveillance', d: 'From a spreadsheet to a weekly report you can rerun in minutes, with free tools that work offline.', p: 'Infectious disease' },
+  { t: 'Reading a model critically', d: 'What a forecast can and cannot tell you, how to judge one, and the questions to ask before trusting it.', p: 'Chronic disease' },
+  { t: 'Climate and health: the basics', d: 'How heat, floods and drought change disease, and what a health worker can do to prepare.', p: 'Climate' },
+];
+---
+<Base title="Courses" description={`Courses from the ${site.name}, taught on ${where}: outbreak analysis, data quality, surveillance with R and Python, reading models critically, and climate and health.`}>
+  <PageHero eyebrow={`Courses · Taught on ${where}`} title="Learn the skills behind our work" lede={`Practical courses written by task force members and taught on ${where}, our learning partner. Learn the methods we use, at your own pace, and take them back to your district, clinic or classroom.`} crumbs={[{ href: '/courses/', label: 'Courses' }]}>
+    <div class="btn-row mt2">
+      {open.length > 0 && <a class="btn" href="#all">See {open.length === 1 ? 'the open course' : `all ${open.length} open courses`}</a>}
+      {home && <a class={open.length ? 'btn ghost' : 'btn'} href={home} rel="noopener">Visit {where} ↗</a>}
+      <a class={open.length || home ? 'btn ghost' : 'btn'} href={ask}>Ask for a course</a>
+    </div>
+  </PageHero>
+
+  <section class="section tight">
+    <div class="wrap">
+      <p class="leaving"><Logo id="logo-courses" /><span><strong>Our courses live on {where}.</strong> Each course button takes you there to sign up and learn. The course content is written by the {site.name}; {where} hosts it, tracks your progress and issues any certificate.</span></p>
+    </div>
+  </section>
+
+  {courses.length > 0 ? (
+    <section class="section" id="all">
+      <div class="wrap" data-filter="c">
+        <div class="section-head"><div><h2>Our courses</h2><p>{open.length} open{courses.length > open.length ? `, ${courses.length - open.length} coming soon` : ''}. Every course opens on {where}.</p></div></div>
+        <div class="filterbar">
+          <label class="fgroup wide"><span class="flabel">Search</span><input type="search" data-f-search placeholder="Course name or skill" /></label>
+          <div class="fgroup grow"><span class="flabel">About</span>
+            <div class="seg" data-f-key="pillar"><button type="button" data-value="">Everything</button>{pillars.map((p) => <button type="button" data-value={p}>{p}</button>)}</div>
+          </div>
+          <div class="fmeta"><span data-f-count></span><button type="button" data-f-reset hidden>Clear filters</button></div>
+        </div>
+        <div class="grid g3 mt2 courses" data-f-section>
+          {courses.map((c) => {
+            const d = c.data;
+            return (
+              <article class="card course" data-f-item data-pillar={d.pillars.join('|')} data-text={`${d.title} ${d.summary} ${d.outcomes.join(' ')}`.toLowerCase()}>
+                {d.cover && <img class="course-cover" src={d.cover} alt={d.coverAlt ?? ''} loading="lazy" decoding="async" />}
+                <div class="tags">
+                  <span class={d.status === 'Open' ? 'tag brand' : 'tag'}>{d.status}</span>
+                  <span class="tag">{d.level}</span>
+                  {d.pillars.map((p) => <span class="tag">{p}</span>)}
+                </div>
+                <h3>{d.title}</h3>
+                <p>{d.summary}</p>
+                {d.outcomes.length > 0 && (
+                  <>
+                    <p class="small muted mt1"><strong>By the end you can</strong></p>
+                    <ul class="checks small">{d.outcomes.map((o) => <li>{o}</li>)}</ul>
+                  </>
+                )}
+                <dl class="course-facts small">
+                  <div><dt>For</dt><dd>{d.audience}</dd></div>
+                  <div><dt>Format</dt><dd>{d.format}</dd></div>
+                  {d.hours && <div><dt>Length</dt><dd>{d.hours} {d.hours === 1 ? 'hour' : 'hours'}</dd></div>}
+                  {d.cost && <div><dt>Cost</dt><dd>{d.cost}</dd></div>}
+                  <div><dt>Certificate</dt><dd>{d.certificate ? 'Yes' : 'No'}</dd></div>
+                  {d.instructors.length > 0 && <div><dt>Taught by</dt><dd>{d.instructors.join(', ')}</dd></div>}
+                </dl>
+                <div class="course-foot">
+                  {d.status === 'Open' && d.link
+                    ? <a class="btn" href={d.link} rel="noopener">Learn on {where} ↗<span class="visually-hidden">: {d.title} (opens {where})</span></a>
+                    : <span class="muted small">Not open yet. <a href={`mailto:${site.contactEmail}?subject=${encodeURIComponent(`Tell me when "${d.title}" opens`)}`}>Tell me when it opens</a></span>}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+        <p class="empty mt1" data-f-empty hidden>No course matches. Try another topic, or <a href={ask}>ask us for one</a>.</p>
+      </div>
+    </section>
+  ) : (
+    <section class="section" id="all">
+      <div class="wrap">
+        <h2>Our first courses are being written</h2>
+        <p class="lede">No course is open yet. These are the topics we plan to teach first, drawn from the training we offer health teams. Each will appear here, with a link to {where}, as soon as it opens.</p>
+        <ol class="v-series-list five mt2">
+          {planned.map((c, i) => (
+            <li class="card dashed"><span class="kicker">Course {String(i + 1).padStart(2, '0')} · {c.p}</span><h3>{c.t}</h3><p>{c.d}</p></li>
+          ))}
+        </ol>
+        <p class="mt2"><a class="btn ghost" href={ask}>Tell us what you want to learn</a></p>
+      </div>
+    </section>
+  )}
+
+  <section class="section band">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <ol class="steps mt1">
+        <li><div><strong>Pick a course here</strong><span>Read what each course covers, who it is for and what you will be able to do at the end.</span></div></li>
+        <li><div><strong>Learn on {where}</strong><span>The course button takes you to {where}. Sign up there and learn at your own pace, on a phone or a computer.</span></div></li>
+        <li><div><strong>Use it at work</strong><span>Every course is built on the methods we use ourselves. Practise with our <a href={u('/videos/')}>videos</a> and free tools such as <a href={u('/software/')}>EpiSphere</a>.</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <h2>Teach with us</h2>
+        <p>Are you a pharmacist, doctor, nurse, environmental health practitioner, data scientist or teacher with a skill to pass on? We welcome people who want to write or teach a course with us.</p>
+        <p class="mt1"><a class="btn ghost" href={`mailto:${site.contactEmail}?subject=${encodeURIComponent('Teaching a course')}`}>Offer to teach</a></p>
+      </div>
+      <div>
+        <h2>Train a whole team</h2>
+        <p>Ministries, hospitals and partners can ask for a course run for their staff, online or in person, as part of our <a href={u('/advisory/')}>advisory work</a>.</p>
+        <p class="mt1"><a class="btn ghost" href={u('/advisory/')}>See advisory services</a></p>
+      </div>
+    </div>
+  </section>
+
+  <FilterScript />
+</Base>

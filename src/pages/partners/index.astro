@@ -1,0 +1,206 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import { getCollection } from 'astro:content';
+import { site } from '../../site';
+import { u } from '../../lib/paths';
+
+const programmes = (await getCollection('programmes')).sort((a, b) => a.data.order - b.data.order);
+const models = await getCollection('models');
+const breakthroughs = await getCollection('breakthroughs');
+const seats = await getCollection('seats', (s) => s.data.open);
+const videos = await getCollection('videos', (v) => !v.data.draft);
+const courses = await getCollection('courses', (c) => !c.data.draft && c.data.status === 'Open');
+const evidence = 'https://moseschisunka.github.io/EpiSphere/evidence/';
+
+/** Every figure on this page, with where it comes from. The climate page has the full list. */
+const sources = [
+  { id: 'who', label: 'World Health Organization (2021). COP26 special report on climate change and health.', url: 'https://www.who.int/publications/i/item/9789240036727' },
+  { id: 'wmo', label: 'World Meteorological Organization (2024). State of the Climate in Africa 2023.', url: 'https://wmo.int/publication-series/state-of-climate-africa-2023' },
+  { id: 'mora', label: 'Mora C, et al. (2022). Over half of known human pathogenic diseases can be aggravated by climate change. Nature Climate Change 12: 869–875.', url: 'https://www.nature.com/articles/s41558-022-01426-1' },
+  { id: 'heat', label: 'Siddiqui A, et al. (2025). Heat and cardiovascular, respiratory and metabolic disease in low- and middle-income countries: a systematic review and meta-analysis. Environmental Research.', url: 'https://researchonline.lshtm.ac.uk/id/eprint/4676246' },
+  { id: 'dmtb', label: 'Jeon CY, Murray MB (2008). Diabetes mellitus increases the risk of active tuberculosis. PLoS Medicine 5(7): e152.', url: 'https://doi.org/10.1371/journal.pmed.0050152' },
+  { id: '717', label: 'Resolve to Save Lives. The 7-1-7 target for epidemic preparedness.', url: 'https://resolvetosavelives.org/epidemic-prevention/7-1-7' },
+];
+const n = (id: string) => sources.findIndex((s) => s.id === id) + 1;
+const cite = (...ids: string[]) => ids.map((id) => `<a class="cite-n" href="#src-${n(id)}" aria-label="Source ${n(id)}">${n(id)}</a>`).join('');
+
+const problem = [
+  { k: 'Climate', c: 'p-cl', t: 'The threat multiplier', d: `The World Health Organization calls climate change the single biggest health threat facing humanity.${cite('who')} Africa has warmed by about 0.3 °C a decade since 1991, slightly faster than the world as a whole.${cite('wmo')}` },
+  { k: 'Infectious disease', c: 'p-in', t: 'Outbreaks that move with the weather', d: `58% of known human infectious diseases have at some point been made worse by a climate hazard such as flood, drought or heat.${cite('mora')} Many outbreaks are still found late: in a study of 41 events in five countries, nearly half were not detected within 7 days.${cite('717')}` },
+  { k: 'Chronic disease', c: 'p-ch', t: 'The burden that makes everything worse', d: `Heat raises deaths from heart disease: in low- and middle-income countries, about 2% more for each 1 °C.${cite('heat')} Diabetes roughly triples the risk of active tuberculosis.${cite('dmtb')} People live with all three problems at once, but most programmes fund one at a time.` },
+];
+
+const live = [
+  { stage: 'Live', t: 'Watch', d: 'Outbreak signals, disease pages and country readiness for the continent, refreshed every day from open sources.', href: u('/watch/'), a: 'Open Watch' },
+  { stage: 'Live', t: 'Climate watch', d: 'Rainfall, heat and flood signals set beside the outbreaks they can bring.', href: u('/watch/climate/'), a: 'Open Climate watch' },
+  { stage: 'Prototype · open source', t: 'EpiSphere', d: 'Free district surveillance software that shows which weekly counts need a call. It runs offline and keeps no patient records. Licensed AGPL-3.0, so any ministry can run, check and improve it.', href: u('/software/'), a: 'See EpiSphere' },
+  { stage: 'On trial', t: `${breakthroughs.length} methods and ${models.length} models`, d: 'Every method is tested in trials whose rules were written down before the results were seen. Every result is published, including those that went against us.', href: evidence, a: 'Read the evidence' },
+  { stage: `${programmes.length} programmes`, t: 'Research', d: programmes.map((p) => p.data.title).join(' · '), href: u('/research/'), a: 'See the programmes' },
+  { stage: videos.length || courses.length ? 'Started' : 'In production', t: 'Videos and courses', d: `Plain-language videos for communities, and practical courses taught on ${site.learning.name}, so that skills stay after we leave.`, href: u('/videos/'), a: 'See videos and courses' },
+];
+
+const why = [
+  { t: 'Tested in the open', d: 'Our methods face trials with rules fixed in advance, and every result is published, good or bad. You can check our work before you fund it.' },
+  { t: 'Built for where the work is', d: 'Low bandwidth, power cuts, one shared computer. Our health software runs offline and keeps no patient records, so it works in a district office, not just a capital city.' },
+  { t: 'Open source, owned by everyone', d: 'EpiSphere is free under the AGPL-3.0 licence. A ministry that adopts it is never locked in: it can run, inspect and change the code itself.' },
+  { t: 'African-led and multidisciplinary', d: `Based in the ${site.base}. Pharmacists, doctors, epidemiologists, environmental health practitioners and engineers work together, and every output is reviewed by someone from another discipline.` },
+  { t: 'One lens on three problems', d: 'We look at climate, infectious disease and chronic disease together, because that is how they reach people, and how a health system has to answer.' },
+  { t: 'Skills that stay', d: `Videos, courses on ${site.learning.name} and hands-on training mean the people we work with can carry on without us.` },
+];
+
+const ways = [
+  { t: 'Fund a programme', d: 'Pay for a research programme, such as Climate, water and outbreaks, or The double burden. You receive the plan, the outputs and a plain account of what was done.', href: u('/research/'), a: 'Choose a programme' },
+  { t: 'Host a partner trial', d: 'A district or national team runs EpiSphere on its own past reports, under a protocol frozen before any data are seen. Reports stay on your computer; only totals are shared. The trial needs 85 recorded outbreaks across partners.', href: `${evidence}partner-trial/`, a: 'Read the trial protocol' },
+  { t: 'Co-produce videos and courses', d: `Work with us on videos for communities or courses for health workers, in English and local languages, taught on ${site.learning.name}.`, href: u('/courses/'), a: 'See courses' },
+  { t: 'Bring us to a community', d: 'Host the task force for a health talk, a screening day or a climate-readiness session. Photos are taken only with consent.', href: u('/videos/#field'), a: 'How we work in communities' },
+  { t: 'Commission advice', d: 'Ministries and institutes can ask for analysis, a model or training for their staff, scoped in writing first.', href: u('/advisory/'), a: 'See advisory services' },
+  { t: 'Give in kind', d: 'Computing, devices, data access or expert time. Volunteers in any of our disciplines can also take an open seat.', href: u('/join/'), a: `See ${seats.length} open seats` },
+];
+---
+<Base title="Partner with us" description={`Why NGOs, funders and donors partner with the ${site.name}: the problem we work on, what already exists, what makes us different, where we honestly stand, and how to work with us.`}>
+  <PageHero eyebrow="Partner · For NGOs, funders and donors" title="Help Africa see the next outbreak coming" lede="We build the tools, evidence and people that let African health systems detect outbreaks early, including those that climate change brings, and answer them well. Everything on this page exists today unless it says otherwise." crumbs={[{ href: '/partners/', label: 'Partner' }]}>
+    <div class="btn-row mt2">
+      <a class="btn" href="#talk">Start a conversation</a>
+      <a class="btn ghost" href="#ways">Ways to partner</a>
+      <a class="btn ghost" href="#status">Where we stand</a>
+    </div>
+  </PageHero>
+
+  <section class="section tight">
+    <div class="wrap">
+      <div class="section-head"><div>
+        <p class="eyebrow">The problem</p>
+        <h2>Three problems, one population</h2>
+        <p>Climate change, infectious disease and chronic disease each make the others worse. We work where they meet.</p>
+      </div></div>
+      <div class="grid g3">
+        {problem.map((p) => (
+          <article class={`card pillar ${p.c}`}>
+            <span class="kicker">{p.k}</span>
+            <h3>{p.t}</h3>
+            <p set:html={p.d} />
+          </article>
+        ))}
+      </div>
+      <p class="mt2"><a class="more" href={u('/climate/')}>How the three connect, with every source</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><div>
+        <p class="eyebrow">What exists today</p>
+        <h2>Not a plan: working tools and published evidence</h2>
+        <p>Each card says honestly how far along it is.</p>
+      </div></div>
+      <div class="grid g3">
+        {live.map((x) => (
+          <article class="card doing">
+            <span class="tag">{x.stage}</span>
+            <h3 class="mt1">{x.t}</h3>
+            <p>{x.d}</p>
+            <p class="mt1"><a class="more" href={x.href}>{x.a}</a></p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section band">
+    <div class="wrap">
+      <div class="section-head"><div>
+        <p class="eyebrow">Why us</p>
+        <h2>What you get with the task force that you will not easily find elsewhere</h2>
+      </div></div>
+      <ol class="steps two-col">
+        {why.map((w) => <li><div><strong>{w.t}</strong><span>{w.d}</span></div></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="status">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Where we stand</p>
+        <h2>An honest picture</h2>
+        <p>What you would be backing, as it stands today.</p>
+        <ul class="checks mt1">
+          <li><strong>Young.</strong> Founded in {site.founded} in the {site.base}. We are assembling the founding team; {seats.length} seats are open.</li>
+          <li><strong>No funder declared yet.</strong> Every grant or donation we accept will be named on this site.</li>
+          <li><strong>Simulated before real.</strong> Our methods have been tested on simulated reports. Testing on real district reports with partners is the next step, and the one where we most need help.</li>
+          <li><strong>Open where it counts.</strong> Our health software is open source. A few forecasting methods are kept in-house; for those we publish how they were tested and how often they were wrong.</li>
+        </ul>
+      </div>
+      <div class="card flat">
+        <h3>What every partner can count on</h3>
+        <ul class="checks">
+          <li><strong>Independence.</strong> Funding never buys a finding. Our advice is not for sale.</li>
+          <li><strong>Declared interests.</strong> Funding and conflicts of interest are stated on every output.</li>
+          <li><strong>Your data stay yours.</strong> We never publish a partner's data without written agreement.</li>
+          <li><strong>No patient records.</strong> We do not collect or publish anything that identifies a patient.</li>
+          <li><strong>Public corrections.</strong> When we are wrong, we say so where everyone can see it.</li>
+        </ul>
+        <p class="mt1"><a class="more" href={u('/standards/')}>Read our standards</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="ways">
+    <div class="wrap">
+      <div class="section-head"><div>
+        <p class="eyebrow">Ways to partner</p>
+        <h2>Six ways to work with us</h2>
+        <p>Large or small, money or time. Tell us what fits and we will shape it together, in writing.</p>
+      </div></div>
+      <div class="grid g3">
+        {ways.map((w, i) => (
+          <article class="card">
+            <p class="path-n" aria-hidden="true">{i + 1}</p>
+            <h3 class="mt1">{w.t}</h3>
+            <p>{w.d}</p>
+            <p class="mt1"><a class="more" href={w.href}>{w.a}</a></p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="talk">
+    <div class="wrap split">
+      <div>
+        <h2>Start a conversation</h2>
+        <p class="lede">Tell us who you are and what you have in mind. We reply to every message.</p>
+        <ol class="steps mt1">
+          <li><div><strong>A first call</strong><span>We learn what you want to achieve, and you meet the people who would do the work.</span></div></li>
+          <li><div><strong>A short written plan</strong><span>What will be done, by whom, by when, and how you will know it worked.</span></div></li>
+          <li><div><strong>Open reporting</strong><span>You receive the outputs, and the public sees what your support made possible.</span></div></li>
+        </ol>
+      </div>
+      <div class="card">
+        <ContactForm
+          subject={`Partnership enquiry: ${site.name}`}
+          submit="Send"
+          fields={[
+            { name: 'name', label: 'Your name', required: true, half: true },
+            { name: 'email', label: 'Email', type: 'email', required: true, half: true },
+            { name: 'organisation', label: 'Organisation', half: true },
+            { name: 'kind', label: 'You are', type: 'select', half: true, options: ['A foundation or funder', 'An NGO', 'A ministry or public health institute', 'A university', 'A company', 'An individual donor', 'Something else'] },
+            { name: 'interest', label: 'Interested in', type: 'select', options: ways.map((w) => w.t).concat('Not sure yet') },
+            { name: 'message', label: 'What you have in mind', type: 'textarea', required: true },
+          ]}
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap">
+      <h2 class="h3">Sources</h2>
+      <ol class="sources-list small">
+        {sources.map((s, i) => <li id={`src-${i + 1}`}><a href={s.url} rel="noopener">{s.label}</a></li>)}
+      </ol>
+    </div>
+  </section>
+</Base>

@@ -4,7 +4,7 @@ export const site = {
   short: 'APHTF',
   tagline: 'So the next pandemic finds Africa ready.',
   description:
-    'An independent task force of epidemiologists, biostatisticians, clinicians, environmental health specialists and engineers building outbreak intelligence, models and health software for Africa.',
+    'An independent, multidisciplinary task force of epidemiologists, biostatisticians, doctors, pharmacists, environmental health practitioners and engineers building outbreak intelligence, models and open-source health software for Africa, across infectious disease, chronic disease and the climate that shapes both.',
   repo: 'https://github.com/moseschisunka/Africa-Public-Health-Task-Force',
   /**
    * Public contact address for enquiries, applications and consultation requests.
@@ -16,6 +16,11 @@ export const site = {
   formEndpoint: '',
   founded: 2026,
   base: 'Copperbelt, Zambia',
+  /**
+   * Where our courses are taught. Each course links to its own page there; this address is used for
+   * "all courses" links. Leave url empty until the iLearnZed page for the task force is live.
+   */
+  learning: { name: 'iLearnZed', url: '' },
 };
 
 /** Who we are and what we stand for. Shown on the home page and on /task-force/. */
@@ -23,7 +28,7 @@ export const purpose = {
   vision: 'An Africa that sees health threats early, understands them clearly and answers them with its own people and tools, so that the next pandemic finds us ready.',
   mission:
     'To give African health systems a standing, multidisciplinary bench of practitioners who detect threats early, model what will contain them, advise the people who must decide, and build the tools that make the response work.',
-  how: 'We do this in the open, for infectious and chronic disease alike, starting in Zambia and southern Africa and working for the whole continent.',
+  how: 'We do this in the open, across infectious disease, chronic disease and the climate that shapes both, starting in Zambia and southern Africa and working for the whole continent. The tools we build are free for anyone to use.',
   values: [
     { name: 'Evidence before opinion', text: 'We follow the data, show our sources and methods, and say plainly what we do not know. When we are wrong, we correct it in public.' },
     { name: 'Independence', text: 'We answer to the evidence and to the people it affects. Our advice is not for sale, and our funding will always be declared.' },
@@ -34,22 +39,28 @@ export const purpose = {
   ],
 };
 
-export const nav = [
+/** Main navigation. Items marked `more` sit under "More" on wide screens; the phone menu lists them all. */
+export const nav: { href: string; label: string; hint: string; more?: boolean }[] = [
   { href: '/watch/', label: 'Watch', hint: 'Signals, diseases and readiness' },
+  { href: '/climate/', label: 'Climate', hint: 'Climate, infection and chronic disease' },
   { href: '/breakthroughs/', label: 'Breakthroughs', hint: 'Our models and methods, on trial' },
-  { href: '/models/', label: 'Model Lab', hint: 'Disease models to run, on trial' },
   { href: '/research/', label: 'Research', hint: 'Programmes and publications' },
-  { href: '/briefings/', label: 'Briefings', hint: 'Analysis and field notes' },
-  { href: '/software/', label: 'Software', hint: 'Tools we build' },
+  { href: '/videos/', label: 'Videos', hint: 'Watch and share' },
+  { href: '/courses/', label: 'Courses', hint: 'Learn with us on iLearnZed' },
   { href: '/task-force/', label: 'Task Force', hint: 'People and working groups' },
-  { href: '/advisory/', label: 'Advisory', hint: 'For ministries and partners' },
+  { href: '/partners/', label: 'Partner', hint: 'For NGOs, funders and donors' },
+  { href: '/models/', label: 'Model Lab', hint: 'Disease models to run, on trial', more: true },
+  { href: '/briefings/', label: 'Briefings', hint: 'Analysis and field notes', more: true },
+  { href: '/software/', label: 'Software', hint: 'Tools we build', more: true },
+  { href: '/advisory/', label: 'Advisory', hint: 'For ministries and health institutes', more: true },
+  { href: '/library/', label: 'Library', hint: 'Files, data and media', more: true },
 ];
 
 export const groups = [
   { id: 'surveillance', name: 'Surveillance and Epidemic Intelligence', short: 'Surveillance', blurb: 'Signal detection, outbreak investigation support, line-list analysis and the weekly reading of what is moving on the continent.' },
   { id: 'modelling', name: 'Modelling and Biostatistics', short: 'Modelling', blurb: 'Transmission models, forecasting, study design, sample-size and analysis plans that hold up to scrutiny.' },
   { id: 'clinical', name: 'Clinical and Case Management', short: 'Clinical', blurb: 'Doctors, nurses and laboratory scientists who keep analysis honest about what happens at the bedside and the bench.' },
-  { id: 'environment', name: 'Environment, Climate and One Health', short: 'Environment', blurb: 'Water, sanitation, vectors, animal health and climate: the conditions that decide where the next outbreak starts.' },
+  { id: 'environment', name: 'Environment, Climate and One Health', short: 'Environment', blurb: 'Water, sanitation, vectors, animal health, heat and climate: the conditions that decide where the next outbreak starts and who it hurts most.' },
   { id: 'engineering', name: 'Digital Health Engineering', short: 'Engineering', blurb: 'Surveillance, case-management and facility-records software built for low bandwidth, power cuts and real clinics.' },
   { id: 'policy', name: 'Policy and Advisory', short: 'Policy', blurb: 'Turning evidence into briefs, protocols and recommendations a ministry can act on this week.' },
 ] as const;

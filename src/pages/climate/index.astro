@@ -1,0 +1,188 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import VideoCard from '../../components/VideoCard.astro';
+import { getCollection } from 'astro:content';
+import { u } from '../../lib/paths';
+
+/** Every figure on this page, with where it comes from. Numbers in the text point here. */
+const sources = [
+  { id: 'who-cop26', label: 'World Health Organization (2021). COP26 special report on climate change and health: the health argument for climate action.', url: 'https://www.who.int/publications/i/item/9789240036727' },
+  { id: 'ipcc-health', label: 'IPCC (2022). Sixth Assessment Report, Working Group II. Fact sheet: Health.', url: 'https://www.ipcc.ch/report/ar6/wg2/downloads/outreach/IPCC_AR6_WGII_FactSheet_Health.pdf' },
+  { id: 'ipcc-africa', label: 'IPCC (2022). Sixth Assessment Report, Working Group II, Chapter 9: Africa.', url: 'https://www.ipcc.ch/report/ar6/wg2/chapter/chapter-9/' },
+  { id: 'wmo', label: 'World Meteorological Organization (2024). State of the Climate in Africa 2023.', url: 'https://wmo.int/publication-series/state-of-climate-africa-2023' },
+  { id: 'mora', label: 'Mora C, et al. (2022). Over half of known human pathogenic diseases can be aggravated by climate change. Nature Climate Change 12: 869–875.', url: 'https://www.nature.com/articles/s41558-022-01426-1' },
+  { id: 'siraj', label: 'Siraj AS, et al. (2014). Altitudinal changes in malaria incidence in highlands of Ethiopia and Colombia. Science 343: 1154–1158.', url: 'https://doi.org/10.1126/science.1244325' },
+  { id: 'idai', label: 'WHO Regional Office for Africa (2019). Cyclone Idai, Mozambique: situation report 5, 3 May 2019.', url: 'https://afro.who.int/sites/default/files/2019-05/WHOSitRep5Mozambique3May2019.pdf' },
+  { id: 'countdown', label: 'Romanello M, et al. (2024). The 2024 report of the Lancet Countdown on health and climate change. The Lancet.', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7616816/' },
+  { id: 'heat-cvd', label: 'Siddiqui A, et al. (2025). Heat and cardiovascular, respiratory and metabolic disease in low- and middle-income countries: a systematic review and meta-analysis. Environmental Research.', url: 'https://researchonline.lshtm.ac.uk/id/eprint/4676246' },
+  { id: 'syndemic', label: 'Swinburn BA, et al. (2019). The Global Syndemic of obesity, undernutrition, and climate change: The Lancet Commission report. The Lancet 393: 791–846.', url: 'https://pubmed.ncbi.nlm.nih.gov/30700377/' },
+  { id: 'dm-tb', label: 'Jeon CY, Murray MB (2008). Diabetes mellitus increases the risk of active tuberculosis: a systematic review of 13 observational studies. PLoS Medicine 5(7): e152.', url: 'https://doi.org/10.1371/journal.pmed.0050152' },
+  { id: 'who-cervical', label: 'World Health Organization. Fact sheet: Cervical cancer.', url: 'https://www.who.int/news-room/fact-sheets/detail/cervical-cancer' },
+  { id: 'who-hepb', label: 'World Health Organization. Fact sheet: Hepatitis B.', url: 'https://www.who.int/news-room/fact-sheets/detail/hepatitis-b' },
+  { id: 'groundswell', label: 'World Bank (2021). Groundswell Africa: internal climate migration (press release, 27 October 2021).', url: 'https://www.worldbank.org/en/news/press-release/2021/10/27/climate-change-could-further-impact-africa-s-recovery-pushing-86-million-africans-to-migrate-within-their-own-countries' },
+  { id: 'amr', label: 'MacFadden DR, et al. (2018). Antibiotic resistance increases with local temperature. Nature Climate Change 8: 510–514.', url: 'https://pubmed.ncbi.nlm.nih.gov/30369964/' },
+  { id: 'gavi', label: 'Gavi (2024). Fridge-free vaccines could reach more people, but there are still practical challenges in African settings.', url: 'https://www.gavi.org/vaccineswork/fridge-free-vaccines-could-reach-more-people-there-are-still-practical-challenges' },
+  { id: 'who-climate', label: 'World Health Organization. Fact sheet: Climate change and health.', url: 'https://www.who.int/news-room/fact-sheets/detail/climate-change-and-health' },
+];
+const n = (id: string) => sources.findIndex((s) => s.id === id) + 1;
+const cite = (...ids: string[]) => ids.map((id) => `<a class="cite-n" href="#src-${n(id)}" aria-label="Source ${n(id)}">${n(id)}</a>`).join('');
+
+const numbers = [
+  { value: '58%', label: 'of infections made worse', note: `218 of 375 known human infectious diseases have at some point been made worse by a climate hazard such as flood, drought or heat.${cite('mora')}` },
+  { value: '250,000', label: 'extra deaths a year', note: `Expected worldwide by 2050 from heat, undernutrition, malaria and diarrhoeal disease, because of climate change.${cite('ipcc-health')}` },
+  { value: '86 million', label: 'Africans on the move', note: `Could have to move within their own countries because of climate by 2050, in the worst case the World Bank modelled.${cite('groundswell')}` },
+  { value: '0.3 °C', label: 'warming per decade', note: `Africa's warming since 1991, slightly faster than the world average.${cite('wmo')}` },
+];
+
+const paths = [
+  { k: 'Climate → infection', t: 'Floods, drought and heat move infections', d: `Floods spread sewage into drinking water; drought crowds people around fewer water points; warmth lets mosquitoes and parasites thrive in new places. Two weeks after Cyclone Idai struck Mozambique in March 2019, cholera broke out in Beira; within seven weeks more than 6,700 suspected cases were reported.${cite('idai')} In the highlands of Ethiopia, malaria cases reached higher altitudes in warmer years.${cite('siraj')}`, edge: 'ci' },
+  { k: 'Climate → chronic disease', t: 'Heat strains hearts, lungs and kidneys', d: `Hot days raise deaths from heart disease and stroke. In low- and middle-income countries, each 1 °C rise has been linked to about 2% higher cardiovascular mortality.${cite('heat-cvd')} Worldwide, heat-related deaths among people over 65 are now 167% above the level of the 1990s.${cite('countdown')} Failing harvests push families towards undernutrition and cheap, unhealthy food at the same time.${cite('syndemic')}`, edge: 'cc' },
+  { k: 'Chronic disease → climate risk', t: 'Chronic illness makes every hazard more dangerous', d: `A person with heart disease, diabetes, kidney or lung disease is more at risk in a heatwave, and depends on medicines, power and clinics that floods and storms interrupt. Insulin and many vaccines must be kept cool, where temperatures often exceed 30 °C and power is unreliable.${cite('gavi')}`, edge: 'cc' },
+  { k: 'Infection ↔ chronic disease', t: 'Each makes the other worse', d: `Diabetes roughly triples the risk of active tuberculosis.${cite('dm-tb')} Some infections cause chronic disease: the human papillomavirus causes most cervical cancer, and chronic hepatitis B causes liver cancer.${cite('who-cervical', 'who-hepb')} A clinic that treats one and misses the other fails the patient.`, edge: 'ic' },
+  { k: 'Through people', t: 'When people must move, care breaks', d: `When harvests fail or homes flood, people move: to towns, to camps, to relatives. Crowding and poor water spread infection, and treatment for HIV, TB, diabetes or high blood pressure is interrupted.${cite('groundswell')}`, edge: 'centre' },
+  { k: 'Through medicines', t: 'Warmth, resistance and the cold chain', d: `Across regions of the United States, higher local temperatures were associated with more antibiotic resistance in common bacteria. The link is an association, not proof of cause, and it has yet to be measured in Africa.${cite('amr')} Heat also threatens the medicines and vaccines that health systems depend on.${cite('gavi')}`, edge: 'centre' },
+];
+
+const doing = [
+  { stage: 'Live', t: 'Climate watch', d: 'Rainfall in the last 30 days and the forecast for the next seven, for every African capital, refreshed daily.', href: '/watch/climate/' },
+  { stage: 'On trial', t: 'Model: cholera, water and flood', d: 'Run scenarios of how flooding and water supply change a cholera outbreak, with every assumption shown.', href: '/models/cholera-water-and-flood/' },
+  { stage: 'Recruiting collaborators', t: 'Programme: climate, water and outbreaks', d: 'Can rainfall and flooding give usable lead time for cholera and malaria response in southern Africa?', href: '/research/#climate-water-and-outbreaks' },
+  { stage: 'Recruiting collaborators', t: 'Programme: the double burden', d: 'Where chronic disease is rising fastest while infections are still unfinished business, and what clinics need to manage both.', href: '/research/#the-double-burden' },
+  { stage: 'In production', t: 'Climate and health videos', d: 'Short, sourced videos on how climate reaches our bodies, clinics and communities, for anyone to watch and share.', href: '/videos/' },
+  { stage: 'Planned', t: 'Climate-informed early warning', d: 'Test whether adding rainfall and temperature to the weekly reading of district reports gives earlier warning, under a protocol written before the test. Not started.', href: '/breakthroughs/' },
+];
+
+const videos = (await getCollection('videos', (v) => !v.data.draft && (v.data.series === 'Climate and health' || v.data.pillars.includes('Climate')))).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
+---
+<Base title="Climate and health" description="Why the Africa Public Health Task Force treats climate, infectious disease and chronic disease as one problem, with the evidence, and what we are doing about it.">
+  <PageHero eyebrow="Climate and health · Our third pillar" title="Climate, infection and chronic disease are one problem" lede="A warming, less predictable climate changes where infections spread, makes chronic illness more dangerous and forces people from their homes. In the people we serve, the three arrive together. So we work on them together." crumbs={[{ href: '/climate/', label: 'Climate and health' }]}>
+    <div class="btn-row mt2">
+      <a class="btn" href="#connections">See how they connect</a>
+      <a class="btn ghost" href="#doing">What we are doing</a>
+      <a class="btn ghost" href={u('/partners/')}>Partner with us</a>
+    </div>
+  </PageHero>
+
+  <section class="section tight">
+    <div class="wrap">
+      <div class="stats">
+        {numbers.map((x) => <div class="stat"><div class="label">{x.label}</div><div class="value">{x.value}</div><div class="note" set:html={x.note} /></div>)}
+      </div>
+      <p class="small muted mt1">The World Health Organization calls climate change the single biggest health threat facing humanity.<Fragment set:html={cite('who-cop26')} /></p>
+    </div>
+  </section>
+
+  <section class="section" id="connections">
+    <div class="wrap">
+      <div class="section-head"><div>
+        <p class="eyebrow">How they connect</p>
+        <h2>Three threats, six ways they meet</h2>
+        <p>Researchers call epidemics that share causes and feed each other a syndemic. A Lancet Commission has named obesity, undernutrition and climate change as one global syndemic.<Fragment set:html={cite('syndemic')} /> We apply the same idea to the three areas we work on.</p>
+      </div></div>
+      <div class="triad">
+        <figure class="triad-fig">
+          <svg viewBox="0 0 600 440" role="group" aria-labelledby="triad-t triad-d">
+            <title id="triad-t">Climate, infectious disease and chronic disease, connected</title>
+            <desc id="triad-d">A triangle. Climate sits at the top, infectious disease at the bottom left and chronic disease at the bottom right. Each pair is joined by a two-way arrow, and people and health systems sit in the centre. The numbers match the six connections listed beside it.</desc>
+            <defs>
+              <marker id="tri-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="currentColor"></path></marker>
+            </defs>
+            <g class="tri-edges" fill="none" stroke="currentColor" stroke-width="2" marker-start="url(#tri-arrow)" marker-end="url(#tri-arrow)">
+              <path d="M262 120 150 288" /><path d="M338 120 450 288" /><path d="M190 352 410 352" />
+            </g>
+            <g class="tri-node climate"><circle cx="300" cy="78" r="62" /><text x="300" y="84">Climate</text></g>
+            <g class="tri-node infect"><circle cx="118" cy="352" r="62" /><text x="118" y="346">Infectious</text><text x="118" y="368">disease</text></g>
+            <g class="tri-node chronic"><circle cx="482" cy="352" r="62" /><text x="482" y="346">Chronic</text><text x="482" y="368">disease</text></g>
+            <text class="tri-centre" x="300" y="236">People and</text><text class="tri-centre" x="300" y="256">health systems</text>
+            <a href="#path-1"><circle class="tri-badge" cx="188" cy="196" r="15" /><text class="tri-n" x="188" y="201">1</text></a>
+            <a href="#path-2"><circle class="tri-badge" cx="404" cy="182" r="15" /><text class="tri-n" x="404" y="187">2</text></a>
+            <a href="#path-3"><circle class="tri-badge" cx="436" cy="226" r="15" /><text class="tri-n" x="436" y="231">3</text></a>
+            <a href="#path-4"><circle class="tri-badge" cx="300" cy="352" r="15" /><text class="tri-n" x="300" y="357">4</text></a>
+            <a href="#path-5"><circle class="tri-badge" cx="276" cy="294" r="15" /><text class="tri-n" x="276" y="299">5</text></a>
+            <a href="#path-6"><circle class="tri-badge" cx="324" cy="294" r="15" /><text class="tri-n" x="324" y="299">6</text></a>
+          </svg>
+        </figure>
+        <ol class="paths">
+          {paths.map((p, i) => (
+            <li id={`path-${i + 1}`} class={`path ${p.edge}`}>
+              <span class="path-n" aria-hidden="true">{i + 1}</span>
+              <div><span class="kicker">{p.k}</span><h3>{p.t}</h3><p set:html={p.d} /></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Why it matters for preparedness</p>
+        <h2>An outbreak after a flood is not a surprise. It is a forecast we did not act on.</h2>
+      </div>
+      <div>
+        <p>Many climate-driven outbreaks give warning: the rain is forecast, the river rises, the heat arrives. The gap is turning that warning into action in the districts that will be hit. The IPCC's assessment of Africa notes that climate adaptation can also strengthen pandemic preparedness, and that One Health approaches link human, animal and environmental health.<Fragment set:html={cite('ipcc-africa')} /></p>
+        <p class="mt1">Our aim is simple to say and hard to do: no community should meet a climate-driven epidemic unprepared, and when one comes, a trained, multidisciplinary team should be ready to help the health system respond.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="doing">
+    <div class="wrap">
+      <div class="section-head"><div>
+        <p class="eyebrow">What we are doing</p>
+        <h2>From watching the weather to acting on it</h2>
+        <p>Each item says honestly how far it has got. We are a young task force; this is where we are starting.</p>
+      </div></div>
+      <div class="grid g3">
+        {doing.map((x) => (
+          <a class="card doing" href={u(x.href)}>
+            <span class={`tag ${x.stage === 'Live' ? 'brand' : x.stage === 'Planned' ? '' : 'warn'}`}>{x.stage}</span>
+            <h3>{x.t}</h3>
+            <p>{x.d}</p>
+            <div class="foot"><span></span><span>Open →</span></div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {videos.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head"><div><p class="eyebrow">Watch</p><h2>Climate and health, explained</h2></div><a class="more" href={u('/videos/')}>All videos</a></div>
+        <div class="grid g3 fill">{videos.map((v) => <VideoCard v={v} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Who we need</p>
+        <h2>Climate and health needs every discipline at one table</h2>
+        <p>Climate scientists who can read a forecast, environmental health practitioners who know the water points, clinicians and pharmacists who see what heat does to patients and medicines, veterinarians who track what crosses from animals, epidemiologists and engineers who turn it into warnings a district can use.</p>
+        <div class="btn-row mt2"><a class="btn" href={u('/join/')}>See open seats</a><a class="btn ghost" href={u('/partners/')}>Partner with us</a></div>
+      </div>
+      <div class="card flat">
+        <h3>How we will hold ourselves to account</h3>
+        <ul class="checks">
+          <li>Every figure on this page links to its source, and we correct errors in public.</li>
+          <li>We say what is an association and what is proven. Climate is one cause among many, never an excuse for weak services.</li>
+          <li>Any climate-informed warning we build will be tested under a protocol written before the test, as our other methods are.</li>
+          <li>Our software is open source, so any district or ministry can run it and check it.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="sources">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">Sources</p><h2>The evidence behind this page</h2></div></div>
+      <ol class="sources-list">
+        {sources.map((s, i) => <li id={`src-${i + 1}`}><a href={s.url} rel="noopener">{s.label}</a></li>)}
+      </ol>
+    </div>
+  </section>
+</Base>

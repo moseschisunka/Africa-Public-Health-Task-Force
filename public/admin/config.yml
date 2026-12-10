@@ -72,6 +72,94 @@ collections:
       - { name: draft, label: Draft (do not publish yet), widget: boolean, default: false, required: false }
       - { name: body, label: Text, widget: markdown }
 
+  - name: videos
+    label: Videos
+    label_singular: Video
+    description: "Our own videos. Upload the video to YouTube first, then paste its link here. It appears on /videos/ and gets its own page with notes and sources. Tick Draft to save without publishing."
+    folder: src/content/videos
+    create: true
+    slug: "{{slug}}"
+    extension: md
+    format: frontmatter
+    summary: "{{title}} ({{series}})"
+    sortable_fields: [date, title]
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: summary, label: Summary, widget: text, hint: "One or two sentences: what a viewer will understand after watching. Shown on cards and when shared." }
+      - { name: youtube, label: YouTube link, widget: string, pattern: ['(youtu\.be/|youtube\.com/)', 'Paste the link of a YouTube video, for example https://youtu.be/…'], hint: "Copy it from YouTube: Share, then Copy. Watch, youtu.be, Shorts and live links all work." }
+      - { name: series, label: Series, widget: select, options: ["Concept breakdowns", "Our methods", "Health conditions", "Climate and health"] }
+      - { name: pillars, label: "What is it about?", widget: select, multiple: true, required: false, options: ["Climate", "Infectious disease", "Chronic disease"], hint: "Choose every one that applies." }
+      - { name: audience, label: Made for, widget: select, options: ["Everyone", "Health workers", "Researchers and partners"], default: "Everyone" }
+      - { name: date, label: Publication date, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false }
+      - { name: minutes, label: Length in minutes, widget: number, value_type: float, required: false }
+      - { name: language, label: Language, widget: string, default: English, hint: "For example English, Bemba, Nyanja, Swahili, French." }
+      - { name: presenters, label: Presenters, <<: *people }
+      - { name: poster, label: Cover image (optional), widget: image, required: false, hint: "Leave empty to use YouTube's own thumbnail." }
+      - name: sources
+        label: Sources behind what the video says
+        widget: list
+        required: false
+        fields:
+          - { name: label, label: Source, widget: string, hint: "For example: WHO fact sheet: Cholera (2024)" }
+          - { name: url, label: Link, widget: string }
+      - { name: featured, label: Feature at the top of the Videos page, widget: boolean, default: false, required: false }
+      - { name: draft, label: Draft (do not publish yet), widget: boolean, default: false, required: false }
+      - { name: body, label: "Key points, notes or transcript", widget: markdown, required: false, hint: "Write the main points in a few lines, so people can check before showing the video. A transcript helps people who cannot play sound." }
+
+  - name: courses
+    label: Courses
+    label_singular: Course
+    description: "Courses taught on iLearnZed. Create the course on iLearnZed first, then add it here with its link. It appears on /courses/."
+    folder: src/content/courses
+    create: true
+    slug: "{{slug}}"
+    extension: md
+    format: frontmatter
+    summary: "{{title}} ({{status}})"
+    sortable_fields: [order, date, title]
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: summary, label: Summary, widget: text, hint: "One or two sentences: what the course is and who it is for." }
+      - { name: status, label: Status, widget: select, options: ["Open", "Coming soon"], default: "Open" }
+      - { name: link, label: Link to the course on iLearnZed, widget: string, required: false, hint: "Required when the course is open. Copy it from the course page on iLearnZed." }
+      - { name: level, label: Level, widget: select, options: ["Introductory", "Intermediate", "Advanced"], default: "Introductory" }
+      - { name: audience, label: Made for, widget: select, options: ["Everyone", "Students", "Health workers", "Researchers and partners"], default: "Everyone" }
+      - { name: pillars, label: "What is it about?", widget: select, multiple: true, required: false, options: ["Climate", "Infectious disease", "Chronic disease"] }
+      - { name: hours, label: Length in hours, widget: number, value_type: float, required: false }
+      - { name: format, label: Format, widget: string, default: "Self-paced, online" }
+      - { name: cost, label: Cost, widget: string, required: false, hint: 'As it should read, for example "Free" or "K250".' }
+      - { name: certificate, label: Certificate on completion, widget: boolean, default: false, required: false }
+      - { name: outcomes, label: "By the end, learners can…", widget: list, required: false, hint: "One skill per line, for example: Draw and read an epidemic curve." }
+      - { name: instructors, label: Instructors, <<: *people }
+      - { name: cover, label: Cover image, widget: image, required: false }
+      - { name: coverAlt, label: Cover image description, widget: string, required: false }
+      - { name: date, label: Date added, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false }
+      - { name: order, label: Order on the page, widget: number, default: 100, required: false, hint: "Lower numbers come first." }
+      - { name: draft, label: Draft (do not publish yet), widget: boolean, default: false, required: false }
+      - { name: body, label: "More about the course (not shown yet)", widget: markdown, required: false }
+
+  - name: field
+    label: Field photos
+    label_singular: Field photo
+    description: "Photos of our community work. Publish a photo only when everyone recognisable in it has agreed, and no patient can be identified."
+    folder: src/content/field
+    create: true
+    slug: "{{year}}-{{month}}-{{slug}}"
+    extension: md
+    format: frontmatter
+    summary: "{{title}} ({{place}})"
+    fields:
+      - { name: title, label: Title, widget: string, hint: "What was happening, for example: Hand-washing session at a primary school" }
+      - { name: image, label: Photo, widget: image }
+      - { name: alt, label: Photo description, widget: text, hint: "Describe what the photo shows for people who cannot see it." }
+      - { name: date, label: Date taken, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false }
+      - { name: place, label: Place, widget: string, hint: "Town or district, and country. Never a home address." }
+      - { name: caption, label: Caption, widget: text, required: false }
+      - { name: credit, label: Photographer, widget: string, required: false }
+      - { name: consent, label: "Everyone recognisable agreed, children only with a guardian's consent, and no patient can be identified", widget: boolean, default: false }
+      - { name: draft, label: Draft (do not publish yet), widget: boolean, default: false, required: false }
+      - { name: body, label: Notes (not shown), widget: markdown, required: false }
+
   - name: library
     label: Library (files and media)
     label_singular: Library item

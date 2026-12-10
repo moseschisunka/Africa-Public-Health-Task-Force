@@ -26,7 +26,7 @@ const wet = rainSummary().sort((a, b) => b.next7 - a.next7).slice(0, 3);
   <section class="section tight">
     <div class="wrap grid g2">
       <div class="figure">
-        <h3>Countries named in WHO outbreak notices, last 120 days</h3>
+        <h2 class="h3">Countries named in WHO outbreak notices, last 120 days</h2>
         <p class="sub">{events.length} {events.length === 1 ? 'event' : 'events'} across {affected.length} {affected.length === 1 ? 'country' : 'countries'}</p>
         <AfricaMap highlight={affected} pulse highlightLabel="Named in a recent notice" label="Map of African countries named in recent WHO Disease Outbreak News" />
         <Stamp source={signals.source} sourceUrl={signals.sourceUrl} fetchedAt={signals.fetchedAt} updated={signals.items[0]?.date} note="Not a complete list of outbreaks" />

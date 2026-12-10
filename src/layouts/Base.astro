@@ -79,7 +79,11 @@ const built = new Date().toISOString();
           <span class="brand-name">Africa Public Health{' '}<span>Task Force</span></span>
         </a>
         <nav class="nav desktop" aria-label="Main">
-          {nav.map((n) => <a href={u(n.href)} aria-current={isActive(n.href, path) ? 'page' : undefined}>{n.label}</a>)}
+          {nav.filter((n) => !n.more).map((n) => <a href={u(n.href)} aria-current={isActive(n.href, path) ? 'page' : undefined}>{n.label}</a>)}
+          <details class="nav-more">
+            <summary class={nav.some((n) => n.more && isActive(n.href, path)) ? 'on' : undefined}>More</summary>
+            <div class="nav-more-list">{nav.filter((n) => n.more).map((n) => <a href={u(n.href)} aria-current={isActive(n.href, path) ? 'page' : undefined}>{n.label}<small>{n.hint}</small></a>)}</div>
+          </details>
           <button type="button" class="search-btn" data-search-open aria-label="Search the site"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.25" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M12.6 12.6 17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg><span>Search</span><kbd>/</kbd></button>
           <button type="button" class="theme" data-theme-toggle aria-label="Change colour theme" title="Change colour theme">
             <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"></path></svg>
@@ -95,7 +99,6 @@ const built = new Date().toISOString();
           <summary>Menu</summary>
           <nav aria-label="Main">
             {nav.map((n) => <a href={u(n.href)}>{n.label}<small>{n.hint}</small></a>)}
-            <a href={u('/library/')}>Library<small>Files, data and media</small></a>
             <a href={u('/join/')}>Join<small>Work with us</small></a>
           </nav>
         </details>
@@ -130,6 +133,9 @@ const built = new Date().toISOString();
               <li><a href={u('/models/')}>Model Lab</a></li>
               <li><a href={u('/research/')}>Research and publications</a></li>
               <li><a href={u('/briefings/')}>Briefings</a></li>
+              <li><a href={u('/climate/')}>Climate and health</a></li>
+              <li><a href={u('/videos/')}>Videos</a></li>
+              <li><a href={u('/courses/')}>Courses</a></li>
             </ul>
           </div>
           <div>
@@ -141,6 +147,7 @@ const built = new Date().toISOString();
               <li><a href={u('/task-force/#people')}>Member directory</a></li>
               <li><a href={u('/notes/')}>Member notes</a></li>
               <li><a href={u('/join/')}>Join us</a></li>
+              <li><a href={u('/partners/')}>Partner with us</a></li>
               <li><a href={u('/advisory/')}>Advisory</a></li>
               <li><a href={u('/software/')}>Software</a></li>
               <li><a href={u('/library/')}>Library</a></li>
@@ -218,6 +225,10 @@ const built = new Date().toISOString();
       matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(document.documentElement.dataset.themeChoice ?? 'auto'));
       // Close the mobile menu when a link is chosen.
       document.querySelector('.menu nav')?.addEventListener('click', () => document.querySelector('.menu')?.removeAttribute('open'));
+      // "More" in the main navigation closes on a click elsewhere or on Escape, and returns focus to its button.
+      const more = document.querySelector<HTMLDetailsElement>('.nav-more');
+      document.addEventListener('click', (e) => { if (more?.open && !more.contains(e.target as Node)) more.open = false; });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && more?.open) { more.open = false; more.querySelector('summary')?.focus(); } });
     </script>
   </body>
 </html>
