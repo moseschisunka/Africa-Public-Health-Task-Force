@@ -25,13 +25,46 @@ permissions:
   issues: write
   pages: write
   id-token: write
+  actions: write
+
+# Only the repository's default branch may publish to GitHub Pages (a rule of the
+# github-pages environment). Member uploads and other changes land on main, so a
+# run on any other branch does not build: it merges that branch into the default
+# branch and starts the deploy there. Scheduled runs always use the default branch.
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
+  forward:
+    if: github.event_name != 'schedule' && github.ref_name != github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    env:
+      DEFAULT: ${{ github.event.repository.default_branch }}
+      SOURCE: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      - name: Merge ${{ github.ref_name }} into the default branch and deploy from there
+        run: |
+          git fetch origin "$SOURCE"
+          if git merge-base --is-ancestor FETCH_HEAD HEAD; then
+            echo "The default branch already has everything on $SOURCE; nothing to deploy." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "aphtf-deploy-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git merge --no-edit -m "Publish $SOURCE" FETCH_HEAD
+          git push origin "HEAD:$DEFAULT"
+          gh workflow run deploy.yml --ref "$DEFAULT"
+          echo "Merged $SOURCE into $DEFAULT and started the deploy there." >> "$GITHUB_STEP_SUMMARY"
+
   build:
+    if: (github.event_name == 'schedule' || github.ref_name == github.event.repository.default_branch)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -88,7 +121,6 @@ jobs:
         continue-on-error: true
 
       - name: Save refreshed snapshots to the repository
-        if: github.ref == 'refs/heads/main'
         run: |
           if [ -n "$(git status --porcelain src/data/generated)" ]; then
             git config user.name "aphtf-data-bot"
