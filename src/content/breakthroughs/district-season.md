@@ -16,10 +16,10 @@ evidence:
   - { figure: "10 of 10", label: "repeats in which borrowing the season found more outbreaks" }
   - { figure: "56%", label: "found by a machine-learning model trained on the whole district in an earlier, exploratory test" }
 sources:
-  - { label: "Trial protocol, written before the trials ran", url: "https://github.com/moseschisunka/EpiSphere/blob/main/research/TRIALS.md" }
-  - { label: "All trial results", url: "https://github.com/moseschisunka/EpiSphere/blob/main/research/results/trials.md" }
-  - { label: "The method, its assumptions and their tests", url: "https://github.com/moseschisunka/EpiSphere/blob/main/METHODS.md" }
-  - { label: "The code", url: "https://github.com/moseschisunka/EpiSphere/blob/main/episphere/district.py" }
+  - { label: "Trial protocol, written before the trials ran", url: "https://moseschisunka.github.io/EpiSphere/evidence/trial-protocol/" }
+  - { label: "All trial results", url: "https://moseschisunka.github.io/EpiSphere/evidence/trial-results/" }
+  - { label: "The method, its assumptions and their tests", url: "https://moseschisunka.github.io/EpiSphere/evidence/methods/" }
+  - { label: "Download EpiSphere to run it on your own computer", url: "https://github.com/moseschisunka/EpiSphere#readme" }
 updated: 2026-12-09
 order: 2
 ---

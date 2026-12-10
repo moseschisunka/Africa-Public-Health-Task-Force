@@ -9,6 +9,6 @@ date: 2026-08-12
 updated: 2026-12-09
 tags: [Surveillance, Open source]
 url: https://moseschisunka.github.io/EpiSphere/
-repo: https://github.com/moseschisunka/EpiSphere
+repo: https://github.com/moseschisunka/EpiSphere#readme
 ---
 Built to explore what a small, self-hosted surveillance tool for district teams could look like. It is now the task force's surveillance software, with a live demonstration on made-up data.

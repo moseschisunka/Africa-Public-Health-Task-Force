@@ -16,10 +16,10 @@ evidence:
   - { figure: "84.5% vs 61.6%", label: "outbreaks found by EpiSphere and by improved Farrington, with 15% of weeks missing and half their cases sent late (trial T3)" }
   - { figure: "−1.8 points", label: "the cost when no case ever arrives late. The model checks tell a district when to switch the rule off." }
 sources:
-  - { label: "Trial protocol, written before the trials ran", url: "https://github.com/moseschisunka/EpiSphere/blob/main/research/TRIALS.md" }
-  - { label: "All trial results", url: "https://github.com/moseschisunka/EpiSphere/blob/main/research/results/trials.md" }
-  - { label: "The method, its assumptions and their tests", url: "https://github.com/moseschisunka/EpiSphere/blob/main/METHODS.md" }
-  - { label: "The code", url: "https://github.com/moseschisunka/EpiSphere/blob/main/episphere/detect.py" }
+  - { label: "Trial protocol, written before the trials ran", url: "https://moseschisunka.github.io/EpiSphere/evidence/trial-protocol/" }
+  - { label: "All trial results", url: "https://moseschisunka.github.io/EpiSphere/evidence/trial-results/" }
+  - { label: "The method, its assumptions and their tests", url: "https://moseschisunka.github.io/EpiSphere/evidence/methods/" }
+  - { label: "Download EpiSphere to run it on your own computer", url: "https://github.com/moseschisunka/EpiSphere#readme" }
 updated: 2026-12-09
 order: 1
 ---
@@ -31,4 +31,4 @@ Health units miss weeks. In many districts the clinic then sends the missed week
 
 Trial T2 tested the second change: leaving catch-up reports out of what the method learns. With it, an ordinary week crossed the line about 1.1% of the time, close to the promised 1%. Without it, only 0.6% did, so the line was stricter than intended and found fewer outbreaks.
 
-**What it cannot tell you yet.** These are simulated reports. Testing on real district reports, with partners, follows a [protocol frozen before any partner's data are seen](https://github.com/moseschisunka/EpiSphere/blob/main/research/PARTNER_TRIAL.md). It becomes confirmed only when a body outside the task force has done the same and says so.
+**What it cannot tell you yet.** These are simulated reports. Testing on real district reports, with partners, follows a [protocol frozen before any partner's data are seen](https://moseschisunka.github.io/EpiSphere/evidence/partner-trial/). It becomes confirmed only when a body outside the task force has done the same and says so.

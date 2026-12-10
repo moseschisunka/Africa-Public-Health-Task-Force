@@ -19,11 +19,11 @@ evidence:
   - { figure: "87% vs 61%", label: "outbreaks found by EpiSphere and by EARS C2 with complete, on-time reports" }
   - { figure: "−3.3 points", label: "behind seasonal regression with no late reports, 15% of weeks missing and the catch-up rule left on: a loss we publish as it is. With the rule off, as its checks advise, as good (trial T7)" }
 sources:
-  - { label: "Trial protocol, written before the trials ran", url: "https://github.com/moseschisunka/EpiSphere/blob/main/research/TRIALS.md" }
-  - { label: "Partner trial protocol, for testing on real reports", url: "https://github.com/moseschisunka/EpiSphere/blob/main/research/PARTNER_TRIAL.md" }
-  - { label: "All trial results", url: "https://github.com/moseschisunka/EpiSphere/blob/main/research/results/trials.md" }
-  - { label: "The method, its assumptions and their tests", url: "https://github.com/moseschisunka/EpiSphere/blob/main/METHODS.md" }
-  - { label: "The code", url: "https://github.com/moseschisunka/EpiSphere" }
+  - { label: "Trial protocol, written before the trials ran", url: "https://moseschisunka.github.io/EpiSphere/evidence/trial-protocol/" }
+  - { label: "Partner trial protocol, for testing on real reports", url: "https://moseschisunka.github.io/EpiSphere/evidence/partner-trial/" }
+  - { label: "All trial results", url: "https://moseschisunka.github.io/EpiSphere/evidence/trial-results/" }
+  - { label: "The method, its assumptions and their tests", url: "https://moseschisunka.github.io/EpiSphere/evidence/methods/" }
+  - { label: "Download EpiSphere to run it on your own computer", url: "https://github.com/moseschisunka/EpiSphere#readme" }
 updated: 2026-12-09
 order: 3
 ---
@@ -35,4 +35,4 @@ Every method was implemented from its published paper and given the same simulat
 
 **Machine learning.** Gradient-boosted trees, a neural network and an isolation forest were tested the same way (trial T5, 3 repeats because the models are slow to fit). With half of missed weeks' cases sent late and 8% of weeks missing, EpiSphere found 87.8% of outbreaks and the three models 68.7% to 69.5%: verdict *Better* against each. On these reports the models had nothing to learn that a seasonal count model does not already capture, and none can say how often it will raise a false flag.
 
-**What it cannot tell you yet.** Every figure here comes from simulated reports. Testing on real district reports, with partners, follows a [protocol frozen before any partner's data are seen](https://github.com/moseschisunka/EpiSphere/blob/main/research/PARTNER_TRIAL.md): outbreaks are taken from the district's own records, compiled by people who have not seen any method's signals, and EpiSphere must find more of them than the district's current rule at the same number of alarms. The trial needs 85 recorded outbreaks across partners. Each partner's reports can stay on its own computer; only totals are shared. EpiSphere becomes confirmed only when a body outside the task force has tested it and says so.
+**What it cannot tell you yet.** Every figure here comes from simulated reports. Testing on real district reports, with partners, follows a [protocol frozen before any partner's data are seen](https://moseschisunka.github.io/EpiSphere/evidence/partner-trial/): outbreaks are taken from the district's own records, compiled by people who have not seen any method's signals, and EpiSphere must find more of them than the district's current rule at the same number of alarms. The trial needs 85 recorded outbreaks across partners. Each partner's reports can stay on its own computer; only totals are shared. EpiSphere becomes confirmed only when a body outside the task force has tested it and says so.
